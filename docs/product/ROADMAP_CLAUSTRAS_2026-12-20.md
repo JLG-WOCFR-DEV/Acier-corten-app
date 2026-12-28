@@ -1,6 +1,6 @@
 # Claustras Corten · De l’esquisse au dossier atelier
 
-**Révision du 26 décembre 2026** · Code examiné `bff7cab` · Première cible Linux · 1 à 3 panneaux · CI locale uniquement
+**Révision du 28 décembre 2026** · Code examiné `3097e69` · Première cible Linux · 1 à 3 panneaux · CI locale uniquement
 
 [Priorités](#priorites) · [Suite I à L](#suite) · [État des étapes](#constats) · [Première livraison](#premiere) · [Création](#creation) · [B3](#b3) · [Performance](#performance) · [Graphisme](#graphisme) · [Composition](#composition) · [Laser](#laser) · [Imbrication et camlib](#camlib) · [Physique](#physique) · [Pilote](#pilote) · [Architecture](#architecture) · [Migration native](#migration) · [Rattle](#rattle) · [SolidCraft](#solidcraft) · [Trancheurs et simulateurs](#trancheurs) · [Recette](#recette)
 
@@ -409,6 +409,19 @@ Sur Linux x86-64 isolé, entrées synthétiques de confiance uniquement, tenter 
 **Écarté : MuJoCo et Genesis pour la flexion de l’acier.** Ces moteurs visent la robotique et le temps réel. Les adopter demanderait une nouvelle validation complète pour une tôle mince, sans remplacer les contrôles déjà faits avec CalculiX et Code_Aster.
 
 Ces ajouts sont repris au [§1](#suite) : carte des largeurs K1, zones peintes K2, renfort guidé K3, coupon pas à pas J2, origine des seuils J3.
+
+<a id="flux"></a>
+### Flux (`flux-topology-optimization`) · Ce que l’on reprend et ce que l’on écarte
+
+**Décision du 28 décembre 2026 — aucune dépendance ajoutée ; l’échelle de contraintes `√` avec saturation `+` est intégrée en 3D, trois autres principes sont gardés en référence pour les lots ultérieurs.** Étude documentaire de [`gokayfem/flux-topology-optimization`](https://github.com/gokayfem/flux-topology-optimization) (licence **MIT**, optimisation topologique 2D en contrainte plane sur Apple Silicon / Metal + Accelerate + rendu WebGL 2 SDF + export STEP CadQuery).
+
+| Motif observé dans Flux (MIT) | Décision pour Acier-corten-app | Lot / statut |
+|---|---|---|
+| **Échelle de contraintes racine carrée (`√`) + marqueur `+` de saturation** (`GUIDE.md`) : rend lisibles les faibles/moyennes contraintes malgré un pic singulier en coin rentrant, graduations exactes (`max/4` au milieu en `√`, `max+` quand la plage est plafonnée). | **Repris le 28 décembre** dans [Plate3D.tsx](../../desktop/src/Plate3D.tsx), [fieldMaterial.ts](../../desktop/src/view3d/fieldMaterial.ts), [plateGeometry.ts](../../desktop/src/plateGeometry.ts), [inspection.ts](../../desktop/src/inspection.ts) et [captureCanvas.ts](../../desktop/src/view3d/captureCanvas.ts) (échelle `√` + plafond `100 % / 50 % / 25 %` hors comparaison à échelle partagée ; valeurs physiques et sondes inchangées ; pas encore revu en fenêtre). | D5 / G3 (**fait**) |
+| **Rendu 3D SDF d’une plaque découpée + réflexions dans les chants + ombre douce au sol** (`studio.glsl`). | **Piste visuelle à mesurer** pour les aperçus rapides en cours de retouche et la future brique `acier-render` (`wgpu`), sans reconstruire de maillage extrudé. | D5 / D6 / N2 |
+| **Isocontour raster à conservation exacte d’aire par dichotomie** (`profile2d.py`, dérive < 0,04 %) et **colliers protégés autour des perçages de fixation** (`cad.py`). | **Pistes retenues** pour la retouche raster/IA et les perçages de pose dès réception des règles de distance bord/fixation d’Oxymax. | B5 / E3 / G2 |
+| **Export STEP 3D vérifié en boucle fermée** (`cad.py`). | **Optionnel** : le contrôle équivalent existe déjà sur le DXF (F4) ; n’ajouter le STEP que sur demande bureau d’études. | Hors chemin critique |
+| **Solveur SIMP 2D en contrainte plane** (`solver.py`, `opt.metal`). | **Écarté** : 2D dans le plan uniquement (sans gravité, vent normal, flexion hors-plan ni flambement), lié à Apple Silicon (Metal/Accelerate) et sans garantie de largeur minimale laser. Notre sensibilité énergétique K3 sur CalculiX/Code_Aster réel reste la voie adaptée. | Hors périmètre |
 
 <a id="recette"></a>
 ## 14. Recette et pilotage

@@ -59,6 +59,7 @@ export type SceneInput = {
   scale: number;
   colorMaximum: number | null;
   deflectionMaximum?: number;
+  stressSqrt?: boolean;
   clip: number;
   clipAxis: Axis;
   scene: SetName;
@@ -711,7 +712,13 @@ export function createSceneController(
     state.paint = () => {
       const current = input();
       state.stressField.apply(
-        fieldSettings(current.data, current.field, current.colorMaximum, current.deflectionMaximum),
+        fieldSettings(
+          current.data,
+          current.field,
+          current.colorMaximum,
+          current.deflectionMaximum,
+          Boolean(current.stressSqrt),
+        ),
       );
       if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
     };

@@ -229,7 +229,9 @@ export default function Plate3D({
     [clipSetting, setClip] = linked('clip', useState(1)),
     [clipAxis, setClipAxis] = linked('clipAxis', useState<Axis>('z')),
     [referenceEnabled, setReference] = linked('reference', useState(false)),
-    [probe, setProbe] = useState('');
+    [probe, setProbe] = useState(''),
+    [stressSqrt, setStressSqrt] = useState(false),
+    [stressCap, setStressCap] = useState<'1' | '0.5' | '0.25'>('1');
   const wire = !textured && wireEnabled;
   const reference = !textured && referenceEnabled;
   const clip = textured ? 1 : clipSetting;
@@ -254,12 +256,20 @@ export default function Plate3D({
   useWideView(section, wide, () => setWide(false));
   // A situation is what an eye sees: always in perspective.
   const shownProjection = inSite ? 'perspective' : projection;
+  const deflection = field === 'deflection' && !!data.peak_normal;
+  const shownFieldEarly = field === 'yield' && !yieldAllowed ? 'stress' : field;
+  const physicalMax = deflection ? Math.abs(data.peak_normal!.signed_mm) : (data.stress?.max_MPa ?? 0);
+  const stressScaleMax = colorMaximum != null ? colorMaximum : physicalMax * Number(stressCap);
+  const shownMax = deflection ? (deflectionMaximum ?? physicalMax) : stressScaleMax;
+  const useSqrt = shownFieldEarly === 'stress' && stressSqrt;
+  const saturated = shownFieldEarly === 'stress' && shownMax > 0 && physicalMax > shownMax * (1 + 1e-6);
   const input: SceneInput = {
     data,
-    field: field === 'yield' && !yieldAllowed ? 'stress' : field,
+    field: shownFieldEarly,
     scale,
-    colorMaximum,
+    colorMaximum: shownFieldEarly === 'stress' ? stressScaleMax : colorMaximum,
     deflectionMaximum,
+    stressSqrt: useSqrt,
     clip,
     clipAxis,
     onSelectFinding,
@@ -309,7 +319,7 @@ export default function Plate3D({
   useEffect(() => scene.current?.showReference(data, reference), [data, reference]);
   useEffect(() => scene.current?.showLoads(data, showLoads), [data, showLoads]);
   useEffect(() => scene.current?.setAppearance(appearance), [appearance]);
-  useEffect(() => scene.current?.paintField(), [field, colorMaximum, deflectionMaximum, yieldAllowed]);
+  useEffect(() => scene.current?.paintField(), [field, stressScaleMax, deflectionMaximum, yieldAllowed, useSqrt]);
   useEffect(() => scene.current?.frame(), [scale]);
   useEffect(
     () => scene.current?.markFindings(data, findingsShown && !inSite ? findings : undefined, selectedFinding, scale),
@@ -345,9 +355,6 @@ export default function Plate3D({
       /* L’aperçu reste utilisable sans stockage local. */
     }
   }, [choice]);
-  const deflection = field === 'deflection' && !!data.peak_normal;
-  const physicalMax = deflection ? Math.abs(data.peak_normal!.signed_mm) : (data.stress?.max_MPa ?? 0),
-    shownMax = deflection ? (deflectionMaximum ?? physicalMax) : (colorMaximum ?? physicalMax);
   const spec = clipSpecification(deformedBounds(data, scale), clipAxis, clip);
   const notes = inSite ? situationNotes(place, situated.site, { photo, standing, panels: situated.panels }) : [];
   function capture() {
@@ -370,6 +377,7 @@ export default function Plate3D({
           metalVisible,
           shownMax,
           physicalMax,
+          stressSqrt: useSqrt,
           appearance: shownAppearance,
           renderedAppearance: { ...shownAppearance, scene: renderedAppearance.scene },
           sun,
@@ -535,6 +543,35 @@ export default function Plate3D({
                   <option value="metal">Métal texturé</option>
                 </select>
               </label>
+              {shownField === 'stress' && (
+                <>
+                  <label>
+                    <input
+                      disabled={!!failure}
+                      type="checkbox"
+                      aria-label="Échelle racine carrée des contraintes"
+                      checked={stressSqrt}
+                      onChange={(e) => setStressSqrt(e.target.checked)}
+                    />{' '}
+                    Échelle √
+                  </label>
+                  {colorMaximum == null && (
+                    <label>
+                      Plafond{' '}
+                      <select
+                        disabled={!!failure}
+                        aria-label="Plafond de l’échelle de contraintes"
+                        value={stressCap}
+                        onChange={(e) => setStressCap(e.target.value as '1' | '0.5' | '0.25')}
+                      >
+                        <option value="1">100 % (pic)</option>
+                        <option value="0.5">50 % du pic</option>
+                        <option value="0.25">25 % du pic</option>
+                      </select>
+                    </label>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -678,7 +715,12 @@ export default function Plate3D({
                 : deflection
                   ? 'Flèche |Uz| · bleu 0 → rouge ' + fmt(shownMax) + ' mm'
                   : shownField === 'stress'
-                    ? 'Von Mises · bleu 0 → rouge ' + fmt(shownMax) + ' MPa'
+                    ? 'Von Mises' +
+                      (useSqrt ? ' (√)' : '') +
+                      ' · bleu 0 → rouge ' +
+                      fmt(shownMax) +
+                      (saturated ? '+' : '') +
+                      ' MPa'
                     : 'Rapport à la limite élastique'}
               {showLoads && data.load_context?.status === 'available' && (
                 <div>
@@ -742,14 +784,24 @@ export default function Plate3D({
           {(shownField === 'stress' || shownField === 'deflection') && (
             <div className="stress-legend">
               <strong>
-                {deflection ? 'Amplitude du déplacement normal |Uz| · mm' : 'Contrainte équivalente de von Mises · MPa'}
+                {deflection
+                  ? 'Amplitude du déplacement normal |Uz| · mm'
+                  : `Contrainte équivalente de von Mises · MPa${useSqrt ? ' (échelle √)' : ''}`}
               </strong>
               <div style={{ '--legend-gradient': legendGradient } as CSSProperties} />
               <div className="legend-values">
                 <span>0</span>
-                <span>{fmt(shownMax / 2)}</span>
-                <span>{fmt(shownMax)}</span>
+                <span>{fmt(useSqrt ? shownMax / 4 : shownMax / 2)}</span>
+                <span>
+                  {fmt(shownMax)}
+                  {saturated ? '+' : ''}
+                </span>
               </div>
+              {saturated && (
+                <p className="helper">
+                  Plage plafonnée : pic calculé {fmt(physicalMax)} MPa (valeurs physiques et sondes inchangées).
+                </p>
+              )}
             </div>
           )}
           {field === 'yield' && yieldAllowed && (

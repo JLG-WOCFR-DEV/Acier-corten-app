@@ -2,25 +2,28 @@ import * as THREE from 'three';
 import { ratioStops, stressStops, type ViewData } from '../plateGeometry.ts';
 
 /** How the face colours read the stress: against a legend maximum, or as a ratio to the declared yield strength. */
-export type FieldSettings = { ratio: boolean; deflection: boolean; maximum: number; yield: number };
+export type FieldSettings = { ratio: boolean; deflection: boolean; maximum: number; yield: number; sqrt?: boolean };
 /** The ratio needs a supplied strength and ratio; otherwise the stress scale applies, as on the legend. */
 export function fieldSettings(
   data: ViewData,
   field: string,
   colorMaximum?: number | null,
   deflectionMaximum?: number,
+  stressSqrt = false,
 ): FieldSettings {
   const fy = data.model_assessment?.yield.strength_MPa ?? 0;
+  const ratio = field === 'yield' && data.model_assessment?.yield.ratio != null && fy > 0;
+  const deflection = field === 'deflection';
   return {
-    ratio: field === 'yield' && data.model_assessment?.yield.ratio != null && fy > 0,
-    deflection: field === 'deflection',
-    maximum:
-      field === 'deflection'
-        ? (deflectionMaximum ?? Math.abs(data.peak_normal?.signed_mm ?? 0))
-        : colorMaximum == null
-          ? (data.stress?.max_MPa ?? 0)
-          : colorMaximum,
+    ratio,
+    deflection,
+    maximum: deflection
+      ? (deflectionMaximum ?? Math.abs(data.peak_normal?.signed_mm ?? 0))
+      : colorMaximum == null
+        ? (data.stress?.max_MPa ?? 0)
+        : colorMaximum,
     yield: fy,
+    ...(stressSqrt && !ratio && !deflection ? { sqrt: true } : {}),
   };
 }
 
@@ -30,14 +33,16 @@ attribute vec3 displacement;
 uniform vec3 fieldStress[${stressStops.length}];
 uniform vec3 fieldRatio[${ratioStops.length}];
 uniform float fieldMaximum, fieldYield;
-uniform bool fieldRatioMode, fieldDeflectionMode;
+uniform bool fieldRatioMode, fieldDeflectionMode, fieldSqrtScale;
 vec3 fieldColor(float value) {
   if (fieldRatioMode) {
     float x = clamp(value / fieldYield, 0.0, 2.0) * ${((ratioStops.length - 1) / 2).toFixed(1)};
     int i = min(${ratioStops.length - 2}, int(x));
     return mix(fieldRatio[i], fieldRatio[i + 1], x - float(i));
   }
-  float x = (fieldMaximum > 0.0 ? clamp(value / fieldMaximum, 0.0, 1.0) : 0.0) * ${(stressStops.length - 1).toFixed(1)};
+  float norm = fieldMaximum > 0.0 ? clamp(value / fieldMaximum, 0.0, 1.0) : 0.0;
+  if (fieldSqrtScale) norm = sqrt(norm);
+  float x = norm * ${(stressStops.length - 1).toFixed(1)};
   int i = min(${stressStops.length - 2}, int(x));
   return mix(fieldStress[i], fieldStress[i + 1], x - float(i));
 }`;
@@ -51,6 +56,7 @@ export function createFieldMaterial(clipPlane: THREE.Plane) {
     fieldYield: { value: 0 },
     fieldRatioMode: { value: false },
     fieldDeflectionMode: { value: false },
+    fieldSqrtScale: { value: false },
   };
   const material = new THREE.MeshBasicMaterial({
     // Declares vColor; the colour comes from the stress attribute instead of a colour attribute.
@@ -77,6 +83,7 @@ export function createFieldMaterial(clipPlane: THREE.Plane) {
       uniforms.fieldRatioMode.value = settings.ratio;
       uniforms.fieldMaximum.value = settings.maximum;
       uniforms.fieldYield.value = settings.yield;
+      uniforms.fieldSqrtScale.value = Boolean(settings.sqrt && !settings.ratio && !settings.deflection);
     },
   };
 }

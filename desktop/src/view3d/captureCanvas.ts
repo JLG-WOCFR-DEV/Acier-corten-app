@@ -20,6 +20,7 @@ export type CaptureInput = {
   metalVisible: boolean;
   shownMax: number;
   physicalMax: number;
+  stressSqrt?: boolean;
   appearance: MaterialAppearance;
   renderedAppearance: MaterialAppearance;
   sun: SunSetting;
@@ -45,6 +46,7 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
     metalVisible,
     shownMax,
     physicalMax,
+    stressSqrt,
     appearance,
     renderedAppearance,
     sun,
@@ -82,6 +84,7 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
             field: metalVisible ? 'metal' : field === 'yield' && !yieldAllowed ? 'stress' : field,
             shownMax,
             physicalMax,
+            stressSqrt,
           },
         );
   if (situation) record.lines.push(...situation);
