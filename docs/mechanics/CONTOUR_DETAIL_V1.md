@@ -104,7 +104,28 @@ Les segments de moins de 0,05 mm ont ensuite été retirés à la source ([colle
 
 **Les segments microscopiques n'étaient donc pas la cause du refus.** L'erreur change : la matrice est jugée « singulière ou presque singulière » (pivot quasi nul sur DZ), alors que CalculiX trouve une solution équilibrée sur le même maillage. Avec les contours exacts (55 671 triangles, angle de 7,2°), Code_Aster refuse aussi, par `FACTOR_57` à 7,1 × 10⁻⁴. `NPREC` et `RESI_RELA` n'ont pas été relâchés.
 
-Code_Aster accepte en revanche ces deux dessins sous poids propre par la méthode des [bases du navigateur](../verification/gpt-site-poids-propre-2026-11-16/README.md#motifs-nettoyés-29-décembre-2026) : appuis imposés par élimination, solveur itératif au résidu de 10⁻¹⁰, équilibre vérifié à 10⁻⁵ près. Le dessin n'est donc pas en cause à lui seul. Le solveur, les appuis, le maillage et la charge changent à la fois : la raison du refus reste à isoler.
+Code_Aster accepte en revanche ces deux dessins sous poids propre par la méthode des [bases du navigateur](../verification/gpt-site-poids-propre-2026-11-16/README.md#motifs-nettoyés-29-décembre-2026) : appuis imposés par élimination, solveur itératif au résidu de 10⁻¹⁰, équilibre vérifié à 10⁻⁵ près. Le dessin n'est donc pas en cause à lui seul. L'essai suivant isole ce qui compte.
+
+### Essai du solveur itératif sous pression
+
+Même machine, commit `711de2e`, 10 Pa, réglages des nouveaux projets, mêmes maillages. Essai hors application, critères fixés d'avance : équilibre à 10⁻⁵, flèche à moins de 2 % de CalculiX, témoins (`cellules-dense`, `frondes`) identiques à l'application.
+
+| Méthode Code_Aster | Témoins | `ramures` | `ramures-dense` |
+|---|---|---:|---:|
+| Application actuelle | acceptés | refusé, `FACTOR_11` | refusé, `FACTOR_11` |
+| Appuis par élimination (`AFFE_CHAR_CINE`), solveur inchangé | identiques | refusé, `FACTOR_11` | refusé, `FACTOR_11` |
+| Appuis par élimination et GCPC, résidu 10⁻¹⁰ | identiques | 0,5677 mm | 0,6627 mm |
+| La même, bloc plan non chargé éliminé | identiques | 0,5677 mm | 0,6627 mm |
+| CalculiX | +0,85 % et +1,45 % pour Code_Aster | 0,5668 mm | 0,6598 mm |
+
+Études de convergence de la troisième méthode, `satisfactory` en trois niveaux :
+
+| Motif | Triangles, niveau 3 | Code_Aster | CalculiX | Écart | Dernière variation Code_Aster |
+|---|---:|---:|---:|---:|---:|
+| `ramures` | 35 955 | 0,5714 mm | 0,5756 mm | −0,74 % | 0,22 % |
+| `ramures-dense` | 42 274 | 0,6692 mm | 0,6746 mm | −0,80 % | 0,32 % |
+
+L'équilibre reste sous 4 × 10⁻⁷. **Le solveur itératif est donc nécessaire ici ; changer seulement les appuis ne suffit pas.** Il n'a pas été essayé avec les appuis actuels. L'écart avec CalculiX change de signe et grandit légèrement en raffinant. Le troisième niveau prend 119 et 138 s, environ quatre fois plus que CalculiX. L'application n'utilise pas encore cette méthode : elle refuse toujours ces deux motifs avec Code_Aster.
 
 ## Limites
 
