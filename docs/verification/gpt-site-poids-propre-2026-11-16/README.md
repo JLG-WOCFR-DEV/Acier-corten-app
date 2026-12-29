@@ -61,3 +61,20 @@ Le parcours complet est également passé depuis l’adresse publique : ouvertur
 ## Actifs hors Git
 
 Les bases publiées dans `desktop/public/browser-mechanics/` (environ 195 Mo) ne sont pas versionnées. Sur un clone neuf, les reconstruire avec Code_Aster disponible : `.venv/bin/python scripts/build_browser_mechanics.py` (sortie par défaut `desktop/public/browser-mechanics`, travaux dans `output/browser-mechanics`), puis `.venv/bin/python scripts/verify_browser_mechanics.py`. Sans elles, l’aperçu navigateur du poids propre est indisponible ; l’application de bureau et ses calculs natifs n’en dépendent pas.
+
+## Motifs nettoyés (29 décembre 2026)
+
+Le retrait des [segments microscopiques](../../product/COLLECTION_ATELIER.md) change l’empreinte de neuf motifs. Leurs 9 bases linéaires et 45 bases non linéaires ont été recalculées sur une machine Linux x86, avec la même image Code_Aster et les mêmes tolérances. Écarts maximaux avec les bases du 16 novembre, sur les trois appuis :
+
+| Motif | Triangles avant → après | Flèche hors du plan (gravité Z) | Déplacement dans le plan (gravité Y) |
+|---|---:|---:|---:|
+| Ramures | 18 525 → 25 192 | 0,16 % | 3,5 % |
+| Ramures denses | 67 522 → 26 035 | 0,62 % | 3,6 % |
+| Bambou serré | 62 968 → 62 969 | 0,01 % | 0,05 % |
+| Canopée | 9 462 → 9 284 | 0,21 % | 1,2 % |
+| Canopée sur lattes | 23 587 → 23 621 | 0,13 % | 0,05 % |
+| Horizon, Ondulations, piquets | presque inchangés | < 0,01 % | 0,2 % |
+
+L’équilibre des degrés de liberté libres reste sous 3,7 × 10⁻⁶ et l’équilibre global sous 4,6 × 10⁻⁶ (tolérance 10⁻⁵) ; l’erreur de travail des bases non linéaires, sous 4,9 × 10⁻⁶. Les écarts dans le plan accompagnent un changement de maillage ; aucune étude de convergence par motif n’a été ajoutée.
+
+`atelier-ramures-dense` rejoint les motifs maillés avec un champ de taille explicite de 8 mm (`BACKGROUND_FIELD_MOTIFS`). Sans lui, le maillage montait à 156 869 triangles et les résultats dépassaient la limite de 256 Mio, qui n’a pas été relevée.

@@ -31,7 +31,8 @@ SUPPORTS = ('clamped_bottom', 'clamped_perimeter', 'simply_supported_perimeter')
 GRAVITY = 9.80665
 # These densely sampled contours otherwise propagate their microscopic edge sizes
 # throughout the panel. The explicit field preserves the same contour and holes.
-BACKGROUND_FIELD_MOTIFS = {'atelier-gradient', 'preset-dense', 'atelier-canopee', 'atelier-canopee-lattes'}
+BACKGROUND_FIELD_MOTIFS = {'atelier-gradient', 'preset-dense', 'atelier-canopee', 'atelier-canopee-lattes',
+                           'atelier-ramures-dense'}
 
 
 def save(path, value):

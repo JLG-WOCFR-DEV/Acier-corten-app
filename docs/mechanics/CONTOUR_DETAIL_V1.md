@@ -104,7 +104,7 @@ Les segments de moins de 0,05 mm ont ensuite été retirés à la source ([colle
 
 **Les segments microscopiques n'étaient donc pas la cause du refus.** L'erreur change : la matrice est jugée « singulière ou presque singulière » (pivot quasi nul sur DZ), alors que CalculiX trouve une solution équilibrée sur le même maillage. Avec les contours exacts (55 671 triangles, angle de 7,2°), Code_Aster refuse aussi, par `FACTOR_57` à 7,1 × 10⁻⁴. `NPREC` et `RESI_RELA` n'ont pas été relâchés.
 
-Piste non essayée ici : les [bases de poids propre du navigateur](../verification/gpt-site-poids-propre-2026-11-16/README.md) ont été obtenues avec Code_Aster sur l'ancien dessin de ces motifs, avec des appuis imposés par élimination et un solveur itératif au résidu de 10⁻¹⁰.
+Code_Aster accepte en revanche ces deux dessins sous poids propre par la méthode des [bases du navigateur](../verification/gpt-site-poids-propre-2026-11-16/README.md#motifs-nettoyés-29-décembre-2026) : appuis imposés par élimination, solveur itératif au résidu de 10⁻¹⁰, équilibre vérifié à 10⁻⁵ près. Le dessin n'est donc pas en cause à lui seul. Le solveur, les appuis, le maillage et la charge changent à la fois : la raison du refus reste à isoler.
 
 ## Limites
 

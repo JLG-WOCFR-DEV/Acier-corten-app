@@ -67,6 +67,6 @@ Les unions et arrondis du générateur laissaient dans neuf motifs des segments 
 | Piquet bambou | 27 | 3 212 → 3 187 | 0,004 mm |
 | Piquet graminées | 120 | 964 → 844 | 0,005 mm |
 
-La surface de métal change de moins de 0,1 mm² par motif. Aucun constat ni verdict d’analyse ne change. Le compteur interne de porte-à-faux baisse (de 11 à 1 pour Ramures denses, de 20 à 5 pour Canopée) : les cas disparus sont de fins éclats le long des bords, dont la liste changeait déjà pour 0,01 mm d’écart du rayon de mesure. Les bases de poids propre du navigateur, liées à l’empreinte des sources et hors Git, sont à reconstruire pour ces neuf motifs ([procédure](../verification/gpt-site-poids-propre-2026-11-16/README.md)) ; l’application de bureau n’en dépend pas.
+La surface de métal change de moins de 0,1 mm² par motif. Aucun constat ni verdict d’analyse ne change. Le compteur interne de porte-à-faux baisse (de 11 à 1 pour Ramures denses, de 20 à 5 pour Canopée) : les cas disparus sont de fins éclats le long des bords, dont la liste changeait déjà pour 0,01 mm d’écart du rayon de mesure. Les bases de poids propre du navigateur, liées à l’empreinte des sources et hors Git, ont été reconstruites le jour même pour ces neuf motifs ([bilan](../verification/gpt-site-poids-propre-2026-11-16/README.md#motifs-nettoyés-29-décembre-2026)) ; un autre poste doit les reconstruire aussi ; l’application de bureau n’en dépend pas.
 
 Voir le [bilan de validation](../implementation/PRO2_CORPUS_2026-09-25.md).
