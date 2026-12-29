@@ -2,6 +2,7 @@
 
 **Point de reprise actuel — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
 
+**29 décembre — surrogate prédictif / mini-JEPA :** piste ajoutée en [R&D conditionnelle](#surrogate-prédictif--mini-jepa--rd-conditionnelle), No-Go à ce jour. Calcul exact toujours obligatoire ; aucune fonction ajoutée.
 
 **5 octobre — icônes et actions :** vocabulaire Lucide partagé, fermeture/recentrage compacts avec infobulles, libellés métier conservés, 16 px pour les icônes et cibles tactiles de 44 px. 225 tests frontend, 51 contrôles du banc/import et 29 contrôles UX réussis. [Audit et captures](docs/verification/icons-2026-10-05/README.md).
 
@@ -309,10 +310,56 @@ Non compris : achat de normes, fabrication et transport des éprouvettes/panneau
 
 | Extension | Budget exploratoire supplémentaire | Condition de lancement |
 |---|---|---|
+| [Surrogate prédictif / mini-JEPA](#surrogate-prédictif--mini-jepa--rd-conditionnelle) : alerte pendant l'édition, jamais une validation | SP-0 : 1–2 j-p ; SP-1 : 3–5 j-p ; SP-2 et SP-3 : 15–30 j-p, à rechiffrer après SP-1 | Portes SP-0 puis SP-1 franchies. **No-Go au 29 décembre 2026** |
 | Prototype exploratoire Warp ou modèle réduit, sans qualification d'un solveur coque | 20–40 j-p logiciel + 5–10 j-p ingénierie ; industrialisation à chiffrer séparément | Profilage montrant un goulot de calcul ; essai comparatif concluant |
 | Génération locale ComfyUI industrialisée / second fournisseur | 5–15 j-p logiciel + benchmark qualité | Premier fournisseur et import externe déjà opérationnels ; modèle et matériel retenus |
 | Autres ateliers et matériaux | 15–30 j-p logiciel + 5–15 j-p métier | Règles et données disponibles ; demande commerciale observée |
 | Déformation thermo-mécanique pendant découpe | Étude de faisabilité séparée, non chiffrée ici | Accès aux parcours machine, paramètres procédé et essais instrumentés |
+
+### Surrogate prédictif / mini-JEPA — R&D conditionnelle
+
+**Décision du 29 décembre 2026 : No-Go pour l'entraînement et l'interface. Priorité basse.** Seule la porte SP-0 (mesure) peut être ouverte. Idée : un petit modèle signale, pendant l'édition, les zones à examiner avant le calcul. Il ne prononce aucun verdict.
+
+**Référence externe.** [keepsakes](https://github.com/gokayfem/keepsakes) (MIT) utilise un petit JEPA pour estimer des signaux de capteurs manquants et initialiser un ajustement physique. Sur ses six cas sans bruit, la physique seule est légèrement meilleure (erreur d'image moyenne de 0,3639 % contre 0,3879 %). C'est un problème inverse sur des ondes, pas une prédiction de flèche ou de contrainte : la méthode de comparaison est transposable, pas le modèle ni ses résultats.
+
+#### État mesuré
+
+| Mesure | Résultat | Portée |
+|---|---|---|
+| Analyse géométrique à froid, `analyze()` | p95 de 0,16 s sur les deux feuilles, 0,62 s sur `atelier-gradient` | Linux, [pilote claustras](benchmarks/claustras-oxymax/README.md), 20 répétitions |
+| Calcul CalculiX complet, 400 × 400 mm, maille de 8 mm | p50 de 3,1 s, p95 de 3,6 à 3,7 s, dont environ 1,9 s de solveur avec le conteneur | Linux, même pilote, 20 répétitions sur chacun de deux dessins |
+| Demande identique, résultat réutilisé | p50 de 0,3 s | Même pilote |
+| Archives CalculiX, 300 × 600 mm | p50 de 19 s, p95 de 29 s | 37 calculs hétérogènes de `artifacts/`, non versionnés |
+| Archives Code_Aster, 900 × 1 800 mm | p50 de 11 s, p95 de 165 s | 34 calculs hétérogènes, campagnes de convergence comprises |
+| CalculiX, motifs du catalogue, 900 × 1 800 mm | 7 calculs aboutis sur 9 terminés, de 4,6 à 42 s | Mac M4 **fortement chargé**, un passage, mailles de 40/10 mm : ordre de grandeur seulement |
+| Données d'entraînement disponibles | 250 calculs aboutis, mais 43 cas physiques et **17 géométries distinctes** ; rapport à la limite élastique connu pour 2 cas | Inventaire local de `artifacts/` |
+
+Le solveur dépasse donc la seconde et la latence justifie une mesure sérieuse. Les données, elles, ne permettent ni d'entraîner ni d'évaluer un modèle.
+
+#### Règles non négociables
+
+1. Le surrogate ne valide **jamais** un panneau. Il ne modifie aucun statut géométrique, mécanique ou de fabrication, et n'entre ni dans `verdict.py`, ni dans le DXF, ni dans les preuves du dossier atelier.
+2. La chaîne exacte reste obligatoire pour toute conclusion : `geometry.py` pour la géométrie, puis maillage, `solver_runner.py`, extraction et étude de convergence pour la mécanique. Un résultat obsolète ou absent reste « non évalué ».
+3. L'absence d'alerte s'affiche « aucune alerte du modèle, calcul requis », jamais en vert ni « conforme ». Hors du domaine d'entraînement, le modèle s'abstient.
+4. Le surrogate ne supprime ni ne masque aucun constat de `geometry.py` ou `flatness.py`.
+5. Le solveur actuel est élastique linéaire et sa qualification physique reste `not_evaluated`. Le modèle en hérite les limites : il ne prédit **ni rupture, ni plastification, ni fatigue**. Le solveur est la référence du modèle, pas une preuve de tenue du panneau réel.
+
+#### Portes Go/No-Go
+
+Les seuils sont des propositions à figer avant chaque essai ; ils ne se relâchent pas après lecture des résultats.
+
+| Porte | Travail | Go si tout est satisfait | No-Go |
+|---|---|---|---|
+| **SP-0 — Latence réelle** | Au moins 20 motifs représentatifs, 900 × 1 800 mm, 10 répétitions, machine au repos. Séparer analyse, maillage, préparation, conteneur, solveur et extraction ; compter les échecs | p50 du calcul complet > 5 s **ou** p95 > 15 s, **et** attente constatée comme gênante dans de vrais parcours d'édition | p95 ≤ 5 s, ou retard dû surtout au maillage, au conteneur ou à l'extraction : corriger cette étape |
+| **SP-1 — Alternatives sans apprentissage** | Comparer les constats existants (`THIN_METAL`, `CLOSE_CUTS`, ponts longs, poutre de `flatness.py`), un calcul à maille grossière en arrière-plan, la réutilisation du maillage et un conteneur persistant | Aucune alternative n'atteint à la fois p95 ≤ 2 s et le rappel exigé en SP-2 | Une alternative suffit : la livrer et clore la piste |
+| **SP-2 — Prototype hors application** | Au moins 1 000 géométries distinctes issues de 30 familles ou plus, calculs convergés, montages et charges figés. Séparation **par famille de motif**. Comparer d'abord une régression simple et un petit réseau supervisé ; JEPA seulement s'il les bat | Sur le jeu de test gardé fermé : **0 faux négatif sur au moins 300 panneaux critiques** (borne haute à 95 % ≈ 1 %), rappel des zones critiques ≥ 95 %, fausses alertes ≤ 20 % des panneaux sains, abstention ≤ 20 %, inférence p95 ≤ 50 ms avec préparation des entrées | Un seul panneau critique manqué, moins de 300 cas critiques, ou gain nul face à SP-1 |
+| **SP-3 — Interface en mode discret** | Alerte désactivée par défaut, comparée au calcul exact à chaque lancement | Sur au moins 100 éditions réelles : 0 panneau critique manqué, et 30 % de calculs exacts en moins avant une variante acceptable | Critère manqué ou alerte prise pour une validation : retrait |
+
+**Faux négatif :** panneau critique selon le calcul exact convergé, sans alerte du modèle. Une abstention n'est pas un faux négatif, mais elle est comptée à part. « Critique » signifie : contrainte supérieure à une fraction de la limite élastique ou flèche supérieure à une limite de service, toutes deux fixées par le responsable méthode avant SP-2. Les pics de contrainte aux angles dépendent du maillage ; utiliser une grandeur moyennée et convergée, pas le maximum brut.
+
+**Maintien.** Tout changement de solveur, de maillage, de matière, d'appuis ou de critère désactive le modèle jusqu'à une nouvelle évaluation SP-2. Tout faux négatif constaté en usage le désactive immédiatement.
+
+**Ordre de passage.** Cette piste vient après la qualification physique (Q1), la robustesse du maillage et du calcul sur les motifs denses, et le pilote Oxymax. Elle ne retarde aucun de ces travaux.
 
 ## 9. Valider le créneau commercial
 
