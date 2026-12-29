@@ -59,6 +59,16 @@ def solver_failure(solver, log, code, missing):
                 return diagnostic('solver_precision_refused', f'Code_Aster FACTOR_57 : erreur du système linéaire {a:g}, limite {b:g}.',
                                   'Examinez le maillage et le conditionnement du cas réduit. Ne relâchez pas RESI_RELA pour accepter ce résultat.',
                                   evidence, solver_code='FACTOR_57', calculated_error=a, accepted_error=b)
+    if solver == 'aster' and re.search(r'<EXCEPTION>\s*<FACTOR_11>[\s\S]{0,600}matrice est singulière', log):
+        # The degree of freedom is printed just before the exception, outside its frame.
+        found = re.search(r'Degré de liberté physique associé au noeud (\d+) et à la composante (\w+)\.[^\w<]*'
+                          r'<EXCEPTION>\s*<FACTOR_11>', log)
+        where = f' au nœud {found[1]} ({found[2]})' if found else ''
+        values = {'node': int(found[1]), 'component': found[2]} if found else {}
+        return diagnostic('solver_matrix_singular', f'Code_Aster FACTOR_11 : matrice singulière ou presque singulière, pivot quasi nul{where}.',
+                          'Vérifiez d’abord que les appuis bloquent le panneau. S’ils sont corrects, comparez avec un autre maillage ou avec CalculiX. '
+                          'Ne relâchez pas NPREC pour accepter ce résultat. Ce refus ne démontre pas une instabilité physique.',
+                          evidence, solver_code='FACTOR_11', **values)
     return diagnostic('solver_output_refused', 'Diagnostic solveur non favorable ou tables de sortie absentes.',
                       'Consultez le journal et les fichiers attendus. Ce refus ne démontre pas une instabilité physique.',
                       evidence, process_return_code=code, missing_files=list(missing))

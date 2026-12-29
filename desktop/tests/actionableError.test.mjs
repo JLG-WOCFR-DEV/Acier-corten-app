@@ -95,6 +95,7 @@ test('structured mechanical failures keep causes distinct and never override int
     mesh_quality_refused: 'Qualité du maillage insuffisante',
     solver_feature_unavailable: 'Méthode indisponible dans le solveur',
     solver_precision_refused: 'Précision du solveur insuffisante',
+    solver_matrix_singular: 'Système de calcul presque singulier',
   };
   for (const [code, title] of Object.entries(titles)) {
     const data = {

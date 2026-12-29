@@ -561,6 +561,7 @@ export function runIssue(run: Record<string, any> | null | undefined): Issue | n
     mesh_process_failed: 'Maillage interrompu',
     solver_feature_unavailable: 'Méthode indisponible dans le solveur',
     solver_precision_refused: 'Précision du solveur insuffisante',
+    solver_matrix_singular: 'Système de calcul presque singulier',
     solver_killed: 'Processus solveur arrêté',
     solver_output_refused: 'Sorties du solveur refusées',
   };
@@ -581,7 +582,9 @@ export function runIssue(run: Record<string, any> | null | undefined): Issue | n
             ? 'Corrigez le motif ou le maillage avant de relancer.'
             : diagnostic.code === 'solver_feature_unavailable'
               ? 'Vérifiez la méthode et le solveur choisis dans le rapport.'
-              : 'Consultez le rapport détaillé avant de relancer le calcul.',
+              : diagnostic.code === 'solver_matrix_singular'
+                ? 'Vérifiez les appuis, puis comparez avec un autre maillage ou avec CalculiX.'
+                : 'Consultez le rapport détaillé avant de relancer le calcul.',
       recordedAction: diagnostic.action,
       detail: diagnostic.message,
     };

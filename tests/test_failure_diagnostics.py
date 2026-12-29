@@ -95,3 +95,37 @@ def test_missing_optional_solver_dependency_is_not_physical_instability():
 def test_dependency_names_without_specific_exception_are_not_classified(log):
     assert solver_failure('aster',log,1,[])['code']=='solver_output_refused'
     assert solver_failure('calculix',MISSING_SUPERLU,1,[])['code']=='solver_output_refused'
+
+
+# Excerpt from the real ramures refusal of 2026-12-29; the log prints the frame twice.
+FRAME = """ ╔================================================================================================╗
+ ║ <EXCEPTION> <FACTOR_11>                                                                        ║
+ ║                                                                                                ║
+ ║ Problème : la matrice est singulière ou presque singulière :                                   ║
+ ║   Lors de la factorisation de la matrice, on a rencontré un problème                           ║
+ ║   (pivot nul ou presque nul) à la ligne 3357 qui correspond au degré de liberté donné          ║
+ ║ ci-dessus.                                                                                     ║
+"""
+SINGULAR = ('Degré de liberté physique associé au noeud 552 et à la composante DZ.\n\n\n' + FRAME
+            + 'libaster.AsterError:\n' + FRAME + '--- DIAGNOSTIC JOB : <S>_ERROR\n')
+
+
+def test_singular_matrix_is_named_with_its_node_and_never_suggests_relaxing():
+    result=solver_failure('aster',SINGULAR,1,['aster-displacements.txt'])
+    assert result['code']=='solver_matrix_singular'
+    assert result['message'].endswith('pivot quasi nul au nœud 552 (DZ).')
+    assert result['values']=={'solver_code':'FACTOR_11','node':552,'component':'DZ'}
+    assert 'Ne relâchez pas NPREC' in result['action'] and 'appuis' in result['action']
+
+
+def test_singular_matrix_without_its_node_stays_named():
+    result=solver_failure('aster',FRAME,1,[])
+    assert result['code']=='solver_matrix_singular' and result['values']=={'solver_code':'FACTOR_11'}
+    assert result['message'].endswith('pivot quasi nul.')
+
+
+def test_other_messages_are_not_a_singular_matrix():
+    assert solver_failure('aster',SINGULAR.replace('<EXCEPTION>','warning'),1,[])['code']=='solver_output_refused'
+    assert solver_failure('aster',SINGULAR.replace('FACTOR_11','FACTOR_12'),1,[])['code']=='solver_output_refused'
+    assert solver_failure('calculix',SINGULAR,1,[])['code']=='solver_output_refused'
+    assert solver_failure('aster',SINGULAR,137,[])['code']=='solver_killed'
