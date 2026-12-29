@@ -11,6 +11,8 @@ from oxypanel.mechanical import make_mesh, physical_digest
 from oxypanel.mechanical_case import Loads, MechanicalCase, MeshSettings, digest, perforated_mesh
 from oxypanel.mechanical_study import sample_positions
 from oxypanel.model import InputError
+from oxypanel.motif_catalog import SOURCES
+from oxypanel.svg import read_svg
 
 
 def oversampled(points=2000, radius=30):
@@ -35,6 +37,27 @@ def test_simplification_is_bounded_and_recorded():
     assert shapely.hausdorff_distance(geometry.boundary, simplified.boundary) <= TOLERANCE_MM * 1.001
     assert simplified.bounds == geometry.bounds and len(simplified.interiors) == 1
     assert record["relative_area_change"] == pytest.approx((simplified.area - geometry.area) / geometry.area)
+
+
+@pytest.mark.parametrize("motif", ["ramures", "ramures-dense", "bambou-dense"])
+def test_simplification_does_not_depend_on_where_the_contours_start(motif):
+    # Incident of 29 December 2026: another start point pushed GEOS beyond the tolerance and
+    # the panel silently fell back to its exact contours, ten times more triangles.
+    panel = read_svg(SOURCES / f"atelier-{motif}.svg", 900, 1800)
+    settings = set()
+    for shift in range(13):
+        def turned(ring):
+            points = list(ring.coords)[:-1]
+            k = shift * len(points) // 13
+            return points[k:] + points[:k]
+
+        turned_panel = Polygon(turned(panel.exterior), [turned(ring) for ring in panel.interiors])
+        record = simplify_contours(turned_panel, "simplified_v1")[1]
+        assert record["applied"], record
+        assert record["max_deviation_mm"] <= TOLERANCE_MM * (1 + 1e-9)
+        assert record["vertices_after"] < record["vertices_before"] / 1.5
+        settings.add(record["simplify_setting_mm"])
+    assert settings == {TOLERANCE_MM, TOLERANCE_MM / 2}
 
 
 def test_exact_stays_the_same_object_and_unknown_policy_is_refused():

@@ -42,27 +42,37 @@ def _refusal(geometry, simplified):
     return None
 
 
+def _deviation(geometry, simplified):
+    # Kept vertices are original ones, so removed vertices carry the whole deviation.
+    boundary = simplified.boundary
+    shapely.prepare(boundary)
+    return float(np.max(shapely.distance(shapely.points(shapely.get_coordinates(geometry)), boundary)))
+
+
 def simplify_contours(geometry, policy="exact"):
     """Contours to mesh and their record. A refused simplification keeps the exact contours and says why."""
     if policy not in POLICIES:
         raise InputError("Détail des contours inconnu")
     if policy == "exact":
         return geometry, {"policy": policy, "applied": False}
-    simplified = shapely.simplify(geometry, TOLERANCE_MM, preserve_topology=True)
     record = {"policy": policy, "tolerance_mm": TOLERANCE_MM, "vertices_before": _vertices(geometry)}
-    reason = _refusal(geometry, simplified)
-    if reason is None:
-        # Kept vertices are original ones, so removed vertices carry the whole deviation.
-        shapely.prepare(simplified.boundary)
-        points = shapely.points(shapely.get_coordinates(geometry))
-        deviation = float(np.max(shapely.distance(points, simplified.boundary)))
-        if deviation > TOLERANCE_MM * (1 + 1e-9):
-            reason = "écart supérieur à la tolérance"
+    # GEOS may exceed the tolerance it is given (0.084 mm measured for 0.05), depending only on
+    # where each contour starts. A second pass at half of it then stays within the same bound.
+    for setting in (TOLERANCE_MM, TOLERANCE_MM / 2):
+        simplified = shapely.simplify(geometry, setting, preserve_topology=True)
+        reason = _refusal(geometry, simplified)
+        if reason is not None:
+            break
+        deviation = _deviation(geometry, simplified)
+        if deviation <= TOLERANCE_MM * (1 + 1e-9):
+            break
+        reason = "écart supérieur à la tolérance"
     if reason is not None:
         return geometry, {**record, "applied": False, "reason": reason}
     return simplified, {
         **record,
         "applied": True,
+        "simplify_setting_mm": setting,
         "vertices_after": _vertices(simplified),
         "max_deviation_mm": deviation,
         "exact_area_mm2": geometry.area,

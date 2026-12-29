@@ -32,6 +32,11 @@ def generate(out, install=False):
         source=out/f'atelier-{identifier}.svg'
         shape=build(identifier)
         write_svg(source,shape,settings.width_mm,height)
+        shipped=ROOT/'src/oxypanel/data/motifs/sources'/source.name
+        # Another machine may order the holes or round the last decimals differently: the same
+        # drawing keeps its shipped bytes, hence its version and the results keyed to its hash.
+        if shipped.exists() and read_svg(shipped,settings.width_mm,height).normalize().equals_exact(shape.normalize(),1e-6):
+            shutil.copyfile(shipped,source)
         reimported=read_svg(source,settings.width_mm,height)
         delta=shape.symmetric_difference(reimported).area
         if delta>max(.01,shape.area*1e-8):

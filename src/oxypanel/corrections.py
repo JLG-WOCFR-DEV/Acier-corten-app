@@ -37,6 +37,9 @@ def transform_panel(geometry, settings, operation, parameters):
     elif operation=='simplify_contours':
         tolerance=number(parameters.get('tolerance_mm'),'tolérance de simplification',.001,.15)
         changed=geometry.simplify(tolerance,preserve_topology=True)
+        # GEOS may exceed its own tolerance depending on where a contour starts (see contour_detail.py).
+        if geometry.boundary.hausdorff_distance(changed.boundary)>tolerance+1e-9:
+            changed=geometry.simplify(tolerance/2,preserve_topology=True)
         def topology(g):
             return sorted(len(p.interiors) for p in polygons(g))
         if topology(changed)!=topology(geometry):

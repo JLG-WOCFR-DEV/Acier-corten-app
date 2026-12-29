@@ -1,14 +1,40 @@
 from copy import deepcopy
 from dataclasses import asdict
 from hashlib import sha256
+from math import dist
 import pytest
-from shapely.geometry import box
-from oxypanel.decorative_motifs import SPECS, build, panel_format
+from shapely.geometry import MultiPolygon, Polygon, box
+from oxypanel.decorative_motifs import SHORTEST_SEGMENT, SPECS, build, panel_format, without_short_segments
 from oxypanel.motif_catalog import entry_site, read_catalog, validate_catalog, SOURCES
 from oxypanel.model import InputError, Settings
 from oxypanel.svg import read_svg
 from oxypanel.cli import process
 from oxypanel.geometry import split_panels
+
+
+def _shortest_segment(shape):
+    rings=[r for p in getattr(shape,'geoms',[shape]) for r in (p.exterior,*p.interiors)]
+    return min(dist(a,b) for r in rings for a,b in zip(r.coords,r.coords[1:]))
+
+
+@pytest.mark.parametrize('identifier', [s[0] for s in SPECS])
+def test_no_shipped_cutting_segment_is_microscopic(identifier):
+    # Incident of December 2026: `ramures` shipped 565 segments under 0.05 mm, some of 1e-7 mm.
+    row=next(r for r in read_catalog()['entries'] if r['id']=='atelier-'+identifier)
+    shape=read_svg(SOURCES/row['source'],row['panelWidthMm']*row['panels']+row['reference']['gapMm']*(row['panels']-1),row['panelHeightMm'])
+    # The SVG rounds coordinates to 1e-9 mm.
+    assert _shortest_segment(shape) >= SHORTEST_SEGMENT-1e-8
+
+
+def test_short_segments_are_dropped_without_moving_corners_or_clean_rings():
+    hole=[(20,20),(20,40),(40,40),(40,20)]
+    dirty=Polygon([(0,0),(50,0),(50.00001,1e-7),(100,0),(100,100),(100,100-1e-6),(0,100),(0,99.98)],[hole])
+    cleaned=without_short_segments(dirty)
+    assert cleaned.is_valid and _shortest_segment(cleaned) >= SHORTEST_SEGMENT
+    assert cleaned.symmetric_difference(Polygon(box(0,0,100,100).exterior,[hole])).area < 2
+    assert list(cleaned.interiors[0].coords)==list(dirty.interiors[0].coords)
+    clean=MultiPolygon([box(0,0,10,10),box(20,0,30,10)])
+    assert without_short_segments(clean).equals_exact(clean,0)
 
 
 @pytest.mark.parametrize('identifier,title,family,summary,count', SPECS, ids=[s[0] for s in SPECS])

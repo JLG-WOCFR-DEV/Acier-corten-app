@@ -14,9 +14,9 @@ SNAPSHOT = Path(__file__).parent / "corpus/dxf/entities.json"
 CASES = cases()
 
 
-# One raw arc of Frondes crosses a nearby contour on reread: the comparison refuses that file, without
-# a GEOS exception, and the CLI writes finer arcs instead (last test).
-RAW_ARCS_REFUSED = {"atelier-frondes": [1]}
+# One raw arc of these panels crosses a nearby contour on reread: the comparison refuses that file,
+# without a GEOS exception, and the CLI writes finer arcs instead (last test).
+RAW_ARCS_REFUSED = {"atelier-frondes": [1], "atelier-canopee-lattes": [1]}
 
 # arc_segments is a compression statistic, not a conformance result, and it is chaotic in the last
 # bits of the input: _bulged starts each ring on its sharpest corner, and most rings tie there
@@ -59,8 +59,10 @@ def test_entity_snapshot_covers_all_catalogue_entries_and_the_demo():
     assert any(p["arc_segments"] > 0 for panels in value["entries"].values() for p in panels)
 
 
-def test_frondes_production_export_retries_after_the_raw_arc_failure(tmp_path):
-    entry = next(entry for entry in CASES if entry["id"] == "atelier-frondes")
+@pytest.mark.parametrize("identifier", RAW_ARCS_REFUSED)
+def test_production_export_retries_after_the_raw_arc_failure(tmp_path, identifier):
+    entry = next(entry for entry in CASES if entry["id"] == identifier)
     settings, _ = panels_for(entry)
     report = process(SOURCES / entry["source"], tmp_path / "output", settings)
-    assert report["panels"][0]["dxf_roundtrip"]["passed"]
+    assert len(report["panels"]) == entry["panels"]
+    assert all(panel["dxf_roundtrip"]["passed"] for panel in report["panels"])

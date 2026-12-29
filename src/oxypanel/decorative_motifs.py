@@ -3,15 +3,18 @@
 No supplier artwork or learned geometry. Workshop thresholds are provisional;
 geometry controls and DXF reread are applied by the corpus generation command.
 """
-from math import sin, pi
+from math import dist, sin, pi
 from random import Random
 from shapely import voronoi_polygons
 from shapely.affinity import rotate, translate
-from shapely.geometry import box, Polygon, LineString, Point, MultiPoint
+from shapely.geometry import box, Polygon, LineString, Point, MultiPoint, MultiPolygon
 from shapely.ops import unary_union
 from .model import InputError
 
 WIDTH, HEIGHT, MARGIN, GAP = 900, 1800, 45, 30
+# Below this length (mm) a cutting segment draws nothing: it is a leftover of the unions
+# and roundings. Same length as the mesh contour detail (contour_detail.py).
+SHORTEST_SEGMENT = .05
 SPECS = [
  ('ramures','Ramures','botanical','Trois branches élancées dessinent une ramure reliée au pourtour.',1),
  ('ramures-dense','Ramures denses','botanical','Variante de Ramures sous 45 % d’ajour : tiges, branches et feuilles plus larges et plus serrées.',1),
@@ -68,6 +71,26 @@ def fillet(metal, radius=4):
     # Rounds the metal crotches and closes near-contacts, so no cutout keeps
     # a tip or neck narrower than the minimum opening; never removes metal.
     return metal.union(metal.buffer(radius).buffer(-radius))
+
+
+def _open_ring(ring):
+    # Drops, shortest segment first, the end whose removal moves the contour least;
+    # a ring without a too-short segment is returned untouched.
+    points=list(ring.coords)[:-1]
+    def shift(i):
+        a,b=points[i-1],points[(i+1)%len(points)]
+        return Point(points[i]).distance(LineString([a,b]))
+    while len(points)>3:
+        length,i=min((dist(points[i-1],points[i]),i) for i in range(len(points)))
+        if length>=SHORTEST_SEGMENT:
+            break
+        del points[min((i-1)%len(points),i,key=shift)]
+    return points
+
+
+def without_short_segments(metal):
+    parts=[Polygon(_open_ring(p.exterior),[_open_ring(r) for r in p.interiors]) for p in getattr(metal,'geoms',[metal])]
+    return parts[0] if len(parts)==1 else MultiPolygon(parts)
 
 
 def frame(x=0, top=MARGIN, bottom=MARGIN):
@@ -238,7 +261,7 @@ def _stake_grasses(base=150):
     return unary_union([box(0,0,STAKE_WIDTH,ground).difference(unary_union(holes)),spikes])
 
 
-def build(identifier):
+def _build(identifier):
     if identifier=='piquet-fentes':
         return _stake_slots()
     if identifier=='piquet-bambou':
@@ -295,3 +318,7 @@ def build(identifier):
     else:
         raise InputError('Motif décoratif inconnu')
     return plate.difference(unary_union(holes))
+
+
+def build(identifier):
+    return without_short_segments(_build(identifier))

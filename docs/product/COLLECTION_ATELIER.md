@@ -49,6 +49,24 @@ Les miniatures utilisent exactement les SVG source. Le mode « En situation » a
 # Après examen des résultats : ajouter --install à une génération dans un nouveau dossier.
 ```
 
-Le script refuse l’installation si un contrôle échoue, préserve les alias historiques et incrémente la version du motif si son empreinte change. La génération conserve les résultats détaillés et les DXF dans le dossier de sortie.
+Le script refuse l’installation si un contrôle échoue, préserve les alias historiques et incrémente la version du motif si son empreinte change. Un dessin identique garde son fichier livré, même si une autre machine ordonne ses trous ou arrondit ses décimales autrement. La génération conserve les résultats détaillés et les DXF dans le dossier de sortie.
+
+### Segments microscopiques retirés (29 décembre 2026)
+
+Les unions et arrondis du générateur laissaient dans neuf motifs des segments de découpe inférieurs à 0,05 mm, jusqu’à 10⁻⁹ mm, qui passaient dans le DXF d’atelier. `build()` les retire désormais et un test refuse leur retour. Trous et dimensions sont inchangés ; les quatorze autres motifs gardent leur fichier à l’octet près.
+
+| Motif | Segments < 0,05 mm avant | Sommets avant → après | Écart maximal du contour |
+|---|---:|---:|---:|
+| Ramures | 565 | 4 562 → 3 997 | 0,002 mm |
+| Ramures denses | 504 | 5 573 → 5 069 | 0,006 mm |
+| Bambou serré | 196 | 9 624 → 9 426 | 0,010 mm |
+| Canopée | 828 | 5 463 → 4 635 | < 0,001 mm |
+| Canopée sur lattes | 522 | 9 571 → 9 122 | 0,011 mm |
+| Horizon | 27 | 3 351 → 3 324 | < 0,001 mm |
+| Ondulations | 32 | 2 164 → 2 132 | < 0,001 mm |
+| Piquet bambou | 27 | 3 212 → 3 187 | 0,004 mm |
+| Piquet graminées | 120 | 964 → 844 | 0,005 mm |
+
+La surface de métal change de moins de 0,1 mm² par motif. Aucun constat ni verdict d’analyse ne change. Le compteur interne de porte-à-faux baisse (de 11 à 1 pour Ramures denses, de 20 à 5 pour Canopée) : les cas disparus sont de fins éclats le long des bords, dont la liste changeait déjà pour 0,01 mm d’écart du rayon de mesure. Les bases de poids propre du navigateur, liées à l’empreinte des sources et hors Git, sont à reconstruire pour ces neuf motifs ([procédure](../verification/gpt-site-poids-propre-2026-11-16/README.md)) ; l’application de bureau n’en dépend pas.
 
 Voir le [bilan de validation](../implementation/PRO2_CORPUS_2026-09-25.md).
