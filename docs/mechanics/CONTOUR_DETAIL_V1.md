@@ -65,10 +65,31 @@ Essais sur `ramures-dense`, tous refusés :
 | Épaisseur de 1,5, 6 puis 12 mm | 1,96° | 4,2, 3,1 puis 2,5 × 10⁻⁶ |
 
 - **Triangles fins :** ils viennent du maillage, car le coin de métal le plus aigu fait 79,7°. Les réduire divise l'erreur par deux environ, sans passer la limite. `cellules` passe avec 2,24° alors que `ramures` est refusé avec 2,50°.
-- **Souplesse :** les deux motifs refusés sont les plus souples de la série, mais une tôle de 12 mm est encore refusée. Une version antérieure de `ramures`, plus souple (0,88 mm), avait abouti en septembre avec un autre maillage et le mode renforcé ([PRO106](../implementation/PRO106_CONTOUR_UI.md)).
-- **Conclusion :** aucune de ces deux causes ne suffit seule, et la cause reste non établie.
+- **Souplesse :** une tôle de 12 mm est encore refusée, et le `ramures` de septembre, plus souple (0,88 mm), passe.
+- **Attaches fines :** aucune. Les deux panneaux restent d'un seul tenant après retrait de tout col de moins de 16 mm.
+- **Conclusion :** aucune de ces causes ne suffit seule, et la cause reste non établie.
 
-Avec les anciens réglages par défaut, le maillage de `ramures-dense` était refusé avant le solveur (232 943 triangles pour 200 000) : ce n'est pas une régression. `ramures` n'a pas été rejoué dans Code_Aster avec ces anciens réglages.
+### `ramures` avec les réglages de septembre
+
+Le motif du catalogue n'est plus celui de septembre ([PRO106](../implementation/PRO106_CONTOUR_UI.md)) : il a été redessiné les 17 et 18 octobre (`5ffdb90`, `cb9691e`).
+
+| | Septembre | Catalogue actuel |
+|---|---:|---:|
+| Évidements | 14 | 16 |
+| Surface de métal | 511 351 mm² | 635 536 mm² |
+| Segment le plus court | 1,42 mm | 1,2 × 10⁻⁷ mm |
+| Segments de moins de 0,05 mm | 0 | 565 |
+
+Code_Aster, commit `406d565`, 10 Pa. Réglages de septembre : maille de 80/20 mm, `background_field`, `canonical_v1`, mode renforcé.
+
+| Réglages | Dessin de septembre | Dessin actuel |
+|---|---|---|
+| Septembre, contours exacts | 0,8763 mm (CalculiX : 0,8666 mm) | maillage refusé |
+| Septembre, contours simplifiés | non essayé | `FACTOR_57` à 4,0 × 10⁻⁶ |
+| Ancien défaut, standard et renforcé | non essayé | maillage refusé (872 692 triangles) |
+| Nouveau défaut | 0,8757 mm (CalculiX : 0,8737 mm) | `FACTOR_57` à 6,4 × 10⁻⁶ |
+
+Le refus suit donc le dessin d'octobre, pas les nouveaux réglages : les anciens réglages par défaut échouaient dès le maillage, pour `ramures` comme pour `ramures-dense` (232 943 triangles).
 
 ## Limites
 
