@@ -37,6 +37,39 @@ CalculiX 2.20, pourtour encastré, 1 kPa, 3 mm, Mac M4 chargé (les durées ne s
 - **Simplification seule**, à tailles de maille égales sur `cellules-dense` : flèche −0,33 %, pic de von Mises −8 % (74,0 contre 68,0 MPa). Le pic dépend du maillage et des angles ; il ne fonde aucune conclusion de résistance.
 - **Étude de convergence de `bambou-dense`** : 9 876, 19 377 puis 49 198 triangles ; dernier écart de 0,75 % sur la flèche et 0,79 % sur le champ, étude `satisfactory`. Le troisième niveau atteint 3 396 Mio : il échoue à 3 072 et aboutit à 4 096.
 
+## Code_Aster : `ramures` et `ramures-dense` refusés
+
+Vérification du 29 décembre 2026 sur Linux x86, commit `7004d66`, réglages des nouveaux projets, 10 Pa, 3 mm. Les deux solveurs reçoivent les mêmes réglages de maillage.
+
+| Motif | Code_Aster | CalculiX | Écart |
+|---|---:|---:|---:|
+| `bambou` | 0,0887 mm | 0,0882 mm | +0,58 % |
+| `bambou-dense` | 0,1035 mm | 0,1029 mm | +0,52 % |
+| `cellules` | 0,0435 mm | 0,0436 mm | −0,33 % |
+| `cellules-dense` | 0,0401 mm | 0,0397 mm | +0,85 % |
+| `frondes` | 0,0322 mm | 0,0317 mm | +1,45 % |
+| `gradient` | 0,0345 mm | 0,0343 mm | +0,41 % |
+| `ramures` | refusé, `FACTOR_57` à 6,4 × 10⁻⁶ | 0,5672 mm | – |
+| `ramures-dense` | refusé, `FACTOR_57` à 3,6 × 10⁻⁶ | 0,6597 mm | – |
+
+La limite est `RESI_RELA` = 10⁻⁶. **Elle ne se relâche pas pour faire accepter ces panneaux.** Leur flèche vient donc de CalculiX seul, sans contre-vérification.
+
+Essais sur `ramures-dense`, tous refusés :
+
+| Variante | Angle minimal | Erreur |
+|---|---:|---:|
+| Mode renforcé | 1,96° | 2,5 × 10⁻⁶ |
+| Contours `canonical_v1`, puis avec le mode renforcé | 1,96° | 3,6 puis 2,1 × 10⁻⁶ |
+| Maille de 6 mm, puis de 3 mm près des découpes | 2,99°, puis 4,14° | 2,6 puis 3,0 × 10⁻⁶ |
+| Segments courts affinés, puis avec le mode renforcé | 7,97° | 1,7 puis 1,9 × 10⁻⁶ |
+| Épaisseur de 1,5, 6 puis 12 mm | 1,96° | 4,2, 3,1 puis 2,5 × 10⁻⁶ |
+
+- **Triangles fins :** ils viennent du maillage, car le coin de métal le plus aigu fait 79,7°. Les réduire divise l'erreur par deux environ, sans passer la limite. `cellules` passe avec 2,24° alors que `ramures` est refusé avec 2,50°.
+- **Souplesse :** les deux motifs refusés sont les plus souples de la série, mais une tôle de 12 mm est encore refusée. Une version antérieure de `ramures`, plus souple (0,88 mm), avait abouti en septembre avec un autre maillage et le mode renforcé ([PRO106](../implementation/PRO106_CONTOUR_UI.md)).
+- **Conclusion :** aucune de ces deux causes ne suffit seule, et la cause reste non établie.
+
+Avec les anciens réglages par défaut, le maillage de `ramures-dense` était refusé avant le solveur (232 943 triangles pour 200 000) : ce n'est pas une régression. `ramures` n'a pas été rejoué dans Code_Aster avec ces anciens réglages.
+
 ## Limites
 
 Une seule étude complète a été menée. Un panneau dont le premier niveau dépasse environ 12 000 triangles peut encore manquer de mémoire au troisième ; c'est probable pour `gradient`, dont seul le calcul simple a été vérifié. Ces flèches dépassent souvent 0,2 épaisseur : le modèle linéaire reste à examiner. Aucune qualification physique n'est ajoutée.
