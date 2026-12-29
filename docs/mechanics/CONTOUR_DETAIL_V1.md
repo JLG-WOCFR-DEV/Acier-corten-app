@@ -1,0 +1,42 @@
+# Détail des contours mécaniques — contrat v1
+
+Option du JSON `MechanicalCase.mesh` : `"contour_detail": "simplified_v1"`. La valeur par défaut `exact` est omise à la sérialisation : les anciens cas, projets et signatures ne changent pas.
+
+## Incident
+
+Le 29 décembre 2026, avec les réglages par défaut d'un nouveau projet (maille de 50 mm, politique `legacy`), `bambou-dense`, `cellules-dense`, `cellules` et `frondes` (900 × 1 800 mm) échouaient. `ramures` échouait aussi avec un champ de taille et ses contours exacts. Deux causes :
+
+- la politique `legacy` propage la longueur des segments dessinés dans toute la tôle : 46 000 à 178 000 triangles, et un solveur arrêté à 3 072 Mio ;
+- les dessins tracés contiennent des segments bien plus courts que toute tolérance de découpe, jusqu'à 10⁻⁷ mm, que Gmsh doit conserver : angles proches de 0°.
+
+## Contrat
+
+`simplified_v1` retire des sommets des contours **maillés**, à 0,05 mm près (Douglas-Peucker, topologie préservée). Le dessin, le DXF, l'analyse géométrique et l'identité physique gardent les contours exacts. L'option participe à l'identité des entrées du calcul.
+
+Contrôles : polygone valide, même nombre d'évidements, dimensions et coins identiques, écart maximal mesuré ≤ 0,05 mm, surface modifiée de moins de 0,1 %. Si l'un échoue, les contours exacts sont maillés et la raison est enregistrée. `contour_detail` consigne sommets avant/après, écart, surface et empreintes. Les charges et la masse du calcul portent sur la surface maillée ; leur intégrale est vérifiée séparément. Changer la tolérance ou un contrôle requiert un nouveau nom.
+
+## Réglages des nouveaux projets
+
+Maille de 50 mm, 12,5 mm près des découpes, `background_field`, `simplified_v1`, 4 096 Mio. Un projet existant garde les siens ; **Réglages avancés → Préparation du maillage → Motifs ajourés** les active.
+
+## Mesures
+
+CalculiX 2.20, pourtour encastré, 1 kPa, 3 mm, Mac M4 chargé (les durées ne sont pas retenues). Référence : contours exacts, maille de 40/10 mm.
+
+| Motif | Triangles | Angle minimal | Flèche | Écart à la référence |
+|---|---:|---:|---:|---:|
+| `bambou` | 6 174 | 8,7° | 8,823 mm | 1,24 % |
+| `bambou-dense` | 9 876 | 2,7° | 10,293 mm | référence en échec |
+| `cellules` | 6 279 | 2,2° | 4,360 mm | 0,83 % |
+| `cellules-dense` | 6 564 | 2,3° | 3,972 mm | 0,99 % |
+| `frondes` | 7 080 | 18,5° | 3,172 mm | 0,60 % |
+| `gradient` | 21 802 | 3,9° | 3,434 mm | sans référence |
+| `ramures` | 5 596 | 2,5° | 56,724 mm | référence en échec |
+| `ramures-dense` | 6 570 | 2,0° | 65,974 mm | sans référence |
+
+- **Simplification seule**, à tailles de maille égales sur `cellules-dense` : flèche −0,33 %, pic de von Mises −8 % (74,0 contre 68,0 MPa). Le pic dépend du maillage et des angles ; il ne fonde aucune conclusion de résistance.
+- **Étude de convergence de `bambou-dense`** : 9 876, 19 377 puis 49 198 triangles ; dernier écart de 0,75 % sur la flèche et 0,79 % sur le champ, étude `satisfactory`. Le troisième niveau atteint 3 396 Mio : il échoue à 3 072 et aboutit à 4 096.
+
+## Limites
+
+Une seule étude complète a été menée. Un panneau dont le premier niveau dépasse environ 12 000 triangles peut encore manquer de mémoire au troisième ; c'est probable pour `gradient`, dont seul le calcul simple a été vérifié. Ces flèches dépassent souvent 0,2 épaisseur : le modèle linéaire reste à examiner. Aucune qualification physique n'est ajoutée.

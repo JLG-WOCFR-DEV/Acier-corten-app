@@ -5,7 +5,11 @@ import { runIssue } from '../actionableError';
 import {
   ADVANCED_CALCUL_LABEL,
   CONFIGURATION_GROUPS,
+  meshPreparation,
+  perforatedResources,
+  prepareMesh,
   proposedGradeNotice,
+  resizeMesh,
   resourceLimitText,
 } from '../configurationForm';
 import IssueNotice from '../IssueNotice';
@@ -47,6 +51,7 @@ export function MechanicsParameters({
   calculate,
 }: MechanicsParametersProps) {
   const [reuse, setReuse] = useState(true);
+  const preparation = meshPreparation(mechanics.mesh as Data & { size_mm: number });
   const gravity = mechanics.loads.gravity_m_s2;
   const upright =
     mechanics.support === 'clamped_bottom' &&
@@ -289,8 +294,33 @@ export function MechanicsParameters({
             value={mechanics.mesh.size_mm}
             unit="mm"
             min={0.01}
-            onChange={(v) => nested('mesh', 'size_mm', v)}
+            onChange={(v) => mechanical('mesh', resizeMesh(mechanics.mesh, v))}
           />
+          <label className="field">
+            <span>Préparation du maillage</span>
+            <select
+              aria-describedby="mesh-preparation-help"
+              value={preparation}
+              onChange={(e) => {
+                const next = e.target.value as 'historical' | 'perforated';
+                mechanical('mesh', prepareMesh(mechanics.mesh, next));
+                if (next === 'perforated') mechanical('resources', perforatedResources(mechanics.resources));
+              }}
+            >
+              <option value="perforated">Motifs ajourés</option>
+              <option value="historical">Historique</option>
+              {preparation === 'custom' && (
+                <option value="custom" disabled>
+                  Personnalisée
+                </option>
+              )}
+            </select>
+          </label>
+          <p id="mesh-preparation-help" className="helper">
+            « Motifs ajourés » affine la maille près des découpes et simplifie leurs contours à 0,05 mm près, pour le
+            calcul seulement, avec au moins 4 096 Mio de mémoire. Le dessin et le DXF restent exacts. Enregistrez puis
+            recalculez.
+          </p>
           <label className="field">
             <span>Préparation des contours</span>
             <select

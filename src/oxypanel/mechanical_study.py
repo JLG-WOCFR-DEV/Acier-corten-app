@@ -16,11 +16,12 @@ def relative_change(a, b):
     return abs(a-b) / scale if scale else 0.
 
 
-def sample_positions(case, geometry):
+def sample_positions(case, geometry, meshed=None):
     # Mesh-independent, including the centre and free edge of the cantilever.
     return [[float(x), float(y)] for y in np.linspace(0, case.height_mm, 13)
             for x in np.linspace(0, case.width_mm, 13)
-            if geometry.covers(Point(x, case.height_mm-y))]
+            if geometry.covers(Point(x, case.height_mm-y))
+            and (meshed is None or meshed.covers(Point(x, case.height_mm-y)))]
 
 
 def sample_fields(mesh, fields, points):

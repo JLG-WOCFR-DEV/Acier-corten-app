@@ -17,6 +17,7 @@ from .mechanical_decks import write_case_decks
 from .mechanical_results import normalize
 from .mechanical_study import sample_positions, sample_fields, navier_reference, check_analytical, relative_change, TOLERANCES
 from .solver_runner import execute, IMAGES
+from .contour_detail import simplify_contours
 from .model import InputError
 from .dxf import write_dxf, read_dxf, compare
 from .svg import write_svg
@@ -69,7 +70,8 @@ def write_report(out, data, title):
 
 def make_mesh(case, source, out):
     attempts = []
-    # Bounded strategies, unchanged acceptance thresholds. Never change geometry.
+    # Bounded strategies, unchanged acceptance thresholds. A retry never changes the contours:
+    # only the case's explicit contour_detail does, within its recorded tolerance.
     algorithms = (case.mesh.algorithm, 5 if case.mesh.algorithm == 6 else 6, case.mesh.algorithm)
     for index, algorithm in enumerate(algorithms, 1):
         refine = index == 3
@@ -87,6 +89,8 @@ def make_mesh(case, source, out):
             args += ['--size-source-policy',case.mesh.size_source_policy]
         if case.mesh.contour_order != 'source':
             args += ['--contour-order',case.mesh.contour_order]
+        if case.mesh.contour_detail != 'exact':
+            args += ['--contour-detail',case.mesh.contour_detail]
         try:
             result = subprocess.run(args,capture_output=True,text=True,timeout=case.mesh.timeout_seconds)
             (dest/'process.log').write_text(result.stdout+result.stderr)
@@ -196,8 +200,11 @@ def run_case(case_path, solver, out, *, override=None):
         mark=time.perf_counter()
         load_meta=write_case_decks(case,mesh,out/'decks')
         # Independent geometry integral, including cutouts, after the single Y flip.
-        theoretical_force = np.array(case.surface_traction())*geometry.area
-        centroid = [geometry.centroid.x,case.height_mm-geometry.centroid.y,0]
+        # Recomputed here from the exact contours: the mesh worker's own record is not trusted.
+        meshed, detail = simplify_contours(geometry, case.mesh.contour_detail)
+        record['contour_detail'] = detail
+        theoretical_force = np.array(case.surface_traction())*meshed.area
+        centroid = [meshed.centroid.x,case.height_mm-meshed.centroid.y,0]
         theoretical_moment = np.cross(centroid,theoretical_force)
         if not np.allclose(load_meta['applied_force_N'],theoretical_force,rtol=1e-7,atol=1e-12) or not np.allclose(load_meta['applied_moment_Nmm'],theoretical_moment,rtol=1e-7,atol=1e-10):
             raise InputError('Les charges maillées ne correspondent pas à l’intégrale géométrique indépendante')
@@ -218,7 +225,7 @@ def run_case(case_path, solver, out, *, override=None):
             _phase("fields", "Champs")
             summary,fields=normalize(case,mesh,out/'decks',solver)
             write_json(out/'fields.json',fields)
-            samples=sample_fields(mesh,fields,sample_positions(case,geometry))
+            samples=sample_fields(mesh,fields,sample_positions(case,geometry,meshed))
             write_json(out/'samples.json',samples)
             record['artifacts'].update(fields='fields.json',samples='samples.json')
             record['results']=summary

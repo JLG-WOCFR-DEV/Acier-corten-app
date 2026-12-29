@@ -157,7 +157,7 @@ def test_variants_freeze_everything_except_thickness_and_recompute_weight(tmp_pa
     assert created['project']['history'] == []
     estimate = study_of(created)['estimate']
     assert estimate['maximum_solver_runs'] == 8
-    assert estimate['solver_cpus'] == 2 and estimate['solver_memory_mb'] == 3072
+    assert estimate['solver_cpus'] == 2 and estimate['solver_memory_mb'] == 4096
     assert estimate['solver_timeout_seconds'] == 360
     assert estimate['mesh_timeout_seconds'] != estimate['solver_timeout_seconds']
 

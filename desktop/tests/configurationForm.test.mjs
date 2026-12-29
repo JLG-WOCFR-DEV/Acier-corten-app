@@ -12,7 +12,11 @@ import {
   formatQuantity,
   isProportionRefusal,
   launchSummary,
+  meshPreparation,
+  perforatedResources,
+  prepareMesh,
   proposedGradeNotice,
+  resizeMesh,
   proportionNotice,
   readConfigurationNumber,
   referencePanelSize,
@@ -187,4 +191,22 @@ test('market presets use exact millimetres, including the measured assembled scr
     ],
   );
   assert.match(usa.formats[3].label, /47 × 72 po.*assemblé/);
+});
+
+test('mesh preparation switches the three settings together and keeps the others', () => {
+  const historical = { size_mm: 40, local_size_mm: null, algorithm: 5, contour_order: 'canonical_v1' };
+  const perforated = prepareMesh(historical, 'perforated');
+  assert.deepEqual(perforated, {
+    ...historical,
+    local_size_mm: 10,
+    size_source_policy: 'background_field',
+    contour_detail: 'simplified_v1',
+  });
+  assert.equal(meshPreparation(perforated), 'perforated');
+  assert.deepEqual(resizeMesh(perforated, 8), { ...perforated, size_mm: 8, local_size_mm: 2 });
+  assert.deepEqual(prepareMesh(perforated, 'historical'), historical);
+  assert.deepEqual(resizeMesh(historical, 8), { ...historical, size_mm: 8 });
+  assert.equal(meshPreparation({ ...historical, local_size_mm: 5 }), 'custom');
+  assert.deepEqual(perforatedResources({ cpus: 2, memory_mb: 3072 }), { cpus: 2, memory_mb: 4096 });
+  assert.equal(perforatedResources({ memory_mb: 8192 }).memory_mb, 8192);
 });

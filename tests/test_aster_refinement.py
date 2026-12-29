@@ -15,7 +15,7 @@ def sample(**changes):
 
 def test_default_contract_is_exactly_historical():
     case=sample();historical=asdict(case)
-    historical.pop('aster_postprocessing');historical['mesh'].pop('size_source_policy');historical['mesh'].pop('contour_order')
+    historical.pop('aster_postprocessing');historical['mesh'].pop('size_source_policy');historical['mesh'].pop('contour_order');historical['mesh'].pop('contour_detail')
     assert case.to_dict()==historical
     assert 'aster_postprocessing' not in _context(case,'geometry','aster','study')[0]
 

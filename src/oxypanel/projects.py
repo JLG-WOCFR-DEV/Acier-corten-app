@@ -11,7 +11,7 @@ import shutil
 import threading
 import uuid
 from .cli import process
-from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources,
+from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources, perforated_mesh, PERFORATED_MEMORY_MB,
                               read_json, write_json, file_digest, digest, strict, number,
                               copy_atomic as copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
 from .mechanical import run_case, run_study, manifest
@@ -350,7 +350,7 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
              'source':{'path':str(target.relative_to(root)),'original_name':source.name,'sha256':file_digest(target)},
              'settings':asdict(config),'raster':{'threshold':128,'invert':False},
              'mechanical':{'support':'clamped_perimeter','loads':asdict(Loads(1e-5)),
-                           'material':default_material(config.thickness_mm,config.density_kg_m3),'mesh':MeshSettings(size_mm=50).to_dict(),'resources':asdict(Resources())},
+                           'material':default_material(config.thickness_mm,config.density_kg_m3),'mesh':perforated_mesh().to_dict(),'resources':asdict(Resources(memory_mb=PERFORATED_MEMORY_MB))},
              'revisions':[],'history':[],'active_revision':None,'dirty':True}
     if catalog_origin is not None:
         project['source']['catalog'] = catalog_origin

@@ -29,6 +29,7 @@ def _identifier(value):
 
 OPTIONAL_MECHANICAL = {
     ('mechanical', 'mesh', 'contour_order'): ('source', 'canonical_v1'),
+    ('mechanical', 'mesh', 'contour_detail'): ('exact', 'simplified_v1'),
     ('mechanical', 'mesh', 'size_source_policy'): ('legacy', 'background_field'),
     ('mechanical', 'aster_postprocessing'): ('auto', 'force'),
 }

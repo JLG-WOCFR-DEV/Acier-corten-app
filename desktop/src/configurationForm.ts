@@ -13,6 +13,43 @@ const SUPPORT_LABELS: Record<string, string> = {
   simply_supported_perimeter: 'Pourtour simplement appuyé',
 };
 
+type MeshSettings = Record<string, any> & { size_mm: number };
+export type MeshPreparation = 'historical' | 'perforated' | 'custom';
+
+/** The two named mesh preparations; any other combination was set in the case JSON. */
+export function meshPreparation(mesh: MeshSettings): MeshPreparation {
+  const field = mesh.size_source_policy === 'background_field';
+  const simplified = mesh.contour_detail === 'simplified_v1';
+  if (field && simplified) return 'perforated';
+  return !field && !simplified && mesh.local_size_mm == null ? 'historical' : 'custom';
+}
+
+/** Same values as perforated_mesh() in mechanical_case.py for a new project. */
+export function prepareMesh(mesh: MeshSettings, preparation: 'historical' | 'perforated'): MeshSettings {
+  const { size_source_policy: _policy, contour_detail: _detail, ...rest } = mesh;
+  return preparation === 'historical'
+    ? { ...rest, size_mm: mesh.size_mm, local_size_mm: null }
+    : {
+        ...rest,
+        size_mm: mesh.size_mm,
+        local_size_mm: mesh.size_mm / 4,
+        size_source_policy: 'background_field',
+        contour_detail: 'simplified_v1',
+      };
+}
+
+/** A convergence study of the densest panels needs this much; a larger saved limit is kept. */
+export function perforatedResources<T extends { memory_mb: number }>(resources: T): T {
+  return { ...resources, memory_mb: Math.max(resources.memory_mb, 4096) };
+}
+
+/** The size along the cuts follows the general size: it may never exceed it. */
+export function resizeMesh(mesh: MeshSettings, sizeMm: number): MeshSettings {
+  return meshPreparation(mesh) === 'perforated'
+    ? { ...mesh, size_mm: sizeMm, local_size_mm: sizeMm / 4 }
+    : { ...mesh, size_mm: sizeMm };
+}
+
 export function formatQuantity(value: number): string {
   return new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 4 }).format(value);
 }

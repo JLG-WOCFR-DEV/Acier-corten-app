@@ -23,9 +23,10 @@ from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 from .mesh_diagnostics import triangle_defects, write_defect_report
 from .contour_order import order_contours
+from .contour_detail import simplify_contours
 
 
-def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000, size_source_policy='legacy', contour_order='source', short_edge_refinement=False):
+def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000, size_source_policy='legacy', contour_order='source', short_edge_refinement=False, contour_detail='exact'):
     if size_source_policy not in ('legacy', 'background_field'):
         raise ValueError('Politique de taille Gmsh inconnue')
     if size_source_policy == 'background_field' and local_size is None:
@@ -33,12 +34,13 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
     g = wkt.loads(Path(source).read_text())
     if not isinstance(g,Polygon) or not g.is_valid:
         raise ValueError("Le maillage pilote requiert une seule région métallique valide.")
+    g, detail = simplify_contours(g, contour_detail)
     g, ordering = order_contours(g, contour_order)
     ordered_wkt = shapely.to_wkt(g, rounding_precision=-1)
     g = orient(affinity.affine_transform(g,[1,0,0,-1,0,height]),sign=1)
     out = Path(out)
     out.mkdir(parents=True,exist_ok=True)
-    if contour_order != 'source':
+    if contour_order != 'source' or detail['applied']:
         (out/'ordered-contours.wkt').write_text(ordered_wkt)
     start = time.perf_counter()
     if not np.isfinite(size) or size <= 0 or not np.isfinite(height) or height <= 0:
@@ -149,6 +151,7 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
             'short_edge_refinement': short_edge_refinement, 'algorithm': algorithm, 'local_size_mm': local_size,
             'size_source_policy': size_source_policy,
             'contour_order': ordering,
+            'contour_detail': detail,
             'size_source_options': {name: gmsh.option.getNumber(name) for name in size_options},
             'timings': {'geometry_seconds': geometry_seconds, 'generation_seconds': generation_seconds, 'checks_seconds': checks_seconds},
             "scope":"Maillage linéaire expérimental ; aucune convergence mécanique déduite."})
@@ -209,8 +212,9 @@ if __name__ == "__main__":
     p.add_argument('--max-triangles', type=int, default=200000)
     p.add_argument('--size-source-policy', choices=('legacy','background_field'), default='legacy')
     p.add_argument('--contour-order', choices=('source','canonical_v1'), default='source')
+    p.add_argument('--contour-detail', choices=('exact','simplified_v1'), default='exact')
     p.add_argument("--refine-short-edges", action="store_true")
     a = p.parse_args()
     if a.size <= 0:
         p.error("size doit être positif")
-    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles,a.size_source_policy,a.contour_order,a.refine_short_edges)
+    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles,a.size_source_policy,a.contour_order,a.refine_short_edges,a.contour_detail)

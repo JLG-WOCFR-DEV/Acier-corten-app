@@ -219,8 +219,11 @@ class MeshSettings:
     max_levels: int = 4
     size_source_policy: str = 'legacy'
     contour_order: str = 'source'
+    contour_detail: str = 'exact'
 
     def __post_init__(self):
+        if self.contour_detail not in ('exact', 'simplified_v1'):
+            raise InputError('Détail des contours inconnu')
         if self.contour_order not in ('source', 'canonical_v1'):
             raise InputError('Ordre des contours inconnu')
         if self.size_source_policy not in ('legacy', 'background_field'):
@@ -246,7 +249,19 @@ class MeshSettings:
             data.pop('size_source_policy')
         if self.contour_order == 'source':
             data.pop('contour_order')
+        if self.contour_detail == 'exact':
+            data.pop('contour_detail')
         return data
+
+
+# Third study level of the densest catalog panel: 3.4 GiB peak in CalculiX (49 198 triangles).
+PERFORATED_MEMORY_MB = 4096
+
+
+def perforated_mesh(size_mm=50.0):
+    """Mesh of a new project: sizes set by distance to the cuts, not by the length of drawn segments."""
+    return MeshSettings(size_mm=size_mm, local_size_mm=size_mm / 4, size_source_policy='background_field',
+                        contour_detail='simplified_v1')
 
 
 @dataclass(frozen=True)

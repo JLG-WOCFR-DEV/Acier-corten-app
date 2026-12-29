@@ -122,6 +122,7 @@ export const meshFields = {
   max_levels: Schema.Literals([3, 4]),
   size_source_policy: optional(Schema.Literals(['legacy', 'background_field'])),
   contour_order: optional(Schema.Literals(['source', 'canonical_v1'])),
+  contour_detail: optional(Schema.Literals(['exact', 'simplified_v1'])),
 };
 export const Mesh = Schema.Struct(meshFields).check(
   Schema.makeFilter(
@@ -189,6 +190,7 @@ export const MeshInput = Schema.Struct({
   max_levels: optional(meshFields.max_levels),
   size_source_policy: meshFields.size_source_policy,
   contour_order: meshFields.contour_order,
+  contour_detail: meshFields.contour_detail,
 }).check(
   Schema.makeFilter((value) =>
     Schema.is(Mesh)({
@@ -304,6 +306,7 @@ export const EditingValues = Schema.Struct({
       max_levels: draftNumber,
       size_source_policy: optional(Schema.String),
       contour_order: optional(Schema.String),
+      contour_detail: optional(Schema.String),
     }),
     resources: Schema.Struct({ cpus: draftNumber, memory_mb: draftNumber, timeout_seconds: draftNumber }),
     aster_postprocessing: optional(Schema.String),
