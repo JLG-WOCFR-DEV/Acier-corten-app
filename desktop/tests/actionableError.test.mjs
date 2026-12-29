@@ -96,6 +96,9 @@ test('structured mechanical failures keep causes distinct and never override int
     solver_feature_unavailable: 'Méthode indisponible dans le solveur',
     solver_precision_refused: 'Précision du solveur insuffisante',
     solver_matrix_singular: 'Système de calcul presque singulier',
+    solver_not_converged: 'Résolution sans convergence',
+    supports_insufficient: 'Appuis insuffisants',
+    panel_in_pieces: 'Panneau en plusieurs morceaux',
   };
   for (const [code, title] of Object.entries(titles)) {
     const data = {

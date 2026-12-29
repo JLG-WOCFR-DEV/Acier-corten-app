@@ -24,7 +24,9 @@ def test_actual_beam_then_singular_model(tmp_path,solver):
     for p in (tmp_path/'good'/'decks').iterdir():
         if p.is_file():(bad/p.name).write_bytes(p.read_bytes())
     if solver=='aster':
-        p=bad/'panel.comm';p.write_text(re.sub(r'DDL_IMPO=\(.*?\), FORCE_NODALE=', 'FORCE_NODALE=',p.read_text(),flags=re.S))
+        p=bad/'panel.comm';text=re.sub(r'\nfixed = AFFE_CHAR_CINE\(.*?\nres = ', '\nres = ',p.read_text(),flags=re.S)
+        free=text.replace(', _F(CHARGE=fixed)','');assert 'fixed' not in free and free!=text
+        p.write_text(free)
     else:
         p=bad/'panel.inp';p.write_text(re.sub(r'\*BOUNDARY\n.*?\*STEP','*STEP',p.read_text(),flags=re.S))
     failed=execute(bad,solver)

@@ -562,6 +562,9 @@ export function runIssue(run: Record<string, any> | null | undefined): Issue | n
     solver_feature_unavailable: 'Méthode indisponible dans le solveur',
     solver_precision_refused: 'Précision du solveur insuffisante',
     solver_matrix_singular: 'Système de calcul presque singulier',
+    solver_not_converged: 'Résolution sans convergence',
+    supports_insufficient: 'Appuis insuffisants',
+    panel_in_pieces: 'Panneau en plusieurs morceaux',
     solver_killed: 'Processus solveur arrêté',
     solver_output_refused: 'Sorties du solveur refusées',
   };
@@ -582,9 +585,13 @@ export function runIssue(run: Record<string, any> | null | undefined): Issue | n
             ? 'Corrigez le motif ou le maillage avant de relancer.'
             : diagnostic.code === 'solver_feature_unavailable'
               ? 'Vérifiez la méthode et le solveur choisis dans le rapport.'
-              : diagnostic.code === 'solver_matrix_singular'
+              : ['solver_matrix_singular', 'solver_not_converged'].includes(diagnostic.code)
                 ? 'Vérifiez les appuis, puis comparez avec un autre maillage ou avec CalculiX.'
-                : 'Consultez le rapport détaillé avant de relancer le calcul.',
+                : diagnostic.code === 'supports_insufficient'
+                  ? 'Corrigez les appuis avant de relancer.'
+                  : diagnostic.code === 'panel_in_pieces'
+                    ? 'Reliez les morceaux de métal avant de relancer.'
+                    : 'Consultez le rapport détaillé avant de relancer le calcul.',
       recordedAction: diagnostic.action,
       detail: diagnostic.message,
     };

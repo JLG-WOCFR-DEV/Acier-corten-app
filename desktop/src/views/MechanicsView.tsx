@@ -337,19 +337,19 @@ export function MechanicsParameters({
             résultats précédents restent consultables. La convergence reste à vérifier.
           </p>
           <label className="field">
-            <span>Raffinement Code_Aster</span>
+            <span>Résolution Code_Aster</span>
             <select
-              aria-label="Raffinement Code_Aster"
+              aria-label="Résolution Code_Aster"
               value={mechanics.aster_postprocessing ?? 'auto'}
               onChange={(e) => mechanical('aster_postprocessing', e.target.value)}
             >
               <option value="auto">Standard</option>
-              <option value="force">Renforcé · expérimental</option>
+              <option value="force">Directe renforcée · expérimental</option>
             </select>
           </label>
           <p className="helper">
-            Le mode renforcé affine la résolution, sans changer la tolérance ni le maillage. Il peut augmenter le temps
-            de calcul et ne garantit pas la convergence.
+            Le mode standard contrôle la solution plus sévèrement et accepte des motifs que la résolution directe
+            refuse. La directe renforcée reste disponible pour comparer, avec le même maillage.
             {solver === 'calculix' && mechanics.aster_postprocessing === 'force'
               ? ' Sélectionnez Standard pour utiliser CalculiX.'
               : ''}

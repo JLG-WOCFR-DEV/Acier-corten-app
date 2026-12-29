@@ -129,3 +129,20 @@ def test_other_messages_are_not_a_singular_matrix():
     assert solver_failure('aster',SINGULAR.replace('FACTOR_11','FACTOR_12'),1,[])['code']=='solver_output_refused'
     assert solver_failure('calculix',SINGULAR,1,[])['code']=='solver_output_refused'
     assert solver_failure('aster',SINGULAR,137,[])['code']=='solver_killed'
+
+
+# Excerpt from the real refusal of an unsupported panel, 2026-12-29.
+NOT_CONVERGED = """ ║ <EXCEPTION> <ALGELINE4_6>
+ ║ Solveur GCPC :
+ ║  La résolution du système linéaire a échoué car le critère de convergence n'a pu être
+ ║ satisfait avec le nombre d'itérations autorisées.
+ ║    norme du résidu relatif après 1001 itérations :  3626098.226565
+"""
+
+
+def test_iterative_solver_without_convergence_is_named():
+    result=solver_failure('aster',NOT_CONVERGED,1,['aster-displacements.txt'])
+    assert result['code']=='solver_not_converged' and 'après 1001 itérations' in result['message']
+    assert result['values']=={'solver_code':'ALGELINE4_6','iterations':1001}
+    assert 'ne relâchez pas RESI_RELA' in result['action']
+    assert solver_failure('aster',NOT_CONVERGED.replace('<EXCEPTION>','warning'),1,[])['code']=='solver_output_refused'

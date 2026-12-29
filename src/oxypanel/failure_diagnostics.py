@@ -16,6 +16,14 @@ def diagnostic(code, message, action, evidence, **values):
             'action': action, 'evidence': evidence, 'values': values}
 
 
+def restraint_failure(kind):
+    if kind == 'pieces':
+        return diagnostic('panel_in_pieces', 'Le maillage est en plusieurs morceaux : une partie du panneau n’est pas tenue.',
+                          'Reliez les morceaux de métal ou retirez-les du dessin avant de relancer.', [])
+    return diagnostic('supports_insufficient', 'Les appuis laissent le panneau bouger d’un bloc.',
+                      'Corrigez les appuis avant de relancer. Aucun solveur n’a été lancé.', [])
+
+
 def mesh_process_failure(log, evidence):
     match = re.search(r'^ValueError: Limite de ressources : (\d+) triangles > (\d+)\s*$', log, re.MULTILINE)
     if match and int(match[1]) > int(match[2]) > 0:
@@ -69,6 +77,14 @@ def solver_failure(solver, log, code, missing):
                           'Vérifiez d’abord que les appuis bloquent le panneau. S’ils sont corrects, comparez avec un autre maillage ou avec CalculiX. '
                           'Ne relâchez pas NPREC pour accepter ce résultat. Ce refus ne démontre pas une instabilité physique.',
                           evidence, solver_code='FACTOR_11', **values)
+    if solver == 'aster' and re.search(r'<EXCEPTION>\s*<ALGELINE4_6>', log):
+        found = re.search(r'norme du résidu relatif après (\d+) itérations\s*:\s*' + number, log)
+        detail = f' après {found[1]} itérations' if found else ''
+        values = {'iterations': int(found[1])} if found else {}
+        return diagnostic('solver_not_converged', f'Code_Aster ALGELINE4_6 : la résolution itérative n’a pas convergé{detail}.',
+                          'Vérifiez les appuis et le maillage, puis comparez avec CalculiX. '
+                          'N’augmentez pas le nombre d’itérations et ne relâchez pas RESI_RELA pour accepter ce résultat.',
+                          evidence, solver_code='ALGELINE4_6', **values)
     return diagnostic('solver_output_refused', 'Diagnostic solveur non favorable ou tables de sortie absentes.',
                       'Consultez le journal et les fichiers attendus. Ce refus ne démontre pas une instabilité physique.',
                       evidence, process_return_code=code, missing_files=list(missing))

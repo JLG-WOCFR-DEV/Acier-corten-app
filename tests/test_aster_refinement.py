@@ -35,15 +35,20 @@ def test_explicit_mode_roundtrips_and_changes_execution_not_physics(tmp_path):
     assert _context(case,'g','aster','study')[1]!=_context(forced,'g','aster','study')[1]
 
 
-def test_deck_changes_only_solver_clause(tmp_path):
+def test_deck_changes_only_supports_and_solver(tmp_path):
     mesh={'nodes':{'1':[0,0,0],'2':[100,0,0],'3':[100,200,0],'4':[0,200,0]},
           'triangles':[[1,2,3],[1,3,4]],'coordinates':'mechanical_y_up',
           'groups':{'exterior':[1,2,3,4],'bottom':[1,2],'cutouts':[]},
           'quality':{'passed_basic_checks':True,'geometry_area_mm2':20000}}
     for mode in ('auto','force'):write_case_decks(sample(aster_postprocessing=mode),mesh,tmp_path/mode)
-    clause=", SOLVEUR=_F(METHODE='MUMPS', POSTTRAITEMENTS='FORCE', RESI_RELA=1e-6)"
     standard=(tmp_path/'auto/panel.comm').read_text();forced=(tmp_path/'force/panel.comm').read_text()
-    assert forced.count(clause)==1 and forced.replace(clause,'')==standard
+    direct=", SOLVEUR=_F(METHODE='MUMPS', POSTTRAITEMENTS='FORCE', RESI_RELA=1e-6)"
+    iterative=", SOLVEUR=_F(METHODE='GCPC', PRE_COND='LDLT_DP', RENUM='METIS', RESI_RELA=1e-10, NMAX_ITER=1000)"
+    assert forced.count(direct)==1 and standard.count(iterative)==1 and 'NPREC' not in standard+forced
+    supports=forced.split('DDL_IMPO=(',1)[1].split(', FORCE_NODALE=',1)[0]
+    assert standard.replace(f'\nfixed = AFFE_CHAR_CINE(MODELE=model, MECA_IMPO=({supports})','').replace(
+        'EXCIT=(_F(CHARGE=load), _F(CHARGE=fixed))'+iterative,'EXCIT=_F(CHARGE=load)')==forced.replace(
+        f'DDL_IMPO=({supports}, ','').replace(direct,'')
     for name in ('panel.mail','panel.inp','loads.json','panel.export'):
         assert (tmp_path/'auto'/name).read_bytes()==(tmp_path/'force'/name).read_bytes()
 

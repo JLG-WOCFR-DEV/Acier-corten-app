@@ -19,4 +19,6 @@ Affectation prévue Sol medium ; modèle/effort réels non exposés. Aucune esca
 
 Mise à jour du 29 décembre 2026 : Code_Aster `FACTOR_11` (matrice singulière ou presque singulière) devient `solver_matrix_singular`, avec le nœud et la composante du pivot. Ce refus, observé sur `ramures` et `ramures-dense` ([détail](../mechanics/CONTOUR_DETAIL_V1.md)), tombait dans le diagnostic générique. Le message ne reprend pas le conseil du solveur de relâcher `NPREC` ; les règles d’acceptation ne changent pas.
 
+Le même jour, trois diagnostics s’ajoutent avec la [résolution itérative](../mechanics/ASTER_ITERATIVE_V1.md) : `solver_not_converged`, `supports_insufficient` et `panel_in_pieces`. Les deux derniers arrêtent le calcul avant tout solveur.
+
 Mise à jour ultérieure : [construction et installation de test effectuées](PRO6_INSTALLED_2026-09-25.md). Le worker installé et le catalogue ont été vérifiés ; le parcours natif reste ouvert.

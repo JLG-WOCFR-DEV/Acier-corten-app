@@ -54,7 +54,7 @@ Vérification du 29 décembre 2026 sur Linux x86, commit `7004d66`, réglages de
 | `ramures` | refusé, `FACTOR_57` à 6,4 × 10⁻⁶ | 0,5672 mm | – |
 | `ramures-dense` | refusé, `FACTOR_57` à 3,6 × 10⁻⁶ | 0,6597 mm | – |
 
-La limite est `RESI_RELA` = 10⁻⁶. **Elle ne se relâche pas pour faire accepter ces panneaux.** Leur flèche vient donc de CalculiX seul, sans contre-vérification.
+La limite est `RESI_RELA` = 10⁻⁶. **Elle ne se relâche pas pour faire accepter ces panneaux.** Leur flèche venait donc de CalculiX seul, sans contre-vérification, jusqu'à la [résolution itérative](ASTER_ITERATIVE_V1.md).
 
 Essais sur `ramures-dense`, tous refusés :
 
@@ -125,7 +125,7 @@ Même machine, commit `711de2e`, 10 Pa, réglages des nouveaux projets, mêmes m
 | `ramures` | 35 955 | 0,5714 mm | 0,5756 mm | −0,74 % | 0,22 % |
 | `ramures-dense` | 42 274 | 0,6692 mm | 0,6746 mm | −0,80 % | 0,32 % |
 
-L'équilibre reste sous 4 × 10⁻⁷. **Le solveur itératif est donc nécessaire ici ; changer seulement les appuis ne suffit pas.** Il n'a pas été essayé avec les appuis actuels. L'écart avec CalculiX change de signe et grandit légèrement en raffinant. Le troisième niveau prend 119 et 138 s, environ quatre fois plus que CalculiX. L'application n'utilise pas encore cette méthode : elle refuse toujours ces deux motifs avec Code_Aster.
+L'équilibre reste sous 4 × 10⁻⁷. **Le solveur itératif est donc nécessaire ici ; changer seulement les appuis ne suffit pas.** Il n'a pas été essayé avec les appuis actuels. L'écart avec CalculiX change de signe et grandit légèrement en raffinant. Le troisième niveau prend 119 et 138 s, environ quatre fois plus que CalculiX. L'application utilise désormais cette méthode par défaut ([résolution itérative](ASTER_ITERATIVE_V1.md)) : Code_Aster accepte ces deux motifs.
 
 ## Limites
 

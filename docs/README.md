@@ -13,7 +13,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | Installation et lancement | [README du projet](../README.md), [Linux/ARM](LINUX_ARM.md), [Mac/SSH](MAC_ARM_SSH.md) |
 | Utilisation et commandes détaillées | [Guide](guide/UTILISATION.md) |
 | ChatGPT, SVG et découpe laser | [Workflow](workflows/PROMPTS_DECOUPE_LASER.md) |
-| Référence mécanique et unités | [Protocole](mechanics/PROTOCOL.md) |
+| Référence mécanique et unités | [Protocole](mechanics/PROTOCOL.md), [résolution Code_Aster](mechanics/ASTER_ITERATIVE_V1.md) |
 | Données atelier encore nécessaires | [Données à obtenir](qualification/DONNEES_A_OBTENIR.md) |
 | Vérification du lot 0 | [Baseline](verification/baseline-2026-10-06/README.md), [responsive natif](verification/native-audit-2026-10/README.md) |
 | Matériaux et finitions de l’aperçu | [Recette](verification/materials-2026-10-02/README.md) |

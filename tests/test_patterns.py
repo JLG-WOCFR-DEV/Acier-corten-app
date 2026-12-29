@@ -147,5 +147,7 @@ def test_patterned_panel_has_its_own_calculix_result(tmp_path):
     result = projects.calculate_project(root, 1, 'calculix', study=False)
     run = result['runs'][0]
     assert run['execution_status'] == 'completed'
-    assert run['results']['mass_kg'] == pytest.approx(applied['panels'][0]['metrics']['mass_kg'])
+    # The solver mass is that of the meshed contours, whose area may differ by 0.1 % at most (CONTOUR_DETAIL_V1).
+    assert run['results']['mass_kg'] == pytest.approx(applied['panels'][0]['metrics']['mass_kg'], rel=1e-3)
+    assert run['results']['mass_kg'] == pytest.approx(run['data']['mesh']['geometry_area_mm2'] * 3 * 7850e-9)
     assert run['results']['mass_kg'] < 100 * 80 * 3 * 7850 * 1e-9
