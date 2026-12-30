@@ -1,4 +1,14 @@
 import { observeCanvasSize } from './view3d/observeCanvasSize';
+import {
+  detectWebglRendererName,
+  parseGraphicsQuality,
+  readGraphicsQuality,
+  resolveGraphicsProfile,
+  resolveGraphicsQuality,
+  subscribeGraphicsQuality,
+  writeGraphicsQuality,
+  type GraphicsQualityMode,
+} from './view3d/graphicsQuality';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -74,24 +84,33 @@ async function alphaCanvas(config: PlatesConfig, motif: PlatesMotif) {
 }
 
 function clearPlates(group: THREE.Group) {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
   // A copy: removing children while iterating over group.children would skip every other one.
   for (const child of group.children.slice()) {
     group.remove(child);
     child.traverse((node) => {
       if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {
-        node.geometry.dispose();
+        geometries.add(node.geometry);
         for (const material of [node.material, (node as THREE.Mesh).customDepthMaterial].flat()) {
           if (!material) continue;
-          (material as THREE.Material & { alphaMap?: THREE.Texture | null }).alphaMap?.dispose();
-          material.dispose();
+          materials.add(material);
+          const alphaMap = (material as THREE.Material & { alphaMap?: THREE.Texture | null }).alphaMap;
+          if (alphaMap) textures.add(alphaMap);
         }
       }
     });
   }
+  for (const geometry of geometries) geometry.dispose();
+  for (const texture of textures) texture.dispose();
+  for (const material of materials) material.dispose();
 }
 
 function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElement | null, outline: boolean) {
   clearPlates(stage.plates);
+  const offsets = panelOffsets(config);
+  if (!offsets.length) return;
   const corten = getComputedStyle(document.documentElement).getPropertyValue('--corten').trim();
   const total = compositionWidth(config);
   const w = config.panel_width_mm * MM,
@@ -99,54 +118,54 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
     t = shownThickness(config) * MM;
   // Outer edge of the sheet, a little darker than the faces; its own faces along z stay hidden.
   const edge = new THREE.Color(corten).multiplyScalar(0.6);
-  panelOffsets(config).forEach((offset) => {
-    let map: THREE.Texture | null = null;
-    if (alpha) {
-      map = new THREE.CanvasTexture(alpha);
-      map.colorSpace = THREE.NoColorSpace;
-      map.repeat.set(config.panel_width_mm / total, 1);
-      map.offset.set(offset / total, 0);
-    }
-    const material = new THREE.MeshStandardMaterial({
-      color: corten,
-      roughness: 0.82,
-      metalness: 0.25,
-      side: THREE.DoubleSide,
-      alphaMap: map,
-      alphaTest: map ? 0.5 : 0,
-    });
+  let sharedMap: THREE.CanvasTexture | null = null;
+  if (alpha) {
+    sharedMap = new THREE.CanvasTexture(alpha);
+    sharedMap.colorSpace = THREE.NoColorSpace;
+  }
+  const faceMaterial = new THREE.MeshStandardMaterial({
+    color: corten,
+    roughness: 0.82,
+    metalness: 0.25,
+    side: THREE.DoubleSide,
+    alphaMap: sharedMap,
+    alphaTest: sharedMap ? 0.5 : 0,
+  });
+  const depthMaterial = sharedMap
+    ? new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        alphaMap: sharedMap,
+        alphaTest: 0.5,
+      })
+    : null;
+  const sides = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.9, metalness: 0.2 }),
+    hidden = new THREE.MeshBasicMaterial({ visible: false });
+  const rimMaterials = [sides, sides, sides, sides, hidden, hidden];
+  const edgeMaterial = outline ? new THREE.LineBasicMaterial({ color: '#5a2c14' }) : null;
+  offsets.forEach((offset) => {
     const panel = new THREE.Group();
+    const plane = new THREE.PlaneGeometry(w, h);
+    if (sharedMap) {
+      const u0 = offset / total;
+      const uScale = config.panel_width_mm / total;
+      const uv = plane.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + uv.getX(i) * uScale);
+    }
     for (const z of [t / 2, -t / 2]) {
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material.clone());
+      const face = new THREE.Mesh(plane, faceMaterial);
       face.position.z = z;
       face.castShadow = true;
       // The shadow keeps the cut-outs: the depth pass reads the same alpha map.
-      if (map)
-        face.customDepthMaterial = new THREE.MeshDepthMaterial({
-          depthPacking: THREE.RGBADepthPacking,
-          alphaMap: map,
-          alphaTest: 0.5,
-        });
+      if (depthMaterial) face.customDepthMaterial = depthMaterial;
       panel.add(face);
     }
-    material.dispose();
-    const sides = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.9, metalness: 0.2 }),
-      hidden = new THREE.MeshBasicMaterial({ visible: false });
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), [
-      sides,
-      sides.clone(),
-      sides.clone(),
-      sides.clone(),
-      hidden,
-      hidden.clone(),
-    ]);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), rimMaterials);
     rim.castShadow = true;
     panel.add(rim);
-    if (outline) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, t)),
-        new THREE.LineBasicMaterial({ color: '#5a2c14' }),
-      );
+    if (outline && edgeMaterial) {
+      const boxGeo = new THREE.BoxGeometry(w, h, t);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMaterial);
+      boxGeo.dispose();
       panel.add(edges);
     }
     panel.position.set((offset + config.panel_width_mm / 2 - total / 2) * MM, h / 2, 0);
@@ -191,28 +210,38 @@ export default function PlatesPreview3D({
   const [aimed, setAimed] = useState<OverviewView | null>('front');
   const [failure, setFailure] = useState('');
   const [unreadable, setUnreadable] = useState(false);
+  const [qualityMode, setQualityModeState] = useState<GraphicsQualityMode>(readGraphicsQuality);
+  const [gpuVersion, setGpuVersion] = useState(0);
+  const qualityRef = useRef<GraphicsQualityMode>(qualityMode);
+  qualityRef.current = qualityMode;
+  const resolvedQuality = resolveGraphicsQuality(qualityMode);
   const valid = validPlates(config);
+
+  useEffect(() => subscribeGraphicsQuality(setQualityModeState), []);
 
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    const initialProfile = resolveGraphicsProfile(qualityRef.current);
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: initialProfile.antialias, alpha: true });
     } catch {
       setFailure('Aperçu 3D indisponible sur cet affichage.');
       return;
     }
+    if (detectWebglRendererName(renderer)) setGpuVersion((n) => n + 1);
+    const profile = resolveGraphicsProfile(qualityRef.current);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = profile.shadows;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     element.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight('#fff7ea', '#5b5048', 1.6));
     const sun = new THREE.DirectionalLight('#ffffff', 2.2);
     sun.position.set(2, 4, 5);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.castShadow = profile.shadows;
+    sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
     sun.shadow.bias = -0.0005;
     scene.add(sun, sun.target);
     const ground = new THREE.Mesh(
@@ -238,15 +267,19 @@ export default function PlatesPreview3D({
       setAimed(null);
     };
     controls.addEventListener('start', aimManually);
-    const stopSizing = observeCanvasSize(element, (width, height, ratio) => {
-      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      if (!current.userAimed && validPlates(currentConfig.current))
-        frame(current, currentConfig.current, orientation.current);
-      render();
-    });
+    const stopSizing = observeCanvasSize(
+      element,
+      (width, height, ratio) => {
+        if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        if (!current.userAimed && validPlates(currentConfig.current))
+          frame(current, currentConfig.current, orientation.current);
+        render();
+      },
+      () => resolveGraphicsProfile(qualityRef.current).maxPixelRatio,
+    );
     return () => {
       stopSizing();
       controls.removeEventListener('change', render);
@@ -296,6 +329,27 @@ export default function PlatesPreview3D({
     };
   }, [motifKey, sizeKey, config.thickness_mm, valid]);
 
+  useEffect(() => {
+    const current = stage.current;
+    const element = host.current;
+    if (!current || !element) return;
+    const profile = resolveGraphicsProfile(qualityMode);
+    current.renderer.shadowMap.enabled = profile.shadows;
+    current.sun.castShadow = profile.shadows;
+    if (current.sun.shadow.mapSize.x !== profile.shadowMapSize || !profile.shadows) {
+      current.sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+      current.sun.shadow.map?.dispose();
+      current.sun.shadow.map = null;
+    }
+    current.sun.shadow.needsUpdate = profile.shadows;
+    current.renderer.shadowMap.needsUpdate = true;
+    const ratio = Math.min(globalThis.devicePixelRatio || 1, profile.maxPixelRatio);
+    if (current.renderer.getPixelRatio() !== ratio) current.renderer.setPixelRatio(ratio);
+    if (element.clientWidth && element.clientHeight)
+      current.renderer.setSize(element.clientWidth, element.clientHeight, false);
+    current.render();
+  }, [qualityMode, gpuVersion]);
+
   function aim(view: OverviewView) {
     orientation.current = view;
     setAimed(view);
@@ -329,6 +383,17 @@ export default function PlatesPreview3D({
         <button type="button" disabled={!!failure || !valid} onClick={() => aim(orientation.current)}>
           Recentrer
         </button>
+        <select
+          className="plates-preview-quality"
+          aria-label="Qualité graphique 3D"
+          disabled={!!failure}
+          value={qualityMode}
+          onChange={(e) => setQualityModeState(writeGraphicsQuality(parseGraphicsQuality(e.target.value)))}
+        >
+          <option value="auto">Qualité : Auto ({resolvedQuality === 'leger' ? 'léger' : 'standard'})</option>
+          <option value="leger">Qualité : Léger</option>
+          <option value="standard">Qualité : Standard</option>
+        </select>
       </div>
       <div ref={host} className="plates-preview-canvas" />
       {(failure || !valid) && (

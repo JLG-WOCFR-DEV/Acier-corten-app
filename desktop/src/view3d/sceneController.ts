@@ -1,4 +1,10 @@
 import { observeCanvasSize } from './observeCanvasSize';
+import {
+  detectWebglRendererName,
+  resolveGraphicsProfile,
+  type GraphicsProfile,
+  type GraphicsQualityMode,
+} from './graphicsQuality';
 import { preferencesStorage } from '../services/preferencesStore';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -40,6 +46,8 @@ type SceneBindings = {
   preference: RefObject<ReturnType<typeof parseViewPreference>>;
   projectionRef: RefObject<'perspective' | 'orthographic'>;
   appearanceRef: RefObject<MaterialAppearance>;
+  qualityRef: RefObject<GraphicsQualityMode>;
+  onGpuDetected?: () => void;
   onWebglUnavailable: (() => void) | undefined;
   setFailure: (message: string) => void;
   setHover: (message: string) => void;
@@ -56,6 +64,8 @@ export function mountPlateScene({
   preference,
   projectionRef,
   appearanceRef,
+  qualityRef,
+  onGpuDetected,
   onWebglUnavailable,
   setFailure,
   setHover,
@@ -63,9 +73,10 @@ export function mountPlateScene({
 }: SceneBindings) {
   const el = host.current!;
   setFailure('');
+  const initialProfile = resolveGraphicsProfile(qualityRef.current);
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer = new THREE.WebGLRenderer({ antialias: initialProfile.antialias, alpha: false });
   } catch {
     setFailure(WEBGL_UNAVAILABLE);
     onWebglUnavailable?.();
@@ -73,19 +84,15 @@ export function mountPlateScene({
     if (isTauri()) void reportViewerDiagnostic({ status: 'webgl_unavailable' });
     return;
   }
-  try {
-    const gl = renderer.getContext();
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'WebGL 2';
-    recordDebug('graphics', `Rendu ${gpu}`);
-  } catch {
-    recordDebug('graphics', 'Rendu WebGL 2');
-  }
+  const gpu = detectWebglRendererName(renderer);
+  if (gpu) onGpuDetected?.();
+  recordDebug('graphics', `Rendu ${gpu ?? 'WebGL 2'}`);
+  const profile = resolveGraphicsProfile(qualityRef.current);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Neutral keeps the hues of the photographed finishes; ACES pushed rust towards pink.
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = profile.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.localClippingEnabled = true;
   const chromeNow = () => sceneChrome(resolvedSceneTheme(document.documentElement.className));
@@ -105,9 +112,10 @@ export function mountPlateScene({
   const materials = createMetalMaterials(
     appearanceRef.current,
     clipPlane,
-    renderer.capabilities.getMaxAnisotropy(),
+    Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
     undefined,
     () => gfx.current?.render?.(),
+    profile.noTile,
   );
   const metal = materials.face,
     edgeMetal = materials.edge;
@@ -126,8 +134,9 @@ export function mountPlateScene({
   hemi.userData.role = 'hemisphere';
   scene.add(hemi);
   const light = new THREE.DirectionalLight('#ffffff', 2.2);
-  light.castShadow = true;
-  light.shadow.mapSize.set(1024, 1024);
+  light.castShadow = profile.shadows;
+  const initShadowSize = profile.shadows ? 1024 : profile.shadowMapSize;
+  light.shadow.mapSize.set(initShadowSize, initShadowSize);
   light.shadow.bias = -0.00005;
   scene.add(light);
   scene.add(light.target);
@@ -240,38 +249,89 @@ export function mountPlateScene({
     state.gridZ = floorZ;
     grid.visible = latest.current.data.kind === 'result' && latest.current.field !== 'metal';
   };
+  state.applyQuality = (next: GraphicsProfile) => {
+    if (state.unavailable) return;
+    renderer.shadowMap.enabled = next.shadows;
+    light.castShadow = next.shadows;
+    const targetShadowSize = next.shadows ? (state.presentation ? 2048 : 1024) : next.shadowMapSize;
+    if (light.shadow.mapSize.x !== targetShadowSize || !next.shadows) {
+      light.shadow.mapSize.set(targetShadowSize, targetShadowSize);
+      light.shadow.map?.dispose();
+      light.shadow.map = null;
+    }
+    light.shadow.needsUpdate = next.shadows;
+    renderer.shadowMap.needsUpdate = true;
+    state.materials?.setNoTile?.(next.noTile);
+    const ratio = Math.min(globalThis.devicePixelRatio || 1, next.maxPixelRatio);
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    if (el.clientWidth && el.clientHeight) renderer.setSize(el.clientWidth, el.clientHeight, false);
+    state.render();
+  };
+  let orbiting = false;
+  let hoverFrame = 0;
+  let hoverTimer: ReturnType<typeof setTimeout> | 0 = 0;
+  let lastHoverAt = 0;
+  const HOVER_INTERVAL_MS = 48;
+  const clearHover = () => {
+    cancelAnimationFrame(hoverFrame);
+    if (hoverTimer) {
+      clearTimeout(hoverTimer);
+      hoverTimer = 0;
+    }
+  };
   controls.addEventListener('start', () => {
+    orbiting = true;
+    clearHover();
     state.userAimed = true;
+  });
+  controls.addEventListener('end', () => {
+    orbiting = false;
   });
   controls.addEventListener('change', () => {
     state.render();
     publish();
   });
-  const stopSizing = observeCanvasSize(el, (w, h, ratio) => {
-    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
-    viewCamera.aspect = w / h;
-    viewCamera.updateProjectionMatrix();
-    if (state.active === ortho) fitOrtho();
-    cancelAnimationFrame(renderFrame);
-    draw();
-  });
+  const stopSizing = observeCanvasSize(
+    el,
+    (w, h, ratio) => {
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      renderer.setSize(w, h, false);
+      viewCamera.aspect = w / h;
+      viewCamera.updateProjectionMatrix();
+      if (state.active === ortho) fitOrtho();
+      cancelAnimationFrame(renderFrame);
+      draw();
+    },
+    () => resolveGraphicsProfile(qualityRef.current).maxPixelRatio,
+  );
   const ray = new THREE.Raycaster(),
-    mouse = new THREE.Vector2();
+    mouse = new THREE.Vector2(),
+    meshBox = new THREE.Box3(),
+    vA = new THREE.Vector3(),
+    vB = new THREE.Vector3(),
+    vC = new THREE.Vector3(),
+    weights = new THREE.Vector3();
   const gesture = createProbeGesture((x, y) => {
     const finding = pickFinding(x, y);
     if (finding) latest.current.onSelectFinding?.(finding);
     else setProbe(sample(x, y));
   });
   state.cancelProbeGesture = gesture.cancel;
-  let hoverFrame = 0;
   function point(event: PointerEvent) {
     gesture.move(event);
-    if (event.buttons) return;
+    if (event.buttons || orbiting) return;
     const clientX = event.clientX,
       clientY = event.clientY;
-    cancelAnimationFrame(hoverFrame);
-    hoverFrame = requestAnimationFrame(() => setHover(sample(clientX, clientY)));
+    const run = () => {
+      hoverTimer = 0;
+      lastHoverAt = performance.now();
+      cancelAnimationFrame(hoverFrame);
+      hoverFrame = requestAnimationFrame(() => setHover(sample(clientX, clientY)));
+    };
+    if (hoverTimer) clearTimeout(hoverTimer);
+    const wait = HOVER_INTERVAL_MS - (performance.now() - lastHoverAt);
+    if (wait <= 0) run();
+    else hoverTimer = setTimeout(run, wait);
   }
   function pickFinding(clientX: number, clientY: number) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -296,11 +356,19 @@ export function mountPlateScene({
       return absent;
     mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(mouse, state.active);
-    const meshes = state.bucket.filter(
-      (object: THREE.Object3D) =>
-        object instanceof THREE.Mesh &&
-        (object.userData.role === 'face' || object.userData.role === 'wall' || object.userData.role === 'solid'),
-    );
+    const meshes: THREE.Mesh[] = [];
+    for (const object of state.bucket) {
+      if (
+        !(object instanceof THREE.Mesh) ||
+        (object.userData.role !== 'face' && object.userData.role !== 'wall' && object.userData.role !== 'solid')
+      )
+        continue;
+      if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+      if (!object.geometry.boundingBox) continue;
+      meshBox.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+      if (ray.ray.intersectsBox(meshBox)) meshes.push(object);
+    }
+    if (!meshes.length) return absent;
     const spec = {
       normal: [state.clipPlane.normal.x, state.clipPlane.normal.y, state.clipPlane.normal.z] as [
         number,
@@ -318,11 +386,10 @@ export function mountPlateScene({
     const geometry = colored.geometry,
       face = hit.face;
     // The amplified corners, as drawn and as hit: the displacement is a morph target.
-    const a = colored.getVertexPosition(face.a, new THREE.Vector3()),
-      b = colored.getVertexPosition(face.b, new THREE.Vector3()),
-      c = colored.getVertexPosition(face.c, new THREE.Vector3()),
-      weights = new THREE.Vector3();
-    THREE.Triangle.getBarycoord(hit.point, a, b, c, weights);
+    colored.getVertexPosition(face.a, vA);
+    colored.getVertexPosition(face.b, vB);
+    colored.getVertexPosition(face.c, vC);
+    THREE.Triangle.getBarycoord(hit.point, vA, vB, vC, weights);
     const nodes = geometry.getAttribute('node');
     const reading = probeFromVertices(
       current.data,
@@ -334,21 +401,21 @@ export function mountPlateScene({
     return formatProbe(reading);
   }
   function press(event: PointerEvent) {
-    cancelAnimationFrame(hoverFrame);
+    clearHover();
     gesture.press(event);
   }
   function keep(event: PointerEvent) {
-    cancelAnimationFrame(hoverFrame);
+    clearHover();
     gesture.release(event);
   }
   function cancel() {
-    cancelAnimationFrame(hoverFrame);
+    clearHover();
     gesture.cancel();
     setHover('');
   }
   let closing = false;
   const leave = () => {
-      cancelAnimationFrame(hoverFrame);
+      clearHover();
       setHover('');
     },
     lost = (event: Event) => {
@@ -369,7 +436,7 @@ export function mountPlateScene({
   renderer.domElement.addEventListener('pointercancel', cancel);
   return () => {
     closing = true;
-    cancelAnimationFrame(hoverFrame);
+    clearHover();
     cancelAnimationFrame(renderFrame);
     state.unavailable = true;
     stopSizing();

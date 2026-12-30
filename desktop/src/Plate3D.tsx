@@ -1,4 +1,13 @@
 import { mountPlateScene, framedBounds } from './view3d/sceneController';
+import {
+  parseGraphicsQuality,
+  readGraphicsQuality,
+  resolveGraphicsProfile,
+  resolveGraphicsQuality,
+  subscribeGraphicsQuality,
+  writeGraphicsQuality,
+  type GraphicsQualityMode,
+} from './view3d/graphicsQuality';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -169,6 +178,12 @@ export default function Plate3D({
   const [sun, setSun] = useState<SunSetting>(storedSun);
   const sunRef = useRef(sun);
   sunRef.current = sun;
+  const [qualityMode, setQualityModeState] = useState<GraphicsQualityMode>(readGraphicsQuality);
+  const [gpuVersion, setGpuVersion] = useState(0);
+  const qualityRef = useRef<GraphicsQualityMode>(qualityMode);
+  qualityRef.current = qualityMode;
+  const resolvedQuality = resolveGraphicsQuality(qualityMode);
+  useEffect(() => subscribeGraphicsQuality(setQualityModeState), []);
   const [debug, setDebug] = useState(!startTextured);
   const switchable = data.kind === 'result' && !onField && fieldValue === undefined;
   const textured = switchable && !debug;
@@ -246,6 +261,8 @@ export default function Plate3D({
         preference,
         projectionRef,
         appearanceRef,
+        qualityRef,
+        onGpuDetected: () => setGpuVersion((n) => n + 1),
         onWebglUnavailable,
         setFailure,
         setHover,
@@ -253,6 +270,9 @@ export default function Plate3D({
       }),
     [],
   );
+  useEffect(() => {
+    gfx.current?.applyQuality?.(resolveGraphicsProfile(qualityMode));
+  }, [qualityMode, gpuVersion]);
   useEffect(() => {
     const apply = () => {
       const state = gfx.current;
@@ -308,6 +328,7 @@ export default function Plate3D({
         !!current.garden,
         state.renderer,
         () => state.render(),
+        resolveGraphicsQuality(qualityRef.current),
       );
       state.renderer.setClearColor(
         metal
@@ -576,12 +597,14 @@ export default function Plate3D({
       previous = key === state.appearanceKey ? undefined : state.materials;
     if (previous) {
       // Same plate, new finish: the meshes keep their buffers and only take the new materials.
+      const profile = resolveGraphicsProfile(qualityRef.current);
       const next = createMetalMaterials(
         appearance,
         state.clipPlane,
-        state.renderer.capabilities.getMaxAnisotropy(),
+        Math.min(profile.maxAnisotropy, state.renderer.capabilities.getMaxAnisotropy()),
         undefined,
         () => state.render(),
+        profile.noTile,
       );
       const swap = (material: THREE.Material) =>
         material === previous.face ? next.face : material === previous.edge ? next.edge : material;
@@ -902,6 +925,21 @@ export default function Plate3D({
           }
           onZoom={(factor) => actions.current?.zoom(factor)}
         />
+        <div role="group" aria-label="Qualité graphique 3D">
+          <label>
+            Qualité 3D{' '}
+            <select
+              disabled={!!failure}
+              aria-label="Qualité graphique 3D"
+              value={qualityMode}
+              onChange={(e) => setQualityModeState(writeGraphicsQuality(parseGraphicsQuality(e.target.value)))}
+            >
+              <option value="auto">Auto ({resolvedQuality === 'leger' ? 'léger' : 'standard'})</option>
+              <option value="leger">Léger</option>
+              <option value="standard">Standard</option>
+            </select>
+          </label>
+        </div>
         {data.kind === 'result' && !textured && (
           <div
             role="group"

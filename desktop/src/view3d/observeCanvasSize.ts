@@ -1,5 +1,9 @@
 // CSS sizes the host. Update the drawing buffer after layout, once per frame.
-export function observeCanvasSize(host: HTMLElement, apply: (width: number, height: number, ratio: number) => void) {
+export function observeCanvasSize(
+  host: HTMLElement,
+  apply: (width: number, height: number, ratio: number) => void,
+  maxPixelRatio: number | (() => number) = 2,
+) {
   let width = 0;
   let height = 0;
   let pixelRatio = 0;
@@ -9,7 +13,8 @@ export function observeCanvasSize(host: HTMLElement, apply: (width: number, heig
     pending = 0;
     const w = host.clientWidth;
     const h = host.clientHeight;
-    const ratio = Math.min(globalThis.devicePixelRatio || 1, 2);
+    const cap = typeof maxPixelRatio === 'function' ? maxPixelRatio() : maxPixelRatio;
+    const ratio = Math.min(globalThis.devicePixelRatio || 1, Math.max(1, cap));
     if (w === width && h === height && ratio === pixelRatio) return;
     width = w;
     height = h;

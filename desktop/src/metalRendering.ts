@@ -152,11 +152,14 @@ float macroNoise(vec2 p) {
   return mix(mix(macroHash(i), macroHash(i + vec2(1, 0)), f.x), mix(macroHash(i + vec2(0, 1)), macroHash(i + 1.0), f.x), f.y);
 }`;
 // Tile repetition: each lookup blends two copies of the tile shifted by offsets that change over a slow noise
-// (Quilez, "texture repetition", technique 3). Colour, roughness, metalness and normals share the offsets, so the
+// (Quilez, "texture repetition", technique 3). Colour, ORM and normals share the offsets, so the
 // layers stay registered. textureGrad keeps the mip level of the unshifted coordinates across offset changes.
-const NO_TILE_GLSL = `vec2 noTileA, noTileB, noTileDx, noTileDy;
+// When noTileEnabled < 0.5 (light graphics mode), falls back to a single texture2D fetch per map.
+const NO_TILE_GLSL = `uniform float noTileEnabled;
+vec2 noTileA, noTileB, noTileDx, noTileDy;
 float noTileBlend;
 void noTileSetup(vec2 uv) {
+  if (noTileEnabled < 0.5) return;
   float l = macroNoise(uv * 1.1) * 5.0, i = floor(l);
   noTileA = sin(vec2(3.0, 7.0) * i);
   noTileB = sin(vec2(3.0, 7.0) * (i + 1.0));
@@ -165,6 +168,7 @@ void noTileSetup(vec2 uv) {
   noTileDy = dFdy(uv);
 }
 vec4 noTile(sampler2D map, vec2 uv) {
+  if (noTileEnabled < 0.5) return texture2D(map, uv);
   return mix(textureGrad(map, uv + noTileA, noTileDx, noTileDy), textureGrad(map, uv + noTileB, noTileDx, noTileDy), noTileBlend);
 }`;
 const noTileChunk = (chunk: string, map: string, uv: string) =>
@@ -172,15 +176,28 @@ const noTileChunk = (chunk: string, map: string, uv: string) =>
     `texture2D( ${map}, ${uv} )`,
     `noTile( ${map}, ${uv} )`,
   );
+const ormRoughnessChunk = () =>
+  `vec4 ormSample = vec4( 1.0 );\n` +
+  THREE.ShaderChunk.roughnessmap_fragment.replace(
+    'vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );',
+    'ormSample = noTile( roughnessMap, vRoughnessMapUv );\n\tvec4 texelRoughness = ormSample;',
+  );
+const ormReuseChunk = (chunk: 'metalnessmap_fragment' | 'lights_physical_fragment', map: string, uv: string) =>
+  THREE.ShaderChunk[chunk].replaceAll(`texture2D( ${map}, ${uv} )`, 'ormSample');
 /** Non-repeating, low-frequency variation in millimetres on top of the tiled maps: a 3 m panel no longer shows
  * the tile period. Mean preserving, so the measured average tints do not move. */
-function applyMacroVariation(face: THREE.MeshPhysicalMaterial, preset: MaterialPreset) {
+function applyMacroVariation(
+  face: THREE.MeshPhysicalMaterial,
+  preset: MaterialPreset,
+  noTileUniform: { value: number },
+) {
   const amount = MACRO_VARIATION[preset.finish],
     hue = preset.finish === 'weathering' ? 0.1 : 0;
   face.onBeforeCompile = (shader) => {
     shader.uniforms.macroTile = { value: preset.tileMm };
     shader.uniforms.macroAmount = { value: amount };
     shader.uniforms.macroHue = { value: hue };
+    shader.uniforms.noTileEnabled = noTileUniform;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${MACRO_GLSL}\n${NO_TILE_GLSL}`)
       .replace(
@@ -196,21 +213,20 @@ diffuseColor.rgb *= 1.0 + vec3(0.5, -0.3, -0.8) * (macroTint - 0.5) * 2.0 * macr
       )
       .replace(
         '#include <roughnessmap_fragment>',
-        `${noTileChunk('roughnessmap_fragment', 'roughnessMap', 'vRoughnessMapUv')}
+        `${ormRoughnessChunk()}
 roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmount * 0.5), 0.03, 1.0);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
-        noTileChunk('metalnessmap_fragment', 'metalnessMap', 'vMetalnessMapUv'),
+        ormReuseChunk('metalnessmap_fragment', 'metalnessMap', 'vMetalnessMapUv'),
       )
       .replace('#include <normal_fragment_maps>', noTileChunk('normal_fragment_maps', 'normalMap', 'vNormalMapUv'))
       .replace(
         '#include <lights_physical_fragment>',
-        noTileChunk('lights_physical_fragment', 'diffuseRoughnessMap', 'vDiffuseRoughnessMapUv'),
+        ormReuseChunk('lights_physical_fragment', 'diffuseRoughnessMap', 'vDiffuseRoughnessMapUv'),
       );
   };
-  // The amounts are uniforms of each material: every finish shares one compiled program, so changing
-  // finish does not recompile the shader.
+  // The amounts and noTileEnabled are uniforms of each material: every finish and quality mode shares one compiled program.
   face.customProgramCacheKey = () => 'macro-notile';
 }
 function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: number, oxide?: Rgb | null) {
@@ -270,6 +286,7 @@ export function createMetalMaterials(
   size = 256,
   /** Called once the photographic maps replace the procedural ones, to draw them. */
   onScans?: () => void,
+  noTile = true,
 ) {
   if (!Number.isInteger(size) || size < 8 || size > 512) throw Error('Résolution de texture invalide.');
   const preset = materialPreset(appearance.preset),
@@ -298,7 +315,8 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
-  applyMacroVariation(face, preset);
+  const noTileUniform = { value: noTile ? 1 : 0 };
+  applyMacroVariation(face, preset, noTileUniform);
   const edge = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     map: maps.edgeColor,
@@ -350,6 +368,9 @@ export function createMetalMaterials(
     tileMm: preset.tileMm,
     /** Resolves true once the photographic maps are shown. */
     scanned,
+    setNoTile: (enabled: boolean) => {
+      noTileUniform.value = enabled ? 1 : 0;
+    },
     dispose: () => {
       disposed = true;
       face.dispose();

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { ResolvedGraphicsQuality } from './graphicsQuality.ts';
 import {
   coveGeometry,
   createSky,
@@ -56,6 +57,7 @@ export function createPresentation(
   renderer?: THREE.WebGLRenderer,
   /** Called when a photographed environment replaces the computed one, to draw it. */
   onChange?: () => void,
+  quality: ResolvedGraphicsQuality = 'standard',
 ) {
   let disposed = false;
   const span = Math.max(width, height, 1),
@@ -86,7 +88,8 @@ export function createPresentation(
     target.set(value);
     undo.push(() => target.copy(saved));
   };
-  if (sun && sun.shadow.mapSize.x < 2048) {
+  const lightMode = quality === 'leger' || renderer?.shadowMap.enabled === false;
+  if (sun && !lightMode && sun.shadow.mapSize.x < 2048) {
     // Soft, detailed contact shadows; the map is reallocated at the new size.
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.map?.dispose();

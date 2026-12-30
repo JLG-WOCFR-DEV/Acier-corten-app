@@ -23,7 +23,8 @@
 .plates-preview-toolbar .eyebrow {
   margin: 0 auto 0 0;
 }
-.plates-preview-toolbar button {
+.plates-preview-toolbar button,
+.plates-preview-toolbar select {
   min-height: var(--control-height-sm);
   padding: 0 var(--control-padding-x-sm);
   font-size: var(--control-font-sm);

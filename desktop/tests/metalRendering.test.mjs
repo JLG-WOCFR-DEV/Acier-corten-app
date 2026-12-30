@@ -196,3 +196,50 @@ test('changing finish reuses the compiled program and the procedural maps alread
  assert.equal(again.maps.color.image.data.length,16*16*4);
  for(const set of [zinc,again])set.dispose();
 });
+test('metal shader samples ORM once and lets light mode toggle noTile without recompiling',()=>{
+ const standard=createMetalMaterials(defaultAppearance,new THREE.Plane(),1,16,undefined,true);
+ const light=createMetalMaterials(defaultAppearance,new THREE.Plane(),1,16,undefined,false);
+ assert.equal(standard.face.customProgramCacheKey(),light.face.customProgramCacheKey());
+ const compile=material=>{
+  const shader={
+   uniforms:{},
+   fragmentShader:[
+    '#include <common>',
+    '#include <map_fragment>',
+    '#include <roughnessmap_fragment>',
+    '#include <metalnessmap_fragment>',
+    '#include <normal_fragment_maps>',
+    '#include <lights_physical_fragment>',
+   ].join('\n'),
+  };
+  material.onBeforeCompile(shader);
+  return shader;
+ };
+ const stdShader=compile(standard.face);
+ const lightShader=compile(light.face);
+ assert.equal(stdShader.uniforms.noTileEnabled.value,1);
+ assert.equal(lightShader.uniforms.noTileEnabled.value,0);
+ standard.setNoTile(false);
+ assert.equal(stdShader.uniforms.noTileEnabled.value,0);
+ // ORM is sampled once in roughnessmap_fragment and reused for metalness and diffuse roughness.
+ assert.match(stdShader.fragmentShader,/ormSample = noTile\( roughnessMap, vRoughnessMapUv \)/);
+ assert.doesNotMatch(stdShader.fragmentShader,/noTile\(\s*metalnessMap/);
+ assert.doesNotMatch(stdShader.fragmentShader,/noTile\(\s*diffuseRoughnessMap/);
+ assert.match(stdShader.fragmentShader,/vec4 texelMetalness = ormSample;/);
+ assert.match(stdShader.fragmentShader,/diffuseRoughnessFactor \*= ormSample\.r;/);
+ standard.dispose();
+ light.dispose();
+});
+test('presentation in light graphics mode keeps compact shadow maps',()=>{
+ const scene=new THREE.Scene();
+ const sun=new THREE.DirectionalLight('#ffffff',2);
+ sun.shadow.mapSize.set(512,512);
+ scene.add(sun);
+ const p=createPresentation(scene,600,900,3,false,undefined,undefined,'leger');
+ assert.equal(sun.shadow.mapSize.x,512);
+ p.dispose();
+ const pStd=createPresentation(scene,600,900,3,false,undefined,undefined,'standard');
+ assert.equal(sun.shadow.mapSize.x,2048);
+ pStd.dispose();
+ sun.dispose();
+});

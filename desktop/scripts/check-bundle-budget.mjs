@@ -59,7 +59,10 @@ const defaultBudget = 120;
 // unchanged) bring total JS to ~1 971 KiB; total budget 1 920 → 1 990.
 // 1 December: effect 4.0.2 → 4.1.7 adds 6.7 KiB to the startup `vendor` chunk (484.0 → 490.7 KiB, within its
 // 500 KiB budget); total JS goes from 1 989.8 to 1 996.5 KiB, total budget 1 990 → 2 000.
-const totalBudget = 2000;
+// Light WebGL graphics quality mode (auto/leger/standard preference, hardware detection, live DPR/shadow/noTile
+// controls, and hover raycast pre-filtering) adds ~8 KiB across lazy 3D chunks; startup chunks are unchanged.
+// Total budget 2 000 -> 2 015.
+const totalBudget = 2015;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

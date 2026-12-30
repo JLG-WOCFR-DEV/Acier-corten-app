@@ -1,4 +1,10 @@
 import { observeCanvasSize } from './view3d/observeCanvasSize';
+import {
+  detectWebglRendererName,
+  readGraphicsQuality,
+  resolveGraphicsProfile,
+  subscribeGraphicsQuality,
+} from './view3d/graphicsQuality';
 import { copyText, downloadText } from './services/browserFiles';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
@@ -58,7 +64,9 @@ function BendingViewport({
       materials: ReturnType<typeof createMetalMaterials> | undefined,
       light: THREE.DirectionalLight | undefined,
       stopSizing: (() => void) | undefined,
+      stopQuality: (() => void) | undefined,
       closing = false;
+    let qualityMode = readGraphicsQuality();
     const failed = () =>
       setError('L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.');
     const lost = (event: Event) => {
@@ -69,7 +77,10 @@ function BendingViewport({
       }
     };
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      const initialProfile = resolveGraphicsProfile(qualityMode);
+      renderer = new THREE.WebGLRenderer({ antialias: initialProfile.antialias });
+      detectWebglRendererName(renderer);
+      const profile = resolveGraphicsProfile(qualityMode);
       renderer.setClearColor('#e4e4e2');
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
@@ -93,9 +104,10 @@ function BendingViewport({
       materials = createMetalMaterials(
         projectAppearance(appearance, materialGrade),
         new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6),
-        renderer.capabilities.getMaxAnisotropy(),
+        Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
         undefined,
         () => state.current?.render(),
+        profile.noTile,
       );
       disposeEnv = createStudioEnvironment(renderer, scene, () => state.current?.render());
       scene.add(new THREE.HemisphereLight('#ffffff', '#77736c', 0.6));
@@ -123,13 +135,27 @@ function BendingViewport({
       light.position.set(span, span, span * 2);
       controls.minDistance = span * 0.03;
       controls.maxDistance = span * 15;
-      stopSizing = observeCanvasSize(el, (w, h, ratio) => {
+      stopSizing = observeCanvasSize(
+        el,
+        (w, h, ratio) => {
+          if (s.lost) return;
+          if (renderer!.getPixelRatio() !== ratio) renderer!.setPixelRatio(ratio);
+          renderer!.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          if (s.prepared) frame(s);
+          s.render();
+        },
+        () => resolveGraphicsProfile(qualityMode).maxPixelRatio,
+      );
+      stopQuality = subscribeGraphicsQuality((nextMode) => {
+        qualityMode = nextMode;
         if (s.lost) return;
+        const nextProfile = resolveGraphicsProfile(nextMode);
+        materials?.setNoTile(nextProfile.noTile);
+        const ratio = Math.min(globalThis.devicePixelRatio || 1, nextProfile.maxPixelRatio);
         if (renderer!.getPixelRatio() !== ratio) renderer!.setPixelRatio(ratio);
-        renderer!.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        if (s.prepared) frame(s);
+        if (el.clientWidth && el.clientHeight) renderer!.setSize(el.clientWidth, el.clientHeight, false);
         s.render();
       });
       controls.addEventListener('change', s.render);
@@ -140,6 +166,7 @@ function BendingViewport({
       closing = true;
       const s = state.current;
       if (s) s.lost = true;
+      stopQuality?.();
       stopSizing?.();
       controls?.dispose();
       s?.mesh.geometry.dispose();
