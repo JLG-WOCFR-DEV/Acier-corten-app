@@ -2,6 +2,8 @@
 
 **Point de reprise actuel — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
 
+**30 décembre — export STEP du panneau :** [lot livré](#export-step-du-panneau) dans l'atelier et en ligne de commande. Solide construit depuis le DXF contrôlé, puis relu et comparé. Ouverture chez un destinataire réel à faire.
+
 **29 décembre — surrogate prédictif / mini-JEPA :** piste ajoutée en [R&D conditionnelle](#surrogate-prédictif--mini-jepa--rd-conditionnelle), No-Go à ce jour. Calcul exact toujours obligatoire ; aucune fonction ajoutée.
 
 **5 octobre — icônes et actions :** vocabulaire Lucide partagé, fermeture/recentrage compacts avec infobulles, libellés métier conservés, 16 px pour les icônes et cibles tactiles de 44 px. 225 tests frontend, 51 contrôles du banc/import et 29 contrôles UX réussis. [Audit et captures](docs/verification/icons-2026-10-05/README.md).
@@ -310,11 +312,52 @@ Non compris : achat de normes, fabrication et transport des éprouvettes/panneau
 
 | Extension | Budget exploratoire supplémentaire | Condition de lancement |
 |---|---|---|
+| [Export STEP du panneau](#export-step-du-panneau) : solide 3D pour l'assemblage d'un bureau d'études ou d'un métallier | **Livré le 30 décembre 2026** | Recette restante : ouverture dans FreeCAD et chez un destinataire réel |
 | [Surrogate prédictif / mini-JEPA](#surrogate-prédictif--mini-jepa--rd-conditionnelle) : alerte pendant l'édition, jamais une validation | SP-0 : 1–2 j-p ; SP-1 : 3–5 j-p ; SP-2 et SP-3 : 15–30 j-p, à rechiffrer après SP-1 | Portes SP-0 puis SP-1 franchies. **No-Go au 29 décembre 2026** |
 | Prototype exploratoire Warp ou modèle réduit, sans qualification d'un solveur coque | 20–40 j-p logiciel + 5–10 j-p ingénierie ; industrialisation à chiffrer séparément | Profilage montrant un goulot de calcul ; essai comparatif concluant |
 | Génération locale ComfyUI industrialisée / second fournisseur | 5–15 j-p logiciel + benchmark qualité | Premier fournisseur et import externe déjà opérationnels ; modèle et matériel retenus |
 | Autres ateliers et matériaux | 15–30 j-p logiciel + 5–15 j-p métier | Règles et données disponibles ; demande commerciale observée |
 | Déformation thermo-mécanique pendant découpe | Étude de faisabilité séparée, non chiffrée ici | Accès aux parcours machine, paramètres procédé et essais instrumentés |
+
+### Export STEP du panneau
+
+**Statut au 30 décembre 2026 : livré, recette CAO externe ouverte.** Donner à un bureau d'études ou à un métallier un solide 3D du panneau, à insérer dans son assemblage (Fusion, SolidWorks, FreeCAD). Le DXF reste le fichier de découpe et la référence de fabrication.
+
+#### Essai de faisabilité
+
+Script jetable avec Gmsh 4.15.2 (noyau OpenCASCADE), sur le Mac mini, un seul passage. Panneaux de 900 × 1 800 mm du corpus `decorative-corpus-2026-09-25-v2`, extrudés à 3 mm. Chaque fichier a été relu par Gmsh et contient un seul solide. Aucun logiciel de CAO n'a encore ouvert ces fichiers.
+
+| Motif | Contours | Faces | Taille | Écriture | Relecture |
+|---|---|---|---|---|---|
+| `gradient` | Segments bruts | 10 566 | 43,8 Mo | 10,1 s | 36,8 s |
+| `gradient` | Arcs et cercles, tolérance 0,05 mm | 226 | 0,9 Mo | 4,0 s | 9,3 s |
+| `horizon` | Segments bruts | 1 122 | 4,5 Mo | 1,3 s | 2,0 s |
+| `horizon` | Arcs et cercles, tolérance 0,05 mm | 177 | 0,8 Mo | 2,5 s | 3,6 s |
+
+La reconstruction des arcs est donc indispensable sur un motif dense. Elle existe déjà pour le DXF (`_full_circle` et `_bulged` dans `src/oxypanel/dxf.py`). Un motif sans arc reconnu, comme `triptyque` (709 segments), garde toutes ses faces.
+
+#### Livré
+
+- Le solide est extrudé **depuis le DXF contrôlé de la révision appliquée** (`src/oxypanel/step_worker.py`, processus Gmsh séparé). Le plan initial reconstruisait les arcs une seconde fois ; partir du DXF garantit les mêmes contours et la même orientation dans les deux fichiers.
+- `export_step` reprend les garde-fous des exports DXF et SVG. Le fichier est relu avant publication : contours, nombre de solides, épaisseur, volume et absence de forme isolée.
+- Dans l'atelier : **Exporter → STEP · solide 3D pour assemblage**. En ligne de commande : `acier-corten step-export`. Sans Gmsh, la cause est affichée et les autres exports restent disponibles.
+- Pire cas mesuré : `gradient` en segments bruts, 10 566 faces, 46 s sur le Mac mini chargé. Délai maximal : 300 s.
+- Contrôle indépendant par l'analyseur de validité d'OpenCASCADE : quatre fichiers valides sur quatre, dont 220 trous de `gradient` en vrais cylindres.
+
+**Limite connue.** Le STEP a autant de faces latérales que le DXF a de traits. Un cercle importé d'un SVG peut rester en segments dans le DXF (32 pour un rayon de 30 mm à la tolérance de 0,15 mm) et l'est alors aussi dans le STEP.
+
+**Hors de ce lot :** pliage, traverses, poteaux, fixations et assemblage de plusieurs panneaux.
+
+#### Critères d'acceptation
+
+| Critère | État |
+|---|---|
+| Un solide valide par région de métal, avec dimensions, épaisseur et ajours attendus | Vérifié |
+| Contours relus conformes à `compare()` avec la tolérance du projet | Vérifié |
+| Motif asymétrique dans le même sens que son DXF | Vérifié |
+| `gradient` sous 500 faces et 2 Mo | Vérifié : 226 faces, 0,9 Mo |
+| Fichier signalé comme impropre à la découpe | Vérifié : message, réponse du worker et en-tête du fichier |
+| Ouverture dans FreeCAD et dans le logiciel d'un destinataire réel | **À faire** |
 
 ### Surrogate prédictif / mini-JEPA — R&D conditionnelle
 

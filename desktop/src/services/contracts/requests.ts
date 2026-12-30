@@ -441,6 +441,7 @@ export const RequestContracts = {
   }),
   export_panel_dxf: request('export_panel_dxf', { ...path, panel, destination: text, expected_revision: revision }),
   export_panel_svg: request('export_panel_svg', { ...path, panel, destination: text, expected_revision: revision }),
+  export_panel_step: request('export_panel_step', { ...path, panel, destination: text, expected_revision: revision }),
   suggest_bridge: request('suggest_bridge', {
     ...path,
     panel,

@@ -174,6 +174,13 @@ test('panel export carries the captured revision and selected panel and keeps re
     assert.equal(blocked.calls.length + blocked.dialogs.length, 0);
   }
 });
+test('the STEP export names its purpose and sends the cutter back to the DXF', async () => {
+  const f = fixture({}, [{ panel: 2, file: '/panel.step', findings: [] }]);
+  await f.make().exportPanel('step');
+  assert.equal(f.calls[0].operation, 'export_panel_step');
+  assert.match(f.state.messages[0], /assemblage 3D ; découper avec le DXF/);
+  assert.doesNotMatch(f.state.messages[0], /Revue atelier/);
+});
 test('panel export without a reread revision or a checked DXF stops before opening a destination', async () => {
   const noRevision = fixture();
   noRevision.deps.data.project.active_revision = null;

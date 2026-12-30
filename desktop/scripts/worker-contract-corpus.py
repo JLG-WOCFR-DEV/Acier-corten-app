@@ -74,7 +74,7 @@ def capture_corpus(base):
     call('undo', path=root)
     current = call('redo', path=root)
     revision = current['project']['active_revision']
-    for format in ('svg', 'dxf'):
+    for format in ('svg', 'dxf', 'step'):
         call('export_panel_' + format, path=root, panel=1, expected_revision=revision, destination=str(base / ('panel.' + format)))
     call('export_cutting_package', path=root, expected_revision=revision, quantity=2, destination=str(base / 'cutting.zip'))
     profile = call('load_workshop_profile', path=root)

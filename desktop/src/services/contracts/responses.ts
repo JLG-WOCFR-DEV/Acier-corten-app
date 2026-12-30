@@ -219,6 +219,23 @@ const panelExportFields = {
 };
 const PanelDxfExport = record({ ...panelExportFields, format: Schema.Literal('dxf'), dxf_roundtrip: Roundtrip });
 const PanelSvgExport = record({ ...panelExportFields, format: Schema.Literal('svg'), svg_roundtrip: Roundtrip });
+const PanelStepExport = record({
+  ...panelExportFields,
+  format: Schema.Literal('step'),
+  step_roundtrip: Roundtrip,
+  purpose: Schema.Literal('assembly_reference_not_for_cutting'),
+  solid: record({
+    solids: natural,
+    faces: natural,
+    loose_shapes: natural,
+    back_faces: natural,
+    section_area_mm2: positive,
+    volume_mm3: positive,
+    thickness_mm: positive,
+    expected_thickness_mm: positive,
+    gmsh_version: text,
+  }),
+});
 const SaveDraft = Schema.Union([
   record({ saved: Schema.Literal(true), sequence: integer, saved_utc: text }),
   record({ saved: Schema.Literal(false), sequence: integer, reason: Schema.Literal('older_or_duplicate') }),
@@ -365,6 +382,7 @@ export const ResponseContracts = {
   ),
   export_panel_dxf: PanelDxfExport,
   export_panel_svg: PanelSvgExport,
+  export_panel_step: PanelStepExport,
   suggest_bridge: CorrectionProposal,
   suggest_bridges: CorrectionProposal,
   load_workshop_profile: WorkshopResponse,

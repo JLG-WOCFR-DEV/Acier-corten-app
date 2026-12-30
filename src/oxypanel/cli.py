@@ -180,6 +180,10 @@ def main(argv=None):
     deck.add_argument("--out",required=True)
     deck.add_argument("--thickness",type=float,default=3)
     deck.add_argument("--pressure",type=float,default=.0000001)
+    solid = sub.add_parser('step-export', help='Solide STEP du panneau appliqué, pour un assemblage 3D')
+    solid.add_argument('--project', required=True)
+    solid.add_argument('--panel', type=int, default=1)
+    solid.add_argument('--out', required=True, help='Nouveau fichier .step, hors du projet')
     sub.add_parser('doctor')
     review = sub.add_parser('review-inspect')
     review.add_argument('--package', required=True)
@@ -245,6 +249,10 @@ def main(argv=None):
         if args.command == 'doctor':
             from .doctor import diagnose
             result = diagnose()
+        elif args.command == 'step-export':
+            from . import projects
+            from .panel_export import export_step
+            result = export_step(args.project, args.panel, args.out, projects.load(args.project)[1]['active_revision'])
         elif args.command == 'review-inspect':
             from .review_package import inspect_review
             result = inspect_review(args.package)

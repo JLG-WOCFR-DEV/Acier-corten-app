@@ -373,7 +373,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     });
     if (response) setMessages(['Dossier de revue créé : ' + response.directory]);
   }
-  async function exportPanel(format: 'svg' | 'dxf') {
+  async function exportPanel(format: 'svg' | 'dxf' | 'step') {
     if (!data || !requireSaved() || proposal || livePreview) return;
     const path = data.path,
       expected_revision = data.project.active_revision,
@@ -398,7 +398,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       const destination = await saveDialog({
         title: `Exporter le ${label} du panneau appliqué`,
         defaultPath: `Panneau-${String(chosenPanel).padStart(2, '0')}.${format}`,
-        filters: [{ name: label + ' de découpe', extensions: [format] }],
+        filters: [{ name: label + (format === 'step' ? ' pour assemblage' : ' de découpe'), extensions: [format] }],
       });
       if (!destination) return;
       const response = await perform({
@@ -410,7 +410,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       });
       if (response)
         setMessages([
-          `${label} du panneau ${response.panel} exporté et relu : ${response.file}. ${response.findings.length ? 'Observations géométriques à examiner. ' : ''}Revue atelier à confirmer.`,
+          `${label} du panneau ${response.panel} exporté et relu : ${response.file}. ${response.findings.length ? 'Observations géométriques à examiner. ' : ''}${format === 'step' ? 'Tôle plate pour assemblage 3D ; découper avec le DXF.' : 'Revue atelier à confirmer.'}`,
         ]);
     } catch (e) {
       setError(String(e));

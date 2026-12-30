@@ -148,6 +148,14 @@ Sous-ensemble SVG strict : formes remplies et chemins fermés, règles de rempli
 
 DXF : mm explicites, polylignes légères fermées et cercles plans. Contrôle des unités, doublons, croisements et relecture après export. Les îlots empêchent l'export de revue. Les seuils de détails et de ligaments sont des paramètres provisoires, pas des règles atelier confirmées.
 
+STEP : solide 3D du panneau plat, extrudé à l'épaisseur du projet, pour l'insérer dans un assemblage (Fusion, SolidWorks, FreeCAD). Dans l'atelier : **Exporter → STEP · solide 3D pour assemblage**. En ligne de commande, sur la révision appliquée d'un projet :
+
+```sh
+.venv/bin/acier-corten step-export --project chemin/du/projet --panel 1 --out panneau-01.step
+```
+
+Le solide est construit à partir du DXF contrôlé : mêmes contours, mêmes arcs, même orientation. Il est relu avant publication et comparé au panneau. **Le DXF reste le fichier de découpe.** Pliage, traverses, poteaux et fixations ne sont pas inclus. Gmsh est requis ; sans lui, l'export STEP l'indique et les exports DXF et SVG restent disponibles. Un contour que le DXF décrit en petits segments donne une face par segment : le fichier est alors plus lourd et plus long à produire.
+
 PNG/JPEG : seuil et polarité enregistrés, image originale conservée, vectorisation isolée dans un processus. Une image n'acquiert pas une précision de fabrication par sa conversion.
 
 ## Tests et campagnes

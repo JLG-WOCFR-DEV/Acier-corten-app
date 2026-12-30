@@ -444,10 +444,13 @@ def dispatch(request):
             request.get("quantity", 1),
             request.get("quantities"),
         )
-    if operation in ("export_panel_dxf", "export_panel_svg"):
-        from .panel_export import export_dxf, export_svg
+    if operation in ("export_panel_dxf", "export_panel_svg", "export_panel_step"):
+        from .panel_export import export_dxf, export_step, export_svg
 
-        export = export_dxf if operation == "export_panel_dxf" else export_svg
+        if operation == "export_panel_dxf":
+            export = export_dxf
+        else:
+            export = export_svg if operation == "export_panel_svg" else export_step
         return export(
             _required_text(request, "path"),
             _required_value(request, "panel"),

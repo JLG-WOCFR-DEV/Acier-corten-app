@@ -20,7 +20,7 @@ export type DrawingActions = {
   onUndo: () => void;
   onRedo: () => void;
   exportState: CuttingReadiness;
-  exportPanel: (format: 'svg' | 'dxf') => Promise<void>;
+  exportPanel: (format: 'svg' | 'dxf' | 'step') => Promise<void>;
   onDossier: () => void;
   onInspect?: () => void;
   inspectReason?: string;
@@ -152,6 +152,12 @@ export default function DrawingToolbar({
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!actions.exportState.canExport} onClick={() => void actions.exportPanel('svg')}>
               SVG · découpe
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!actions.exportState.canExport}
+              onClick={() => void actions.exportPanel('step')}
+            >
+              STEP · solide 3D pour assemblage
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
