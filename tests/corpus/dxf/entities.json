@@ -4,104 +4,104 @@
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 21,
-        "arc_segments": 189
+        "arc_segments": 188
       }
     ],
     "atelier-bambou-dense": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 26,
-        "arc_segments": 593
+        "arc_segments": 537
       }
     ],
     "atelier-canopee": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 4,
-        "arc_segments": 198
+        "arc_segments": 133
       },
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 5,
-        "arc_segments": 226
+        "arc_segments": 169
       },
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 4,
-        "arc_segments": 187
+        "arc_segments": 130
       }
     ],
     "atelier-canopee-lattes": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 35,
-        "arc_segments": 255
+        "arc_segments": 211
       },
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 34,
-        "arc_segments": 269
+        "arc_segments": 209
       },
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 38,
-        "arc_segments": 268
+        "arc_segments": 220
       }
     ],
     "atelier-cellules": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 46,
-        "arc_segments": 264
+        "arc_segments": 230
       }
     ],
     "atelier-cellules-dense": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 45,
-        "arc_segments": 234
+        "arc_segments": 212
       }
     ],
     "atelier-chevrons": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 10,
-        "arc_segments": 0
+        "arc_segments": 18
       }
     ],
     "atelier-fentes": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 25,
-        "arc_segments": 0
+        "arc_segments": 48
       }
     ],
     "atelier-fentes-1100": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 31,
-        "arc_segments": 0
+        "arc_segments": 60
       }
     ],
     "atelier-fentes-1200": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 34,
-        "arc_segments": 0
+        "arc_segments": 66
       }
     ],
     "atelier-feuilles": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 22,
-        "arc_segments": 168
+        "arc_segments": 210
       }
     ],
     "atelier-frondes": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 53,
-        "arc_segments": 310
+        "arc_segments": 520
       }
     ],
     "atelier-gradient": [
@@ -132,28 +132,28 @@
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 74,
-        "arc_segments": 0
+        "arc_segments": 146
       }
     ],
     "atelier-lignes-1200": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 74,
-        "arc_segments": 0
+        "arc_segments": 146
       }
     ],
     "atelier-piquet-bambou": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 15,
-        "arc_segments": 173
+        "arc_segments": 167
       }
     ],
     "atelier-piquet-fentes": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 9,
-        "arc_segments": 0
+        "arc_segments": 16
       }
     ],
     "atelier-piquet-graminees": [
@@ -167,14 +167,14 @@
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 17,
-        "arc_segments": 272
+        "arc_segments": 364
       }
     ],
     "atelier-ramures-dense": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 32,
-        "arc_segments": 636
+        "arc_segments": 455
       }
     ],
     "atelier-treillis": [
@@ -195,14 +195,14 @@
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 22,
-        "arc_segments": 168
+        "arc_segments": 209
       }
     ],
     "preset-botanical": [
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 3,
-        "arc_segments": 1
+        "arc_segments": 17
       }
     ],
     "preset-bridge": [
@@ -282,7 +282,7 @@
       {
         "CIRCLE": 0,
         "LWPOLYLINE": 241,
-        "arc_segments": 0
+        "arc_segments": 480
       }
     ],
     "trial-island": [

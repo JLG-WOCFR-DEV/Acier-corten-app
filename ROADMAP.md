@@ -355,7 +355,21 @@ La reconstruction des arcs est donc indispensable sur un motif dense. Elle exist
 
 - Le métal restant entre deux trous ronds est mesuré sur les contours en segments : il peut être plus étroit dans le DXF, de 0,15 mm au plus par trou. La tolérance du contrôle DXF n'a pas changé.
 - Un projet déjà analysé garde son DXF ; il faut le réanalyser pour obtenir les cercles.
-- Restent en segments : les polygones dont les côtés s'écartent du cercle de plus que la tolérance (`07-dense`, 24 côtés, 0,154 mm ; `08-triptych`, 40 côtés, 0,262 mm), et certains arrondis partiels, comme les bouts de fente.
+- Restent en segments : les polygones dont les côtés s'écartent du cercle de plus que la tolérance (`07-dense`, 24 côtés, 0,154 mm ; `08-triptych`, 40 côtés, 0,262 mm).
+
+**Bouts de fente et arrondis partiels, corrigés le 30 décembre 2026.** Un arrondi dessiné est reconnu à sa signature : au moins quatre segments de même longueur, tournant chaque fois du même angle, inférieur à 40°, sur un même cercle. Il devient un arc de demi-tour au plus, dans la même tolérance. Les autres contours gardent la règle précédente, et la version la plus simple des deux est écrite.
+
+| Motif | Avant | Après |
+|---|---|---|
+| `atelier-fentes` | 820 segments | 52 segments, 48 arcs |
+| `atelier-lignes-1200` | 2 486 segments | 150 segments, 146 arcs |
+| `atelier-frondes` | 1 012 segments, 310 arcs | 4 segments, 520 arcs |
+| `11-privacy-fronds` | 5 764 segments | 3 844 segments, 480 arcs |
+
+- Les 47 panneaux du catalogue passent le contrôle DXF dès le premier essai. Le plus grand angle arrondi y est de 11° ; octogones, facettes et chanfreins gardent leurs angles (tests dédiés).
+- La relecture des arcs est exacte, comme celle des cercles. Un bord droit formé de points alignés est écrit en ligne, et non plus en arc de rayon démesuré.
+
+**Export STEP du catalogue.** La première version livrée (commits `170113e` à `9e41b11`) refusait 13 des 47 panneaux du catalogue, dont Ramures, Bambou, Canopée et Frondes, avec un message d'erreur et sans fichier. Causes : bords droits stockés en arcs qu'OpenCASCADE ne peut pas construire, contour relu refermé à 10⁻¹³ mm près, trou rattaché à l'îlot qu'il entoure. Les 47 panneaux donnent maintenant un solide conforme, y compris depuis un DXF écrit avant la correction. Les motifs `atelier-fentes`, `atelier-bambou` et `atelier-ramures` s'ouvrent dans FreeCAD 26.3 : un solide valide et fermé chacun.
 
 **Hors de ce lot :** pliage, traverses, poteaux, fixations et assemblage de plusieurs panneaux.
 

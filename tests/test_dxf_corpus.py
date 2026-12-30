@@ -14,9 +14,8 @@ SNAPSHOT = Path(__file__).parent / "corpus/dxf/entities.json"
 CASES = cases()
 
 
-# One raw arc of these panels crosses a nearby contour on reread: the comparison refuses that file,
-# without a GEOS exception, and the CLI writes finer arcs instead (last test).
-RAW_ARCS_REFUSED = {"atelier-frondes": [1], "atelier-canopee-lattes": [1]}
+# Their contours nearly touch: an inexact reread once refused these files, which then lost their arcs.
+CLOSE_CONTOURS = ["atelier-frondes", "atelier-canopee-lattes"]
 
 # arc_segments is a compression statistic, not a conformance result, and it is chaotic in the last
 # bits of the input: _bulged starts each ring on its sharpest corner, and most rings tie there
@@ -44,9 +43,6 @@ def test_catalogue_and_demo_roundtrip_with_stable_entity_counts(tmp_path, entry)
         path = tmp_path / f"panel-{index}.dxf"
         same_counts(export_panel(path, panel, settings), counts)
         comparison = compare(panel, read_dxf(path, settings.panel_height_mm, settings.tolerance_mm), settings.tolerance_mm)
-        if index in RAW_ARCS_REFUSED.get(entry["id"], []):
-            assert not comparison["passed"], comparison
-            continue
         assert comparison["passed"], comparison
         assert comparison["boundary_deviation_mm"] <= settings.tolerance_mm
 
@@ -59,10 +55,11 @@ def test_entity_snapshot_covers_all_catalogue_entries_and_the_demo():
     assert any(p["arc_segments"] > 0 for panels in value["entries"].values() for p in panels)
 
 
-@pytest.mark.parametrize("identifier", RAW_ARCS_REFUSED)
-def test_production_export_retries_after_the_raw_arc_failure(tmp_path, identifier):
+@pytest.mark.parametrize("identifier", CLOSE_CONTOURS)
+def test_production_export_keeps_the_arcs_of_close_contours(tmp_path, identifier):
     entry = next(entry for entry in CASES if entry["id"] == identifier)
     settings, _ = panels_for(entry)
     report = process(SOURCES / entry["source"], tmp_path / "output", settings)
     assert len(report["panels"]) == entry["panels"]
     assert all(panel["dxf_roundtrip"]["passed"] for panel in report["panels"])
+    assert all(panel["dxf_arcs"]["arc_segments"] > 50 for panel in report["panels"])

@@ -151,6 +151,97 @@ def test_circles_that_would_touch_fall_back_to_a_faithful_file(tmp_path):
     assert panel["dxf_roundtrip"]["passed"] and panel["dxf_arcs"]["circles"] == 0
 
 
+def drawn_plate(tmp_path, hole):
+    source = tmp_path / "drawing.svg"
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800">'
+                      f'<rect width="900" height="1800"/>{hole}</svg>')
+    return read_svg(source, 900, 1800, TOLERANCE)
+
+
+def inner_bulges(path):
+    """(radius, sweep in degrees) of every arc of the inner contours, and their straight sides."""
+    arcs, sides = [], 0
+    for entity in ezdxf.readfile(path).modelspace().query(f'LWPOLYLINE[layer=="{INNER_LAYER}"]'):
+        points = list(entity.get_points("xyb"))
+        for (x, y, bulge), (x2, y2, _) in zip(points, points[1:] + points[:1]):
+            sides += not bulge
+            if bulge:
+                arcs.append((math.hypot(x2 - x, y2 - y) * (1 + bulge ** 2) / (4 * abs(bulge)),
+                             math.degrees(4 * math.atan(abs(bulge)))))
+    return sorted(arcs), sides
+
+
+@pytest.mark.parametrize("radius", [3, 5, 12, 30, 50, 200])
+def test_a_drawn_slot_has_two_half_turns_and_two_sides(tmp_path, radius):
+    plate = drawn_plate(tmp_path, f'<rect fill="white" x="200" y="300" width="{2 * radius}" height="900" rx="{radius}"/>')
+    path = tmp_path / "slot.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    arcs, sides = inner_bulges(path)
+    assert sides == 2 and arcs == [pytest.approx((radius, 180), abs=1e-3)] * 2
+    result = compare(plate, read_dxf(path, 1800, TOLERANCE), TOLERANCE)
+    assert result["passed"] and result["boundary_deviation_mm"] <= TOLERANCE
+
+
+def test_a_rounded_frame_and_a_keyhole_keep_their_radii(tmp_path):
+    # Four quarter turns, then three quarters of a turn closed by two straight sides: written as two arcs.
+    keyhole = "M 500 860 L 500 900 L 540 900 A 40 40 0 1 0 500 860 Z"
+    plate = drawn_plate(tmp_path, '<rect fill="white" x="100" y="100" width="300" height="200" rx="25"/>'
+                                  f'<path fill="white" d="{keyhole}"/>')
+    path = tmp_path / "rounded.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    arcs, sides = inner_bulges(path)
+    assert sides == 4 + 2
+    assert [a for a in arcs if a[0] < 30] == [pytest.approx((25, 90), abs=1e-3)] * 4
+    assert sum(sweep for radius, sweep in arcs if radius > 30) == pytest.approx(270, abs=1e-3)
+    assert all(sweep <= 180 + 1e-3 for _, sweep in arcs)
+    assert compare(plate, read_dxf(path, 1800, TOLERANCE), TOLERANCE)["passed"]
+
+
+@pytest.mark.parametrize("points", [
+    [(1.4 * math.cos(math.pi * i / 4), 1.4 * math.sin(math.pi * i / 4)) for i in range(5)] + [(-1.4, -30), (1.4, -30)],
+    [(20 * math.cos(math.pi * i / 6), 20 * math.sin(math.pi * i / 6)) for i in range(7)] + [(-20, -30), (20, -30)],
+    [(0, 0), (60, 0), (80, 8), (90, 28), (90, 90), (0, 90)],
+], ids=["small octagon end", "faceted end", "chamfers"])
+def test_drawn_corners_are_never_rounded(tmp_path, points):
+    plate = box(0, 0, 900, 1800).difference(Polygon([(450 + x, 900 + y) for x, y in points]))
+    path = tmp_path / "corners.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    assert inner_bulges(path) == ([], len(points))
+
+
+def test_a_straight_side_with_rounding_noise_is_written_as_a_line(tmp_path):
+    noisy = [(900, 1800 * i / 9 + 0.0) for i in range(10)]
+    noisy = [(x + 1e-9 * i * (9 - i), y) for i, (x, y) in enumerate(noisy)]
+    plate = Polygon([(0, 0), *noisy, (0, 1800)])
+    path = tmp_path / "side.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    assert dxf_arcs(path) == {"circles": 0, "arc_segments": 0, "line_segments": 4}
+
+
+@pytest.mark.parametrize("bulge", [1e-15, 1e-9, 1e-4])
+def test_a_nearly_straight_bulge_is_reread_without_loss(tmp_path, bulge):
+    doc = ezdxf.new("R2010")
+    doc.units = 4
+    doc.modelspace().add_lwpolyline([(0, 0, 0), (900, 0, bulge), (900, 1800, 0), (0, 1800, 0)], format="xyb", close=True)
+    doc.saveas(tmp_path / "side.dxf")
+    west, south, east, north = read_dxf(tmp_path / "side.dxf", 0, TOLERANCE).bounds
+    assert (west, south, north) == pytest.approx((0, -1800, 0)) and east == pytest.approx(900 + bulge * 900, abs=1e-6)
+
+
+@pytest.mark.parametrize("sweep", [40, 180, 300])
+def test_a_bulge_is_reread_on_its_arc(tmp_path, sweep):
+    radius, half = 300, math.radians(sweep) / 2
+    doc = ezdxf.new("R2010")
+    doc.units = 4
+    ends = [(radius * math.cos(half), -radius * math.sin(half)), (radius * math.cos(half), radius * math.sin(half))]
+    doc.modelspace().add_lwpolyline([(*ends[0], math.tan(half / 2)), (*ends[1], 0)], format="xyb", close=True)
+    doc.saveas(tmp_path / "bulge.dxf")
+    ring = read_dxf(tmp_path / "bulge.dxf", 0, TOLERANCE).exterior
+    assert [math.hypot(x, y) for x, y in ring.coords] == pytest.approx([radius] * len(ring.coords))
+    area = radius ** 2 / 2 * (2 * half - math.sin(2 * half))
+    assert Polygon(ring).area == pytest.approx(area, rel=2e-3)
+
+
 def plate_with_holes(shift=0.0):
     holes = [Point(40 + 30 * i, 50).buffer(10) for i in range(4)] + [Point(40, 120 + shift).buffer(10)]
     return box(0, 0, 200, 200).difference(unary_union(holes))

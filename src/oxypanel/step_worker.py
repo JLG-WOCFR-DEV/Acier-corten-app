@@ -13,13 +13,16 @@ import ezdxf
 import numpy as np
 from ezdxf import path as dxfpath
 from shapely import affinity
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import MultiPolygon, Point, Polygon
 
 from .dxf import OUTER_LAYER
 from .mesh_worker import gmsh
 
 # OpenCASCADE merges points closer than 1e-7 mm; a shorter side would make an invalid edge.
 MINIMUM_SIDE_MM = 1e-6
+# Files written before 30 December 2026 hold straight sides as arcs of astronomical radius, which
+# OpenCASCADE cannot build: an arc rising less than this from its chord is a line.
+MINIMUM_RISE_MM = 1e-3
 
 
 def contours(source, tolerance):
@@ -40,8 +43,9 @@ def contours(source, tolerance):
         return Polygon([(p.x, p.y) for p in dxfpath.make_path(entity).flattening(distance=tolerance / 4, segments=8)])
     regions = [([shape], flattened(entity)) for shape, entity in outers]
     for shape, entity in holes:
-        flat = flattened(entity)
-        inside = [region for region in regions if region[1].contains(flat.representative_point())]
+        # A point of its edge, not of its inside, where an island may stand.
+        edge = Point(flattened(entity).exterior.coords[0])
+        inside = [region for region in regions if region[1].contains(edge)]
         if not inside:
             raise ValueError('Ajour hors de tout contour extérieur')
         min(inside, key=lambda region: region[1].area)[0].append(shape)
@@ -68,7 +72,7 @@ def curve_loop(shape):
     for index, (x0, y0, bulge) in enumerate(values):
         following = (index + 1) % len(values)
         x1, y1, _ = values[following]
-        if bulge:
+        if abs(bulge) * math.dist((x0, y0), (x1, y1)) / 2 >= MINIMUM_RISE_MM:
             # The bulge is the sagitta over half the chord, to the right of the direction of travel.
             middle = occ.addPoint((x0 + x1) / 2 + bulge * (y1 - y0) / 2, (y0 + y1) / 2 - bulge * (x1 - x0) / 2, 0)
             helpers.append((0, middle))
@@ -136,7 +140,8 @@ def ring(curves, deflection):
         points = points + (part if math.dist(points[-1], part[0]) <= math.dist(points[-1], part[-1]) else part[::-1])[1:]
     if math.dist(points[0], points[-1]) > 1e-3:
         raise ValueError('Contour ouvert dans le STEP relu')
-    return points
+    # Closed on the very first point: a last side of 1e-13 mm can cross its neighbour.
+    return points[:-1] + points[:1]
 
 
 def read(target, thickness, tolerance):
