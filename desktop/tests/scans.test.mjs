@@ -88,7 +88,8 @@ test('without a browser the procedural maps stay, and every face samples without
   assert.equal(set.face.diffuseRoughness>0,['weathering','raw','paint','zinc'].includes(preset.finish),preset.id);
   const shader={uniforms:{},vertexShader:THREE.ShaderLib.physical.vertexShader,fragmentShader:THREE.ShaderLib.physical.fragmentShader};
   set.face.onBeforeCompile(shader,null);
-  for(const lookup of ['noTile( diffuseRoughnessMap, vDiffuseRoughnessMapUv )','noTile( map, vMapUv )','noTile( roughnessMap, vRoughnessMapUv )','noTile( metalnessMap, vMetalnessMapUv )','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
+  // Roughness, metalness and diffuse roughness are one map: it is sampled once, then reused.
+  for(const lookup of ['noTile( map, vMapUv )','ormSample = noTile( roughnessMap, vRoughnessMapUv )','texelMetalness = ormSample','diffuseRoughnessFactor *= ormSample.r','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
   for(const chunk of ['lights_physical_fragment','map_fragment','roughnessmap_fragment','metalnessmap_fragment','normal_fragment_maps'])assert.ok(!shader.fragmentShader.includes(`#include <${chunk}>`));
   assert.ok(shader.fragmentShader.indexOf('noTileSetup(vMapUv)')<shader.fragmentShader.indexOf('noTile( normalMap'));
   set.dispose();
