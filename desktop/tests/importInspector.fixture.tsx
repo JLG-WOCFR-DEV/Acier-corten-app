@@ -163,8 +163,7 @@ function Fixture() {
             prepareBridges={async () => {}}
             mode="geometry"
             finding={finding}
-            setFinding={setFinding}
-            setView={() => {}}
+            onLocate={setFinding}
             prepareBridge={async () => {}}
             setError={setError}
           />

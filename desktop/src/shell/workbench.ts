@@ -3,7 +3,7 @@ import type { JourneyStep } from '../journeyContract';
 import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import type { ProjectActions } from '../hooks/useProjectActions';
 import type { CorrectionPoints, Data, Setter } from '../workbench/types';
-import type { WorkbenchModel } from './workbenchModel';
+import type { FindingSelection, WorkbenchModel } from './workbenchModel';
 
 /** What the parameters, preview and inspection panes share about the open project. */
 export type Workbench = {
@@ -47,7 +47,9 @@ export type Workbench = {
   correctionsOpen: boolean;
   setCorrectionsOpen: Setter<boolean>;
   setFinding: (value: SetStateAction<Data | null>) => void;
-  setFindingSelection: Setter<{ context: string; value: Data } | null>;
+  findingSelection: FindingSelection | null;
+  setFindingSelection: Setter<FindingSelection | null>;
+  locateFinding: (finding: Data) => void;
   setError: Setter<string>;
   historyOpen: boolean;
   setHistoryOpen: Setter<boolean>;

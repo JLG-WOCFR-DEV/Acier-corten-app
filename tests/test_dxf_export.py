@@ -1,7 +1,9 @@
 import math
 
 import ezdxf
+import numpy as np
 import pytest
+import shapely
 from shapely.geometry import LinearRing, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -247,36 +249,84 @@ def plate_with_holes(shift=0.0):
     return box(0, 0, 200, 200).difference(unary_union(holes))
 
 
-def test_contour_pairs_bound_the_distance_between_boundaries():
+def exact_deviation(original, moved, step=0.02):
+    """Independent reference: both boundaries sampled every `step`, so at most `step` / 2 below the exact distance."""
+    a, b = original.boundary.segmentize(step), moved.boundary.segmentize(step)
+    return max(shapely.distance(shapely.points(shapely.get_coordinates(x)), y).max()
+               for x, y in ((a, moved.boundary), (b, original.boundary)))
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_deviation_covers_the_whole_contours_and_is_never_understated(seed):
+    random = np.random.default_rng(seed)
+    angles = np.sort(random.uniform(0, 2 * math.pi, 40))
+
+    def star(radii):
+        return Polygon(np.c_[30 + radii * np.cos(angles), 30 + radii * np.sin(angles)])
+    radii = random.uniform(8, 20, 40)
+    original, moved = star(radii), star(radii + random.normal(0, [0.05, 2][seed % 2], 40))
+    tolerance = 0.1
+    found, exact = compare(original, moved, tolerance)["boundary_deviation_mm"], exact_deviation(original, moved)
+    assert exact - 1e-9 <= found <= exact + 0.01 + tolerance / 200
+
+
+@pytest.mark.parametrize("width", [0.25, 0.5, 0.8])
+def test_a_deep_notch_between_two_corners_is_refused(tmp_path, width):
+    # Every corner of the V lies within 0.1 mm of the plate's outline, its sides up to 100 mm away.
+    plate = box(0, 0, 200, 300)
+    notched = Polygon([(0, 0), (100 - width / 2, 0), (100, 299.9), (100 + width / 2, 0), (200, 0), (200, 300), (0, 300)])
+    path = tmp_path / "notch.dxf"
+    write_dxf(path, notched, 300)
+    reread = read_dxf(path, 300)
+    for pair in ((plate, reread), (reread, plate)):
+        result = compare(*pair, TOLERANCE)
+        assert not result["passed"]
+        assert result["boundary_deviation_mm"] == pytest.approx(100, abs=0.3)
+
+
+@pytest.mark.parametrize("shift,passed", [(0.0999, True), (0.09999, True), (0.10001, False), (0.1001, False)])
+def test_the_published_margin_never_decides(shift, passed):
+    original, moved = plate_with_holes(), plate_with_holes(shift)
+    assert compare(original, moved, 0.1)["passed"] is passed
+
+
+def test_identical_shapes_have_no_deviation_and_empty_ones_never_pass():
     original = plate_with_holes()
-    # Same outline but one hole moved: the only pairs that bound it are the true ones.
-    moved = plate_with_holes(0.02)
-    exact = original.boundary.hausdorff_distance(moved.boundary)
-    assert dxf._paired_deviation(original, moved) == pytest.approx(exact)
-    assert dxf._paired_deviation(original, original) == 0
+    same = compare(original, original, 0.1)
+    assert same["passed"] and same["boundary_deviation_mm"] == same["symmetric_difference_mm2"] == 0
+    assert not compare(Polygon(), Polygon(), 0.1)["passed"]
 
 
-def test_a_contour_count_that_differs_has_no_pairing():
-    assert dxf._paired_deviation(plate_with_holes(), box(0, 0, 200, 200)) is None
-    assert dxf._paired_deviation(Polygon(), Polygon()) is None
+def test_area_between_paired_contours_matches_the_whole_overlay():
+    original, moved = plate_with_holes(), plate_with_holes(0.02)
+    whole = original.symmetric_difference(moved).area
+    assert dxf._paired_difference(dxf._rings(original), dxf._rings(moved)) == pytest.approx(whole)
+    assert compare(original, moved, 0.1)["symmetric_difference_mm2"] == pytest.approx(whole)
+    # Islands inside holes belong to the region too.
+    island = original.union(Point(40, 50).buffer(4)), moved.union(Point(40, 50.01).buffer(4))
+    assert dxf._paired_difference(*map(dxf._rings, island)) == pytest.approx(island[0].symmetric_difference(island[1]).area)
 
 
-def test_exact_distance_decides_when_the_pairs_cannot_accept(monkeypatch):
-    original = plate_with_holes()
-    moved = plate_with_holes(0.02)
-    # Two nearby contours paired the wrong way give a large bound: the faithful file stays accepted.
-    monkeypatch.setattr(dxf, "_paired_deviation", lambda *_: 3.0)
-    accepted = compare(original, moved, 0.1)
-    assert accepted["passed"]
-    assert accepted["boundary_deviation_mm"] == pytest.approx(0.02)
-    monkeypatch.setattr(dxf, "_paired_deviation", lambda *_: None)
-    assert compare(original, moved, 0.1)["passed"]
+def test_a_wrong_or_missing_pairing_falls_back_to_the_whole_overlay(monkeypatch):
+    original, moved = plate_with_holes(), plate_with_holes(0.02)
+    whole = original.symmetric_difference(moved).area
+    assert dxf._paired_difference(dxf._rings(original), dxf._rings(box(0, 0, 200, 200))) is None
+    for wrong in (None, 1e6):
+        monkeypatch.setattr(dxf, "_paired_difference", lambda *_: wrong)
+        result = compare(original, moved, 0.1)
+        assert result["passed"] and result["symmetric_difference_mm2"] == pytest.approx(whole)
 
 
-def test_a_moved_contour_is_still_refused_with_its_exact_distance():
-    original = plate_with_holes()
-    moved = plate_with_holes(1.0)
+def test_a_moved_contour_is_still_refused_with_its_distance():
+    original, moved = plate_with_holes(), plate_with_holes(1.0)
     refused = compare(original, moved, 0.1)
     assert not refused["passed"]
-    assert refused["boundary_deviation_mm"] == pytest.approx(original.boundary.hausdorff_distance(moved.boundary))
+    assert refused["boundary_deviation_mm"] == pytest.approx(exact_deviation(original, moved), abs=0.011)
 
+
+def test_entities_are_counted_during_the_checked_read(tmp_path):
+    path = tmp_path / "counts.dxf"
+    write_dxf(path, plate_with_holes(), 200, arc_tolerance_mm=TOLERANCE / 4)
+    region, counts = read_dxf(path, 200, TOLERANCE, return_arcs=True)
+    assert counts == dxf_arcs(path) == {"circles": 5, "arc_segments": 0, "line_segments": 4}
+    assert region.equals(read_dxf(path, 200, TOLERANCE))

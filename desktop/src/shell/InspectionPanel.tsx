@@ -18,7 +18,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
     setRunChoice,
     proposal,
     livePreview,
-    setFinding,
+    locateFinding,
     setError,
     historyOpen,
     setHistoryOpen,
@@ -55,8 +55,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
           prepareBridges={actions.prepareBridges}
           mode={mode}
           finding={model.finding}
-          setFinding={setFinding}
-          setView={setView}
+          onLocate={locateFinding}
           prepareBridge={actions.prepareBridge}
           prepareThicken={actions.prepareThicken}
           setError={setError}

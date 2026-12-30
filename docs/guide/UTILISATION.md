@@ -144,7 +144,7 @@ Codes de sortie : 0 pour opération exécutée selon son périmètre ; 2 pour en
 .venv/bin/python scripts/run_demo.py --out artifacts/demo-neuve --mesh
 ```
 
-Sous-ensemble SVG strict : formes remplies et chemins fermés, règles de remplissage explicites, transformations supportées. Les effets, scripts, styles complexes, traits ouverts et fonctions non supportées sont refusés. Pour Illustrator/Inkscape, fournir des silhouettes vectorielles remplies sans effet ; la compatibilité générale de leurs exports reste à tester sur un corpus réel.
+Sous-ensemble SVG strict : formes remplies et chemins fermés, règles de remplissage explicites, transformations supportées. Les effets, scripts, styles complexes, traits ouverts et fonctions non supportées sont refusés. Les classes suivent l'ordre de la feuille de style, comme dans un navigateur, et `!important` est refusé. Une forme rendue visible dans un groupe masqué est bien découpée ; ce qui reste masqué ne l'est pas. Pour Illustrator/Inkscape, fournir des silhouettes vectorielles remplies sans effet ; la compatibilité générale de leurs exports reste à tester sur un corpus réel.
 
 DXF : mm explicites, polylignes légères fermées et cercles plans. Un cercle dessiné dans un SVG est exporté en vrai cercle, à son diamètre, et un bout de fente ou un coin arrondi en vrai arc, dans la tolérance du projet ; les angles dessinés sont conservés. Un projet analysé avant cette règle doit être réanalysé. Contrôle des unités, doublons, croisements et relecture après export. Les îlots empêchent l'export de revue. Les seuils de détails et de ligaments sont des paramètres provisoires, pas des règles atelier confirmées.
 

@@ -531,8 +531,7 @@ type GeometryInspectionProps = {
   prepareBridges: (widthMm?: number) => Promise<void>;
   mode: string;
   finding: Data | null | undefined;
-  setFinding: Setter<Data | null>;
-  setView: Setter<string>;
+  onLocate: (finding: Data) => void;
   prepareBridge: (center?: number[]) => Promise<void>;
   prepareThicken?: (finding: Data) => Promise<void>;
   setError: Setter<string>;
@@ -548,8 +547,7 @@ export function GeometryInspection({
   prepareBridges,
   mode,
   finding,
-  setFinding,
-  setView,
+  onLocate,
   prepareBridge,
   prepareThicken,
   setError,
@@ -559,13 +557,7 @@ export function GeometryInspection({
   const badge = selected?.verdict && rows ? verdictBadge(selected.verdict as Verdict) : null;
   const findingItem = (f: Data, i: number) => (
     <div key={i} className="finding-item" data-finding-severity={f.severity}>
-      <button
-        className={'finding ' + (finding === f ? 'focused' : '')}
-        onClick={() => {
-          setFinding(f);
-          setView('2d');
-        }}
-      >
+      <button className={'finding ' + (finding === f ? 'focused' : '')} onClick={() => onLocate(f)}>
         <span>
           {f.severity === 'error' ? '●' : '◐'} {cuttingFindingTitle(f.code)}
         </span>

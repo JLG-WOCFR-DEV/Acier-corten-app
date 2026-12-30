@@ -13,7 +13,7 @@ from shapely.geometry import box
 from . import __version__
 from .model import Settings, InputError
 from .svg import read_svg, write_svg
-from .dxf import read_dxf, write_dxf, compare, dxf_arcs
+from .dxf import read_dxf, write_dxf, compare
 from .geometry import split_panels, analyze, analysis_rules, polygons
 from .raster import vectorize
 from .report import write_html
@@ -116,8 +116,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             for arcs in (settings.tolerance_mm/4, settings.tolerance_mm/8, None):
                 write_dxf(dxf,g,settings.panel_height_mm,arc_tolerance_mm=arcs)
                 try:
-                    panel["dxf_roundtrip"] = compare(g,read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm),
-                                                     settings.tolerance_mm)
+                    reread, panel["dxf_arcs"] = read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm,return_arcs=True)
+                    panel["dxf_roundtrip"] = compare(g,reread,settings.tolerance_mm)
                 except (InputError, GEOSException):
                     # An arc may leave a degenerate reread; the plain file has no such arc.
                     if arcs is None:
@@ -125,7 +125,6 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
                     panel["dxf_roundtrip"] = {"passed": False}
                 if panel["dxf_roundtrip"]["passed"]:
                     break
-            panel["dxf_arcs"] = dxf_arcs(dxf)
             if not panel["dxf_roundtrip"]["passed"]:
                 raise InputError("Échec de la comparaison DXF : export non validé.")
             panel["dxf_file"] = dxf.name

@@ -2,6 +2,7 @@ import math
 import ezdxf
 import numpy as np
 import shapely
+from scipy.spatial import cKDTree
 from shapely import affinity, make_valid
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
@@ -50,7 +51,8 @@ def _polyline_points(entity, sagitta):
     return points
 
 
-def read_dxf(path, height_mm, tolerance_mm=0.15):
+def read_dxf(path, height_mm, tolerance_mm=0.15, *, return_arcs=False):
+    """Metal region of a DXF, y downward. With return_arcs, also the entity counts of `dxf_arcs`, without a second read."""
     doc = ezdxf.readfile(path)
     if doc.units != 4:
         raise InputError("DXF : unités millimètres explicites requises ($INSUNITS=4).")
@@ -82,7 +84,8 @@ def read_dxf(path, height_mm, tolerance_mm=0.15):
     if not rings:
         raise InputError("DXF sans contour de découpe.")
     geometry = rings_to_region(rings,"evenodd")
-    return affinity.affine_transform(geometry,[1,0,0,-1,0,height_mm])
+    region = affinity.affine_transform(geometry,[1,0,0,-1,0,height_mm])
+    return (region, _entity_counts(doc.modelspace())) if return_arcs else region
 
 
 def _circle(a, b, c):
@@ -96,27 +99,48 @@ def _circle(a, b, c):
     return ux, uy, math.hypot(ax - ux, ay - uy)
 
 
-def _arc(points, tolerance):
-    """(centre, radius, sweep) when every vertex lies within `tolerance` of one
+def _arc(xy, tolerance):
+    """(centre, radius, sweep) when every vertex of the array lies within `tolerance` of one
     circular arc of less than a half turn, and no chord strays more than twice
     that from it, else None. With the reread flattened at a quarter of the export
     tolerance and `tolerance` a quarter too, the reread stays within 3/4 of it."""
-    circle = _circle(points[0], points[len(points) // 2], points[-1])
+    circle = _circle(*xy[[0, len(xy) // 2, -1]].tolist())
     if circle is None:
         return None
     ux, uy, radius = circle
-    xy = np.asarray(points)
-    if np.max(np.abs(np.hypot(xy[:, 0] - ux, xy[:, 1] - uy) - radius)) > tolerance:
+    x, y = xy[:, 0], xy[:, 1]
+    if np.abs(np.hypot(x - ux, y - uy) - radius).max() > tolerance:
         return None
-    chords = np.hypot(*np.diff(xy, axis=0).T)
-    if np.max(chords) ** 2 / (8 * radius) > 2 * tolerance:
+    if np.hypot(x[1:] - x[:-1], y[1:] - y[:-1]).max() ** 2 / (8 * radius) > 2 * tolerance:
         return None
-    angles = np.unwrap(np.arctan2(xy[:, 1] - uy, xy[:, 0] - ux))
-    steps = np.diff(angles)
-    if not (np.all(steps > 0) or np.all(steps < 0)):
+    angles = np.arctan2(y - uy, x - ux)
+    steps = angles[1:] - angles[:-1]
+    if np.abs(steps).max() >= math.pi:
+        angles = np.unwrap(angles)
+        steps = angles[1:] - angles[:-1]
+    if not ((steps > 0).all() or (steps < 0).all()):
         return None
     sweep = float(angles[-1] - angles[0])
     return (ux, uy), radius, sweep if abs(sweep) < math.pi else None
+
+
+def _arc_starts(xy, tolerance):
+    """Whether the four vertices from each one may lie on an arc: the first tests of `_arc`, on the whole chain at once.
+
+    Most vertices of a drawn motif start no arc. A hair more tolerant than `_arc`, which decides.
+    """
+    a, b, c, d = xy[:-3], xy[1:-2], xy[2:-1], xy[3:]
+    c, d = c - a, d - a
+    turn = 2 * (c[:, 0] * d[:, 1] - c[:, 1] * d[:, 0])
+    cc, dd = (c * c).sum(axis=1), (d * d).sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ux, uy = (d[:, 1] * cc - c[:, 1] * dd) / turn, (c[:, 0] * dd - d[:, 0] * cc) / turn
+        radius = np.hypot(ux, uy)
+        off = np.abs(np.hypot(b[:, 0] - a[:, 0] - ux, b[:, 1] - a[:, 1] - uy) - radius)
+        sides = np.hypot(*np.diff(xy, axis=0).T)
+        longest = np.maximum(np.maximum(sides[:-2], sides[1:-1]), sides[2:])
+        # Rounding grows with the radius: aligned points, or nearly, are left to `_arc`.
+        return ~((off > tolerance * 1.001 + 1e-9 * radius) | (longest ** 2 / (8 * radius) > 2.002 * tolerance))
 
 
 def _drawn_arcs(xy, tolerance):
@@ -132,12 +156,16 @@ def _drawn_arcs(xy, tolerance):
     # turns[i] is the angle at vertex i, between segments i-1 and i.
     turns = np.arctan2(before[:, 0] * edges[:, 1] - before[:, 1] * edges[:, 0], (before * edges).sum(axis=1))
 
-    def alike(a, b):
-        return np.abs(a - b) <= 0.1 * np.maximum(np.abs(a), np.abs(b))
-    inside = alike(lengths, np.roll(lengths, 1)) & (alike(turns, np.roll(turns, 1)) | alike(turns, np.roll(turns, -1)))
+    def alike(a, b, largest=max):
+        return abs(a - b) <= 0.1 * largest(abs(a), abs(b))
+
+    def beside(values, shift):
+        return alike(values, np.roll(values, shift), np.maximum)
+    inside = beside(lengths, 1) & (beside(turns, 1) | beside(turns, -1))
     if inside.all():
         return []
     origin, found, i = int(np.argmin(inside)), [], 0
+    lengths, turns = lengths.tolist(), turns.tolist()
     while i + 4 <= n:
         first, count = (origin + i) % n, 1
         turn = turns[(first + 1) % n]
@@ -179,23 +207,29 @@ def _bulged(ring, tolerance, drawn=True):
     before, after = xy - np.roll(xy, 1, axis=0), np.roll(xy, -1, axis=0) - xy
     turn = np.abs(np.arctan2(before[:, 0] * after[:, 1] - before[:, 1] * after[:, 0], (before * after).sum(axis=1)))
     first = int(np.argmax(turn))
-    greedy = _fitted(pts[first:] + pts[:first] + [pts[first]], tolerance)
+    greedy = _fitted(xy[np.arange(first, first + n + 1) % n], tolerance)
     arcs = _drawn_arcs(xy, tolerance) if drawn else []
     mixed = []
     for (first, count, sweep), (following, *_) in zip(arcs, arcs[1:] + arcs[:1]):
         last = first + count
         mixed.append((*pts[first], math.tan(sweep / 4)))
-        mixed += _fitted([pts[(last + k) % n] for k in range((following - last) % n + 1)], tolerance)
+        mixed += _fitted(xy[np.arange(last, last + (following - last) % n + 1) % n], tolerance)
     return mixed if mixed and len(mixed) < len(greedy) else greedy
 
 
-def _fitted(pts, tolerance):
+def _fitted(xy, tolerance):
     """Greedy arcs along an open chain, without its last point."""
-    n = len(pts) - 1
+    n, pts = len(xy) - 1, xy.tolist()
     out, i = [], 0
+    starts = _arc_starts(xy, tolerance).tolist()
     while i < n:
+        if i + 3 > n or not starts[i]:
+            out.append((pts[i][0], pts[i][1], 0.0))
+            i += 1
+            continue
+
         def fits(j):
-            found = _arc(pts[i:j + 1], tolerance)
+            found = _arc(xy[i:j + 1], tolerance)
             return found is not None and found[2] is not None
         best, step = None, 3
         # Gallop then bisect on the run length: validity is monotone in practice.
@@ -211,7 +245,7 @@ def _fitted(pts, tolerance):
                     high = middle
             if high <= n and fits(high):
                 low = high
-            sweep = _arc(pts[i:low + 1], tolerance)[2]
+            sweep = _arc(xy[i:low + 1], tolerance)[2]
             bulge = math.tan(sweep / 4)
             # Points of a straight side are not an arc of astronomical radius: below 1 micrometre, a line.
             straight = abs(bulge) * math.dist(pts[i], pts[low]) / 2 < 1e-3
@@ -295,7 +329,10 @@ def write_dxf(path, geometry, height_mm, arc_tolerance_mm=None):
 
 def dxf_arcs(path):
     """Counts the reviewer can check: native circles, arc segments and plain segments."""
-    space = ezdxf.readfile(path).modelspace()
+    return _entity_counts(ezdxf.readfile(path).modelspace())
+
+
+def _entity_counts(space):
     circles = len(space.query("CIRCLE"))
     arcs = segments = 0
     for entity in space.query("LWPOLYLINE"):
@@ -309,35 +346,138 @@ def _rings(geometry):
     return [ring for polygon in polygons(geometry) for ring in (polygon.exterior, *polygon.interiors)]
 
 
-def _paired_deviation(original, reread):
-    """Largest distance between each contour and its pair, milliseconds where the boundaries' distance takes seconds.
+class _Sides:
+    """Segments of closed contours as complex numbers, each with the previous and the next one on its contour."""
 
-    Over a one-to-one pairing of all the contours this bounds the distance between the boundaries from above, whatever
-    the pairing: a wrong pair can only reject here, never accept. None when no such pairing is found.
+    def __init__(self, rings):
+        points, owners = shapely.get_coordinates(rings, return_index=True)
+        self.points = points[:, 0] + 1j * points[:, 1]
+        # A contour of n + 1 points, the last repeating the first, has n segments.
+        first = np.flatnonzero(np.r_[True, owners[1:] != owners[:-1]])
+        last = np.r_[first[1:], len(points)] - 1
+        self.index = np.delete(np.arange(len(points)), last)
+        self.previous, self.next = np.arange(len(points)) - 1, np.arange(len(points)) + 1
+        self.previous[first], self.next[last - 1] = last - 1, first
+
+    def distance(self, points, sides):
+        start = self.points[sides]
+        along = self.points[sides + 1] - start
+        square = (along * along.conj()).real
+        position = ((points - start) * along.conj()).real / np.where(square > 0, square, 1)
+        return np.abs(points - start - np.clip(position, 0, 1) * along)
+
+    def bound(self, starts, ends, sides):
+        """Upper bound of the distance from any point of each chain segment to these contours, near `sides`.
+
+        The distance to one straight side is convex, so the ends of a segment bound it. A segment that passes a corner
+        is cut at the projection of that corner, which belongs to both sides.
+        """
+        along = ends - starts
+        square = (along * along.conj()).real
+        at_start, at_end = self.distance(starts, sides), self.distance(ends, sides)
+        for other, corner in ((self.previous[sides], self.points[sides]), (self.next[sides], self.points[sides + 1])):
+            position = ((corner - starts) * along.conj()).real / np.where(square > 0, square, 1)
+            gap = np.abs(corner - starts - np.clip(position, 0, 1) * along)
+            at_start = np.minimum(at_start, np.maximum(gap, self.distance(starts, other)))
+            at_end = np.minimum(at_end, np.maximum(gap, self.distance(ends, other)))
+        return np.maximum(at_start, at_end)
+
+
+def _farthest(chain, target, slack, reached=0.0):
+    """Largest distance from any point of `chain`, corners or not, to `target`.
+
+    Returns (reached, bound): the exact value lies between them, `slack` apart at most. Every segment first gets a
+    quick bound from the sides around the nearest corners; the exact distance is then sought on the worst ones only,
+    cut in two until nothing can exceed what was reached.
     """
-    before, after = np.array(_rings(original), dtype=object), np.array(_rings(reread), dtype=object)
-    if not len(before) or len(before) != len(after):
+    starts, ends = chain.points[chain.index], chain.points[chain.index + 1]
+    corners = cKDTree(np.c_[target.points[target.index].real, target.points[target.index].imag])
+    upper = np.full(len(starts), np.inf)
+    tree, bound, quick, size = None, 0.0, [0, 0.5], 32
+    while True:
+        if quick:
+            origin = starts + quick.pop(0) * (ends - starts)
+            near = target.index[corners.query(np.c_[origin.real, origin.imag])[1]]
+            for sides in (near, target.previous[near]):
+                upper = np.minimum(upper, target.bound(starts, ends, sides))
+        open_ = upper > reached + slack
+        bound = max(bound, float(upper.max(initial=0, where=~open_)))
+        if not open_.any():
+            return reached, bound
+        starts, ends, upper = starts[open_], ends[open_], upper[open_]
+        first = tree is None
+        if first:
+            tree = shapely.STRtree(shapely.linestrings(np.stack([
+                np.c_[c.real, c.imag] for c in (target.points[target.index], target.points[target.index + 1])], axis=1)))
+        order = np.argsort(-upper)
+        worst, rest = order[:size], order[size:]
+        a, b, was = starts[worst], ends[worst], upper[worst]
+        middles = (a + b) / 2
+
+        def exactly(points):
+            sides = target.index[tree.nearest(shapely.points(points.real, points.imag))]
+            return target.distance(points, sides), sides
+        size *= 2
+        exact, sides = exactly(middles)
+        reached = max(reached, float(exact.max()))
+        if first:
+            # The largest distance is often at a corner, which the middles only approach.
+            reached = max(reached, float(exactly(np.r_[a, b])[0].max()))
+        # The distance grows no faster than the path walked, which ends the search whatever the shapes.
+        was = np.minimum(was, exact + np.abs(b - a) / 2)
+        halves = [(x, y, np.minimum(was, target.bound(x, y, sides))) for x, y in ((a, middles), (middles, b))]
+        starts, ends, upper = (np.concatenate((kept[rest], *new)) for kept, new in zip((starts, ends, upper), zip(*halves)))
+
+
+def _deviation(before, after, tolerance_mm):
+    """Distance between two sets of contours, along their segments and both ways, never understated.
+
+    Comparing vertices alone once missed a deep V whose tip came close to the opposite side.
+    """
+    if not before or not after:
+        return math.nan
+    before, after = _Sides(before), _Sides(after)
+    # The published value exceeds the exact one by 1/200 of the tolerance at most, far less when that would decide.
+    for slack in (tolerance_mm / 200, tolerance_mm / 1e5):
+        reached, there = _farthest(before, after, slack)
+        reached, back = _farthest(after, before, slack, reached)
+        bound = max(there, back)
+        if not reached <= tolerance_mm < bound:
+            break
+    return bound
+
+
+def _paired_difference(before, after):
+    """Area between each contour and its pair, or None without a one-to-one pairing.
+
+    A point inside one shape and outside the other is on different sides of at least one contour and its pair, so
+    over any such pairing the sum is never below the area between the shapes. It equals it when each contour only
+    overlaps its own pair. The overlay of the whole shapes costs several times more on a dense motif.
+    """
+    if not before or len(before) != len(after):
         return None
+    before, after = np.array(before, dtype=object), np.array(after, dtype=object)
     pairs = shapely.STRtree(after).nearest(shapely.get_point(before, 0))
     if len(set(pairs.tolist())) != len(after):
         return None
-    return float(shapely.hausdorff_distance(before, after[pairs]).max())
+    return float(shapely.area(shapely.symmetric_difference(shapely.polygons(before), shapely.polygons(after[pairs]))).sum())
 
 
 def compare(original, reread, tolerance_mm):
     # A true arc can cross a nearby contour on reread: such a file is not faithful and GEOS cannot
     # overlay it, so the area gap is measured on the repaired shape and the comparison fails.
     valid = reread.is_valid
-    difference = original.symmetric_difference(reread if valid else make_valid(reread)).area
-    # Published as an upper bound of the distance between the boundaries when it passes; the exact distance decides.
-    hausdorff = _paired_deviation(original, reread) if valid else None
-    if hausdorff is None or hausdorff > tolerance_mm:
-        hausdorff = original.boundary.hausdorff_distance(reread.boundary)
+    before, after = _rings(original), _rings(reread)
+    deviation = _deviation(before, after, tolerance_mm)
+    difference = _paired_difference(before, after) if valid else None
+    # Contours this close enclose at most a thin band: a larger sum comes from a wrong pair or overlapping gaps.
+    if difference is None or not difference <= max(1e-7, 2 * deviation * original.length):
+        difference = original.symmetric_difference(reread if valid else make_valid(reread)).area
     def topology(g):
         return (len(polygons(g)),sum(len(p.interiors) for p in polygons(g)))
     # DXF export is polygonal, so differences should be at serialization precision.
     area_limit = max(1e-7, original.boundary.length*tolerance_mm)
-    ok = valid and topology(original) == topology(reread) and hausdorff <= tolerance_mm and difference <= area_limit
+    ok = valid and topology(original) == topology(reread) and deviation <= tolerance_mm and difference <= area_limit
     return {"passed":bool(ok),"symmetric_difference_mm2":difference,
-        "boundary_deviation_mm":hausdorff,"tolerance_mm":tolerance_mm,
+        "boundary_deviation_mm":deviation,"tolerance_mm":tolerance_mm,
         "topology_before":topology(original),"topology_after":topology(reread)}

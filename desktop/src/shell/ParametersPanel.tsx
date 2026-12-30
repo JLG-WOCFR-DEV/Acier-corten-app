@@ -203,14 +203,13 @@ export function ParametersPanel({
           onCompare={actions.inspectImport}
           importBlocked={unconfirmedProject}
           onReviewLocate={(index, selectedFinding) => {
-            setFindingSelection(
-              cuttingReviewSelection(
-                { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
-                index,
-                // Passed whole: a grouped finding is told apart by its extent.
-                selectedFinding,
-              ),
+            const selection = cuttingReviewSelection(
+              { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
+              index,
+              // Passed whole: a grouped finding is told apart by its extent.
+              selectedFinding,
             );
+            setFindingSelection(selection && { ...selection, reveal: true });
             setPanel(index);
             setView('2d');
           }}

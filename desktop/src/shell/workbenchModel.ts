@@ -17,6 +17,9 @@ import { displayedCalculationChoice } from '../cancellationDisplay';
 import { presentCalculation } from '../resultPresentation';
 import type { CorrectionPoints, Data } from '../workbench/types';
 
+/** Chosen finding, a new object at each choice. `reveal`: asked from the list, so the drawing must come into view. */
+export type FindingSelection = { context: string; value: Data; reveal?: boolean };
+
 export type WorkbenchModelInput = {
   data: Data | null;
   config: Data | null;
@@ -38,7 +41,7 @@ export type WorkbenchModelInput = {
   proposal: Data | null;
   showProposal: boolean;
   livePreview: Data | null;
-  findingSelection: { context: string; value: Data } | null;
+  findingSelection: FindingSelection | null;
 };
 
 /** Values the workbench displays, derived from the project copy and the selections. Display only: no worker operation. */

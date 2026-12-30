@@ -11,6 +11,7 @@ import { historyReason } from '../cancellationDisplay';
 import CorrectionOverlay from '../CorrectionOverlay';
 import DrawingCanvas from '../DrawingCanvas';
 import type { DrawingActions } from '../DrawingToolbar';
+import type { FindingSelection } from '../shell/workbenchModel';
 import { motifImage } from '../motifLibrary';
 import { resultContext } from '../sessionState';
 import ResultDrawing from '../ResultDrawing';
@@ -63,6 +64,7 @@ type WorkbenchPreviewProps = {
   showDifferences: boolean;
   differences: Data | null | undefined;
   finding: Data | null | undefined;
+  findingSelection: FindingSelection | null;
   correctionsOpen: boolean;
   drawingActions?: DrawingActions;
   onLeaveCorrection: () => void;
@@ -106,6 +108,7 @@ export function WorkbenchPreview({
   showDifferences,
   differences,
   finding,
+  findingSelection,
   correctionsOpen,
   drawingActions,
   onLeaveCorrection,
@@ -147,6 +150,7 @@ export function WorkbenchPreview({
       findings={selected?.findings ?? []}
       onFinding={setFinding}
       selectedFinding={finding}
+      locateRequest={findingSelection}
       actions={drawingActions}
       correctionsActive={correctionsOpen}
       onLeaveCorrection={onLeaveCorrection}

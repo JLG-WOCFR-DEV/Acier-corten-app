@@ -76,6 +76,14 @@
 .drawing-interaction.tool-measure .drawing-cursor {
   opacity: 1;
 }
+.drawing-return {
+  /* Stays in the window when the drawing fills it. */
+  position: sticky;
+  bottom: 0.5rem;
+  z-index: 2;
+  align-self: center;
+  margin-bottom: 0.4rem;
+}
 .drawing-instructions {
   font-size: var(--font-small);
   color: var(--text-secondary);

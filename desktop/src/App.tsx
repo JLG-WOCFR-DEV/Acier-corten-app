@@ -43,7 +43,7 @@ import LibraryView, { type LibrarySession, initialLibrarySession } from './views
 
 import { libraryOpenRequest } from './motifLibraryQuery';
 
-import { workbenchModel } from './shell/workbenchModel';
+import { workbenchModel, type FindingSelection } from './shell/workbenchModel';
 import { shellModel } from './shell/shellModel';
 import type { Workbench } from './shell/workbench';
 import { AppHeader } from './shell/AppHeader';
@@ -94,7 +94,7 @@ export default function App({
     [solver, setSolver] = useState('aster'),
     [study, setStudy] = useState(true),
     [recoveryPath, setRecoveryPath] = useState('');
-  const [findingSelection, setFindingSelection] = useState<{ context: string; value: Data } | null>(null),
+  const [findingSelection, setFindingSelection] = useState<FindingSelection | null>(null),
     [capOpen, setCapOpen] = useState(false);
   const [proposal, setProposal] = useState<Data | null>(null),
     [showProposal, setShowProposal] = useState(true),
@@ -209,6 +209,10 @@ export default function App({
   function setFinding(value: SetStateAction<Data | null>) {
     const next = typeof value === 'function' ? value(model.finding) : value;
     setFindingSelection(next ? { context: model.findingContext, value: next } : null);
+  }
+  function locateFinding(finding: Data) {
+    setFindingSelection({ context: model.findingContext, value: finding, reveal: true });
+    setView('2d');
   }
   const actions = useProjectActions({
     native,
@@ -411,7 +415,9 @@ export default function App({
           correctionsOpen,
           setCorrectionsOpen,
           setFinding,
+          findingSelection,
           setFindingSelection,
+          locateFinding,
           setError,
           historyOpen,
           setHistoryOpen,

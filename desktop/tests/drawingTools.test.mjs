@@ -30,6 +30,30 @@ test('measurement stays in millimetres through non-square display, zoom and pan'
     b = screenToPanel(252, 326, frame, 1);
   assert.equal(measuredDistance(a, b), 5);
 });
+test('the drawing keeps its proportions inside a wider or taller box, so distances stay true', () => {
+  for (const [width, height] of [
+    [212, 426],
+    [600, 426],
+    [212, 900],
+  ]) {
+    const frame = { left: 10, top: 20, width, height, panelWidthMm: 900, panelHeightMm: 1800, zoom: 1, panX: 0, panY: 0 };
+    const scale = Math.min(width / 900, height / 1800);
+    const centre = [10 + width / 2, 20 + height / 2];
+    assert.deepEqual(screenToPanel(...centre, frame, 1), { panel: 1, x: 450, y: 900, mechanicalY: 900 });
+    const a = screenToPanel(centre[0] - 40, centre[1] - 30, frame, 1);
+    const b = screenToPanel(centre[0] + 40, centre[1] + 30, frame, 1);
+    assert.ok(Math.abs(measuredDistance(a, b) - 100 / scale) < 1e-9);
+    // Outside the drawing but inside the box: the margin belongs to no panel, unless the drawing is enlarged over it.
+    const margin = width / 900 > scale ? [11, centre[1]] : [centre[0], 21];
+    if (Math.max(width / 900, height / 1800) > scale * 1.1) {
+      assert.equal(screenToPanel(...margin, frame, 1), null);
+      assert.ok(screenToPanel(...margin, { ...frame, zoom: 6 }, 1));
+    }
+    const point = { x: 120, y: 1700 };
+    const located = screenToPanel(...centre, { ...frame, ...centreOn(point, 900, 1800, width, height, 2.5) }, 1);
+    assert.ok(Math.abs(located.x - 120) < 1e-9 && Math.abs(located.y - 1700) < 1e-9);
+  }
+});
 test('selection retains the real report finding and ignores global, invalid and distant observations', () => {
   const selected = { position_mm: [20, 80], code: 'LOCAL' };
   const findings = [{ code: 'GLOBAL' }, { position_mm: [NaN, 0] }, { position_mm: [90, 80] }, selected];

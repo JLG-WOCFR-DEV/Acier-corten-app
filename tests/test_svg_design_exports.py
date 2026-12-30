@@ -45,6 +45,69 @@ def test_class_rules_sit_between_attributes_and_inline_style(tmp_path):
     assert geometry.area == pytest.approx(100*200 - 100)
 
 
+SHEET = '<style>.metal{fill:black}.cut{fill:white}</style>'
+
+
+@pytest.mark.parametrize("body", [
+    # Between classes, the order of the sheet decides, not the order of the words in the attribute.
+    SHEET + '<rect class="metal" width="100" height="200"/><rect class="metal cut" x="10" y="10" width="20" height="20"/>',
+    SHEET + '<rect class="metal" width="100" height="200"/><rect class="cut metal" x="10" y="10" width="20" height="20"/>',
+    # Property by property, across several sheets, a later rule for the same class counted at its own place.
+    '<style>.cut{fill:white;fill-rule:evenodd}.metal{fill:black}</style><style>.cut{fill:white}</style>'
+    '<rect width="100" height="200"/><rect class="cut metal" x="10" y="10" width="20" height="20"/>',
+])
+def test_the_last_rule_of_the_sheet_wins_between_classes(tmp_path, body):
+    geometry = read_svg(svg(tmp_path, body), 100, 200)
+    assert geometry.equals(box(0, 0, 100, 200).difference(box(10, 10, 30, 30)))
+
+
+def test_important_declarations_are_refused_rather_than_misread(tmp_path):
+    for body in ('<style>.a{visibility:hidden!important}</style><rect class="a" width="100" height="200"/>',
+                 '<rect style="display:none !important" width="100" height="200"/>'):
+        with pytest.raises(InputError, match="!important"):
+            read_svg(svg(tmp_path, body), 100, 200)
+
+
+CUT = '<rect fill="white" {} x="10" y="10" width="20" height="20"/>'
+
+
+@pytest.mark.parametrize("group,cut", [
+    ('<g visibility="hidden">{}</g>', 'visibility="visible"'),
+    ('<g style="visibility:hidden"><g>{}</g></g>', 'style="visibility:visible"'),
+    ('<style>.off{{visibility:hidden}}.on{{visibility:visible}}</style><g class="off">{}</g>', 'class="on"'),
+    ('<g visibility="collapse"><text>hors dessin</text>{}</g>', 'visibility="visible"'),
+    ('<defs><g id="c">{}</g></defs><use href="#c" visibility="hidden"/>', 'visibility="visible"'),
+    ('<g visibility="hidden"><g visibility="visible"><g visibility="inherit">{}</g></g></g>', ''),
+])
+def test_a_visible_shape_is_drawn_inside_a_hidden_group(tmp_path, group, cut):
+    body = '<rect width="100" height="200"/>' + group.format(CUT.format(cut))
+    geometry = read_svg(svg(tmp_path, body), 100, 200)
+    assert geometry.equals(box(0, 0, 100, 200).difference(box(10, 10, 30, 30)))
+
+
+@pytest.mark.parametrize("hidden", [
+    '<g visibility="hidden">{}</g>',
+    '<g visibility="hidden"><g visibility="visible" display="none">{}</g></g>',
+    '<g visibility="hidden">{}<defs><rect visibility="visible" width="9" height="9"/></defs></g>',
+    '<g display="none"><g visibility="visible">{}</g></g>',
+    # What stays hidden is not checked: these would be refused if drawn.
+    '<g visibility="hidden" opacity=".5"><text>note</text><path fill="red" d="M0 0H9V9Z"/>'
+    '<g style="font-size:3px">{}</g><use href="#absent"/></g>',
+    '<g id="loop" visibility="hidden">{}<use href="#loop"/></g>',
+])
+def test_what_stays_hidden_is_neither_drawn_nor_checked(tmp_path, hidden):
+    body = '<rect width="100" height="200"/>' + hidden.format(CUT.format(''))
+    assert read_svg(svg(tmp_path, body), 100, 200).equals(box(0, 0, 100, 200))
+
+
+def test_shown_content_of_a_hidden_group_keeps_every_check(tmp_path):
+    for content, reason in (('<text><tspan visibility="visible">1</tspan></text>', 'text'),
+                            ('<path visibility="visible" fill="red" d="M0 0H9V9Z"/>', 'non binaire'),
+                            ('<path visibility="sometimes" d="M0 0H9V9Z"/>', 'Visibilité')):
+        with pytest.raises(InputError, match=reason):
+            read_svg(svg(tmp_path, f'<rect width="100" height="200"/><g visibility="hidden">{content}</g>'), 100, 200)
+
+
 def test_rounded_rectangle_follows_svg_radius_rules(tmp_path):
     exact = 80*180 - (4 - math.pi)*5**2
     for radii in ('rx="5"', 'ry="5"', 'rx="5" ry="5"'):

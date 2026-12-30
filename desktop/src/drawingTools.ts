@@ -1,3 +1,5 @@
+import { drawingScale } from './panelCoordinates.ts';
+
 export type DrawingViewport = { zoom: number; panX: number; panY: number };
 export type DrawingPoint = { x: number; y: number };
 export type DrawingTool = 'select' | 'pan' | 'measure' | 'correction';
@@ -9,7 +11,7 @@ export function zoomDrawing(viewport: DrawingViewport, factor: number): DrawingV
   const ratio = zoom / viewport.zoom;
   return { zoom, panX: viewport.panX * ratio, panY: viewport.panY * ratio };
 }
-/** Zoom in on a panel point (mm) and bring it to the viewport centre; the plate is `plateWidth` × `plateHeight` px. */
+/** Zoom in on a panel point (mm) and bring it to the viewport centre; the drawing area is `plateWidth` × `plateHeight` px. */
 export function centreOn(
   point: DrawingPoint,
   panelWidth: number,
@@ -18,11 +20,8 @@ export function centreOn(
   plateHeight: number,
   zoom: number,
 ): DrawingViewport {
-  return {
-    zoom,
-    panX: -(point.x / panelWidth - 0.5) * plateWidth * zoom,
-    panY: -(point.y / panelHeight - 0.5) * plateHeight * zoom,
-  };
+  const scale = drawingScale(plateWidth, plateHeight, panelWidth, panelHeight) * zoom;
+  return { zoom, panX: (panelWidth / 2 - point.x) * scale, panY: (panelHeight / 2 - point.y) * scale };
 }
 export function measuredDistance(start: DrawingPoint, end: DrawingPoint) {
   return Math.hypot(end.x - start.x, end.y - start.y);

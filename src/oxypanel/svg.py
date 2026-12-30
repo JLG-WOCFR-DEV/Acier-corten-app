@@ -8,6 +8,7 @@ import re
 import numpy as np
 from defusedxml import ElementTree as ET
 from svgpathtools import parse_path, Line, Arc
+import shapely
 from shapely import STRtree, affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
@@ -269,27 +270,32 @@ SUPPORTED_STYLES = {"fill","fill-rule","stroke","stroke-width","stroke-opacity",
 IGNORED_STYLES = {"stroke-dashoffset","clip-rule","enable-background","isolation"}
 FORBIDDEN = {"script","foreignObject","animate","animateTransform","animateMotion","set"}
 CLASS_SELECTOR = re.compile(r"\.[A-Za-z_][\w-]*")
+CONTAINERS = {"svg","g","symbol","use"}
+UNDRAWN = {"title","desc","metadata","style","defs"}
 
 
-def declarations(text, origin):
+def declarations(text, origin, strict=True):
     result = {}
     for declaration in text.split(";"):
         if declaration.strip():
             key,sep,value = declaration.partition(":")
             key,value = key.strip(),value.strip()
-            if not sep or key not in SUPPORTED_STYLES | IGNORED_STYLES:
+            if strict and (not sep or key not in SUPPORTED_STYLES | IGNORED_STYLES):
                 raise InputError(f"Style non pris en charge ({origin}) : {key}")
+            if strict and "!" in value:
+                raise InputError(f"Priorité CSS « !important » non prise en charge ({origin}) : {key}")
             if key in SUPPORTED_STYLES:
                 result[key] = value
     return result
 
 
 def stylesheet(root):
-    """Class rules of embedded <style> elements, as exported by Illustrator or Figma.
+    """Class rules of embedded <style> elements, as exported by Illustrator or Figma: {class: {property: (rank, value)}}.
 
+    The rank is the place of the rule in the sheet: between classes of one element, the last rule wins.
     Only plain class selectors are interpreted: any other selector could match
     elements in ways this reader does not reproduce, so it is refused."""
-    rules = {}
+    rules, rank = {}, 0
     for el in root.iter():
         if el.tag.rsplit("}",1)[-1] != "style":
             continue
@@ -304,12 +310,37 @@ def stylesheet(root):
             selectors = [s.strip() for s in match[1].split(",")]
             if not all(CLASS_SELECTOR.fullmatch(s) for s in selectors):
                 raise InputError(f"Sélecteur CSS non pris en charge : {match[1].strip()[:60]}")
-            values = declarations(match[2], "feuille de style")
+            rank += 1
+            values = {key: (rank, value) for key, value in declarations(match[2], "feuille de style").items()}
             for selector in selectors:
                 rules.setdefault(selector[1:], {}).update(values)
         if css[position:].strip():
             raise InputError("Feuille de style SVG illisible.")
     return rules
+
+
+def own_style(el, classes, strict=True):
+    """Properties set on the element itself: its attributes, then its classes, then its style attribute."""
+    style = {key: el.attrib[key] for key in SUPPORTED_STYLES if key in el.attrib}
+    ranked = {}
+    for name in el.get("class","").split():
+        for key, rule in classes.get(name, {}).items():
+            ranked[key] = max(ranked.get(key, rule), rule)
+    style.update((key, value) for key, (_, value) in ranked.items())
+    style.update(declarations(el.get("style",""), "attribut style", strict))
+    return style
+
+
+def visibility(style, inherited):
+    """Whether the element is drawn: unlike display, visibility can be set again inside a hidden group."""
+    value = style.get("visibility", "inherit").strip().lower()
+    if value in ("inherit","unset"):
+        return inherited
+    if value in ("visible","initial"):
+        return True
+    if value in ("hidden","collapse"):
+        return False
+    raise InputError(f"Visibilité SVG non prise en charge : {value}")
 
 
 def opacity(value):
@@ -443,6 +474,27 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
             raise InputError(f"Élément {el.tag.rsplit('}',1)[-1]} non pris en charge.")
     classes = stylesheet(root)
     ids = {el.get("id"): el for el in root.iter() if el.get("id")}
+
+    def reference(el):
+        return el.get("href") or el.get("{http://www.w3.org/1999/xlink}href") or ""
+
+    def shows(el, seen):
+        """Whether an element of a hidden group makes something visible again. What stays hidden is never checked."""
+        style = own_style(el, classes, strict=False)
+        return style.get("display") != "none" and (visibility(style, False) or shows_below(el, seen))
+
+    def shows_below(el, seen):
+        if el.tag.rsplit("}",1)[-1] == "use":
+            inside = [ids[key] for key in [reference(el).removeprefix("#")] if key in ids]
+        else:
+            inside = [child for child in el if child.tag.rsplit("}",1)[-1] not in UNDRAWN | {"symbol"}]
+        for child in inside:
+            if child not in seen:
+                seen.add(child)
+                if shows(child, seen):
+                    return True
+        return False
+
     report = {"strokes_converted":0, "strokes_ignored":0, "symbols_resolved":0}
     metal = Polygon()
     # Repeated overlays on a growing region are quadratic. Batch long runs of
@@ -486,27 +538,25 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
         else:
             painted.append(region)
 
-    def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None):
+    def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None, shown=True):
         tag = el.tag.rsplit("}",1)[-1]
         if el.tag.startswith("{") and not el.tag.startswith("{http://www.w3.org/2000/svg}"):
             # Editor data (Inkscape namedview, Illustrator variables) is never rendered.
             return
-        if tag in ("title","desc","metadata","style","defs") or (tag == "symbol" and symbol_use is None):
+        if tag in UNDRAWN or (tag == "symbol" and symbol_use is None):
             # Definitions are drawn only through <use>; unreferenced ones have no effect.
+            return
+        if not shown and not shows(el, set()):
             return
         if tag in ("clipPath","mask","filter","image","text"):
             raise InputError(f"Élément {tag} à convertir en surfaces avant import.")
         for key in el.attrib:
             if key in ("clip-path","mask","filter") or key.startswith("on"):
                 raise InputError(f"Attribut {key} non pris en charge.")
-        style = dict(inherited)
-        for key in SUPPORTED_STYLES:
-            if key in el.attrib:
-                style[key] = el.attrib[key]
-        for name in el.get("class","").split():
-            style.update(classes.get(name, {}))
-        style.update(declarations(el.get("style",""), "attribut style"))
-        if style.get("display") == "none" or style.get("visibility") == "hidden":
+        own = own_style(el, classes)
+        style = {**inherited, **own}
+        shown = visibility(own, shown)
+        if style.get("display") == "none" or not shown and not (tag in CONTAINERS and shows_below(el, set())):
             return
         for key in ("opacity","fill-opacity"):
             if opacity(style.get(key,1)) != 1:
@@ -538,8 +588,8 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
                 else:
                     stroke_width = width
         if tag == "use":
-            target = ids.get((el.get("href") or el.get("{http://www.w3.org/1999/xlink}href") or "").removeprefix("#"))
-            if target is None or not (el.get("href") or el.get("{http://www.w3.org/1999/xlink}href","")).startswith("#"):
+            target = ids.get(reference(el).removeprefix("#"))
+            if target is None or not reference(el).startswith("#"):
                 raise InputError("Référence <use> introuvable ou externe.")
             if target in using or len(using) >= 16:
                 raise InputError("Références <use> circulaires ou trop profondes.")
@@ -549,13 +599,13 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
                 raise InputError("Référence <use> vers un document ou des définitions.")
             # A referenced element ignores its position in <defs> and inherits from the <use>.
             walk(target, matrix @ offset, style, (*using, el, target), viewport_size, clip,
-                 el if target.tag.rsplit("}",1)[-1] == "symbol" else None)
+                 el if target.tag.rsplit("}",1)[-1] == "symbol" else None, shown)
             return
         if tag in ("svg","g","symbol"):
             if tag == "svg" and el is not root:
                 raise InputError("SVG imbriqué non pris en charge.")
             for child in el:
-                walk(child,matrix,style,using,viewport_size,clip)
+                walk(child,matrix,style,using,viewport_size,clip,shown=shown)
             return
         kind = tone(style.get("fill","black"), style.get("color","black"))
         # A line has no area: once its thick stroke is converted or ignored there is nothing to fill.
@@ -592,8 +642,8 @@ def write_svg(path, geometry, width, height, *, units='mm'):
     for p in polygons(geometry):
         d = []
         for ring in [p.exterior,*p.interiors]:
-            pts = list(ring.coords)
-            d.append("M " + " L ".join(f"{x:.9f},{y:.9f}" for x,y in pts[:-1]) + " Z")
+            pts = shapely.get_coordinates(ring)[:-1]
+            d.append("M " + " L ".join(["%.9f,%.9f"] * len(pts)) % tuple(pts.ravel().tolist()) + " Z")
         paths.append(f'<path fill="black" fill-rule="evenodd" d="{" ".join(d)}"/>')
     text = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}{units}" height="{height}{units}" viewBox="0 0 {width} {height}">' + "".join(paths) + "</svg>"
     path.write_text(text)

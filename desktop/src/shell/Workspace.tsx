@@ -96,6 +96,7 @@ export function Workspace({
     correctionsOpen,
     setCorrectionsOpen,
     setFinding,
+    findingSelection,
     setHistoryOpen,
   } = workbench;
   const { settings, mechanics, selected, usable, exportState } = model;
@@ -304,6 +305,7 @@ export function Workspace({
             showDifferences={showDifferences}
             differences={model.differences}
             finding={model.finding}
+            findingSelection={findingSelection}
             correctionsOpen={mode === 'geometry' && journeyStep === 'cutting' && correctionsOpen}
             correction={correction}
             points={points}

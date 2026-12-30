@@ -26,6 +26,7 @@ import './drawingTools.css';
 
 type Finding = { position_mm?: number[] | null; [key: string]: unknown };
 const LOCATE_ZOOM = 2.5;
+const listedFinding = () => document.querySelector<HTMLElement>('.inspection button.finding.focused');
 export default function DrawingCanvas({
   width,
   height,
@@ -33,6 +34,7 @@ export default function DrawingCanvas({
   findings,
   onFinding,
   selectedFinding,
+  locateRequest,
   children,
   correctionOverlay,
   correctionsActive,
@@ -45,6 +47,8 @@ export default function DrawingCanvas({
   findings: Finding[];
   onFinding: (finding: Finding | null) => void;
   selectedFinding?: Finding | null;
+  /** A new object at each choice, even of the same finding; `reveal` when it comes from a list. */
+  locateRequest?: { reveal?: boolean } | null;
   children: ReactNode;
   correctionOverlay: (viewport: DrawingViewport) => ReactNode;
   correctionsActive: boolean;
@@ -62,25 +66,42 @@ export default function DrawingCanvas({
   const drag = useRef<{ id: number; x: number; y: number; initial: DrawingViewport } | null>(null);
   const measuring = useRef<number | null>(null);
   const [note, setNote] = useState('');
+  const [scrolledFromList, setScrolledFromList] = useState(false);
   // A finding picked on the drawing is already in view; one picked from the list ("Localiser") is brought to it.
   const pickedHere = useRef<Finding | null>(null);
   useEffect(() => {
     const position = selectedFinding?.position_mm;
-    if (!selectedFinding || selectedFinding === pickedHere.current || !plate.current) return;
+    const picked = pickedHere.current;
+    pickedHere.current = null;
+    setScrolledFromList(false);
+    if (!selectedFinding || selectedFinding === picked || !plate.current) return;
     if (!position || position.length !== 2 || !position.every(Number.isFinite)) return;
-    const rect = plate.current.getBoundingClientRect();
+    const { clientWidth, clientHeight } = plate.current;
     drag.current = null;
     setViewport((current) =>
       centreOn(
         { x: position[0], y: position[1] },
         width,
         height,
-        rect.width,
-        rect.height,
+        clientWidth,
+        clientHeight,
         Math.max(current.zoom, LOCATE_ZOOM),
       ),
     );
-  }, [selectedFinding, width, height]);
+    if (!locateRequest?.reveal) return;
+    // The finding is now at the centre of the plate, which a large interface may leave above the list, off screen.
+    const rect = plate.current.getBoundingClientRect();
+    const shown = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    if (!rect.width || plate.current.contains(shown)) return;
+    plate.current.scrollIntoView({ block: 'center', inline: 'nearest' });
+    setScrolledFromList(!!listedFinding());
+  }, [selectedFinding, locateRequest, width, height]);
+  function returnToList() {
+    const row = listedFinding();
+    row?.scrollIntoView({ block: 'center' });
+    row?.focus({ preventScroll: true });
+    setScrolledFromList(false);
+  }
   function pick(finding: Finding | null) {
     pickedHere.current = finding;
     onFinding(finding);
@@ -101,7 +122,8 @@ export default function DrawingCanvas({
     if (next !== 'correction') onLeaveCorrection();
   }
   function frame() {
-    const rect = plate.current!.getBoundingClientRect();
+    // The interaction layer, not the plate: its border is not part of the drawing.
+    const rect = interaction.current!.getBoundingClientRect();
     return {
       left: rect.left,
       top: rect.top,
@@ -343,6 +365,11 @@ export default function DrawingCanvas({
                     ? 'Tracez la correction ; elle restera une proposition.'
                     : 'Sélectionnez une observation. Au clavier : flèches puis Entrée.')}
         </div>
+      )}
+      {scrolledFromList && (
+        <button type="button" className="drawing-return" onClick={returnToList}>
+          Retour à la liste
+        </button>
       )}
     </>
   );

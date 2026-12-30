@@ -6,7 +6,7 @@ import { createNativeWorkerTransport } from './services/nativeWorker';
 import { createCorrectionPreviewSession } from './services/correctionPreview';
 import type { WorkerTransport } from './workerSession';
 import { IconButton } from './ActionIcon';
-import { screenToPanel } from './panelCoordinates';
+import { drawingScale, screenToPanel } from './panelCoordinates';
 import { finishDrag, gestureContext, nudge } from './correctionGesture';
 import type { DrawingViewport } from './drawingTools';
 
@@ -157,7 +157,11 @@ export default function CorrectionOverlay({
     const bounds = frame();
     const point = screenToPanel(event.clientX, event.clientY, bounds, panel);
     if (!point || !edges.length) return point;
-    const snapped = snapToOutline(point, edges, (8 * width) / (bounds.width * bounds.zoom));
+    const snapped = snapToOutline(
+      point,
+      edges,
+      8 / (drawingScale(bounds.width, bounds.height, width, height) * bounds.zoom),
+    );
     return { ...point, ...snapped, mechanicalY: height - snapped.y };
   }
   function parameters(point: Point, other = point) {
