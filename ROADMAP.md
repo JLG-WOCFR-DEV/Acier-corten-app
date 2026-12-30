@@ -348,10 +348,14 @@ La reconstruction des arcs est donc indispensable sur un motif dense. Elle exist
 | Panneau | Résultat dans FreeCAD | Faces | Dimensions relues |
 |---|---|---|---|
 | Motif asymétrique d'essai | 1 solide valide et fermé, ajours du bon côté | 44 planes | 200 × 300 × 4 mm |
-| `02-round-holes` | 1 solide valide et fermé | 582 planes | 900 × 1 800 × 3 mm |
+| `02-round-holes`, après correction des cercles | 1 solide valide et fermé | 6 planes, 12 cylindres | 900 × 1 800 × 3 mm |
 | `gradient` | 1 solide valide et fermé | 6 planes, 220 cylindres | 900 × 1 800 × 3 mm |
 
-**Limite connue.** Le STEP a autant de faces latérales que le DXF a de traits. Un cercle importé d'un SVG peut rester en segments dans le DXF (32 pour un rayon de 30 mm à la tolérance de 0,15 mm) et l'est alors aussi dans le STEP. Exemple : les 12 trous ronds de `02-round-holes`, déjà tracés en segments dans le SVG d'origine, arrivent en facettes planes, pas en cylindres.
+**Cercles à facettes, corrigé le 30 décembre 2026.** L'import SVG découpe un cercle en segments jusqu'à la tolérance du projet (0,15 mm), mais l'export DXF n'en acceptait que la moitié : les cercles de plus de quelques millimètres de rayon pouvaient rester en segments dans le DXF, puis dans le STEP. Le DXF contient maintenant le cercle qui passe par les points d'origine, au diamètre dessiné, tant que tout le contour reste dans la tolérance. `02-round-holes` passe de 576 segments à 12 cercles, et de 582 à 18 faces dans FreeCAD ; `04-island` gagne un cercle. Les autres motifs du catalogue sont inchangés. La relecture des cercles DXF est aussi devenue exacte : elle les agrandissait de 0,027 % du rayon (0,08 mm à 300 mm).
+
+- Le métal restant entre deux trous ronds est mesuré sur les contours en segments : il peut être plus étroit dans le DXF, de 0,15 mm au plus par trou. La tolérance du contrôle DXF n'a pas changé.
+- Un projet déjà analysé garde son DXF ; il faut le réanalyser pour obtenir les cercles.
+- Restent en segments : les polygones dont les côtés s'écartent du cercle de plus que la tolérance (`07-dense`, 24 côtés, 0,154 mm ; `08-triptych`, 40 côtés, 0,262 mm), et certains arrondis partiels, comme les bouts de fente.
 
 **Hors de ce lot :** pliage, traverses, poteaux, fixations et assemblage de plusieurs panneaux.
 

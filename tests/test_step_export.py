@@ -38,6 +38,7 @@ def test_project_exports_one_solid_that_follows_its_dxf(project, tmp_path):
     target = tmp_path/'panneau.step'
     result = export(project, target)
     assert result['step_roundtrip']['passed'] and result['step_roundtrip']['topology_after'] == (1, 2)
+    assert project['panels'][0]['dxf_arcs']['circles'] == 1
     solid = result['solid']
     assert (solid['solids'], solid['loose_shapes']) == (1, 0)
     # Back, front, then one face per line, arc or circle of the workshop file.

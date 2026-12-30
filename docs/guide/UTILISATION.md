@@ -146,7 +146,7 @@ Codes de sortie : 0 pour opération exécutée selon son périmètre ; 2 pour en
 
 Sous-ensemble SVG strict : formes remplies et chemins fermés, règles de remplissage explicites, transformations supportées. Les effets, scripts, styles complexes, traits ouverts et fonctions non supportées sont refusés. Pour Illustrator/Inkscape, fournir des silhouettes vectorielles remplies sans effet ; la compatibilité générale de leurs exports reste à tester sur un corpus réel.
 
-DXF : mm explicites, polylignes légères fermées et cercles plans. Contrôle des unités, doublons, croisements et relecture après export. Les îlots empêchent l'export de revue. Les seuils de détails et de ligaments sont des paramètres provisoires, pas des règles atelier confirmées.
+DXF : mm explicites, polylignes légères fermées et cercles plans. Un cercle dessiné dans un SVG est exporté en vrai cercle, à son diamètre, dans la tolérance du projet ; un projet analysé avant cette règle doit être réanalysé. Contrôle des unités, doublons, croisements et relecture après export. Les îlots empêchent l'export de revue. Les seuils de détails et de ligaments sont des paramètres provisoires, pas des règles atelier confirmées.
 
 STEP : solide 3D du panneau plat, extrudé à l'épaisseur du projet, pour l'insérer dans un assemblage (Fusion, SolidWorks, FreeCAD). Dans l'atelier : **Exporter → STEP · solide 3D pour assemblage**. En ligne de commande, sur la révision appliquée d'un projet :
 

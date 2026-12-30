@@ -8,8 +8,8 @@ from shapely.ops import unary_union
 from oxypanel.cli import process
 from oxypanel import dxf
 from oxypanel.dxf import INNER_LAYER, OUTER_LAYER, compare, dxf_arcs, read_dxf, write_dxf
-from oxypanel.model import Settings
-from oxypanel.svg import write_svg
+from oxypanel.model import InputError, Settings
+from oxypanel.svg import read_svg, write_svg
 
 TOLERANCE = 0.15
 ARCS = TOLERANCE / 4
@@ -88,6 +88,67 @@ def test_workshop_report_publishes_arc_counts_and_an_exact_reread(tmp_path):
     assert panel["dxf_roundtrip"]["passed"]
     assert panel["dxf_arcs"]["circles"] == 242
     assert panel["dxf_arcs"]["line_segments"] == 4
+
+
+# Illustrator and Inkscape write a circle as four Bezier curves, with this handle length.
+KAPPA = 0.5522847498
+
+
+@pytest.mark.parametrize("radius", [3, 30, 70, 100, 250])
+@pytest.mark.parametrize("drawing", ["circle", "arcs", "bezier"])
+def test_a_circle_drawn_in_svg_is_exported_at_its_true_diameter(tmp_path, radius, drawing):
+    x, y, r, k = 300, 400, radius, radius * KAPPA
+    d = {"arcs": f"M{x-r} {y}A{r} {r} 0 1 1 {x+r} {y}A{r} {r} 0 1 1 {x-r} {y}Z",
+         "bezier": f"M{x+r} {y}C{x+r} {y+k} {x+k} {y+r} {x} {y+r}S{x-r} {y+k} {x-r} {y}"
+                   f"S{x-k} {y-r} {x} {y-r}S{x+r} {y-k} {x+r} {y}Z"}.get(drawing)
+    hole = f'<path fill="white" d="{d}"/>' if d else f'<circle fill="white" cx="{x}" cy="{y}" r="{r}"/>'
+    source = tmp_path / "hole.svg"
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800">'
+                      f'<rect width="900" height="1800"/>{hole}</svg>')
+    plate = read_svg(source, 900, 1800, TOLERANCE)
+    path = tmp_path / "hole.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    assert dxf_arcs(path) == {"circles": 1, "arc_segments": 0, "line_segments": 4}
+    circle = ezdxf.readfile(path).modelspace().query("CIRCLE")[0]
+    assert (circle.dxf.center.x, circle.dxf.center.y, circle.dxf.radius) == pytest.approx((x, 1800 - y, r), abs=2 * ARCS if drawing == "bezier" else 1e-6)
+    assert compare(plate, read_dxf(path, 1800, TOLERANCE), TOLERANCE)["passed"]
+
+
+def test_a_polygon_that_strays_from_its_circle_keeps_its_sides(tmp_path):
+    # A drawn 24-sided opening: the middle of its sides is 0.43 mm inside the circle, beyond the tolerance.
+    plate = box(0, 0, 900, 1800).difference(Point(450, 900).buffer(50, quad_segs=6))
+    path = tmp_path / "polygon.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    assert dxf_arcs(path) == {"circles": 0, "arc_segments": 0, "line_segments": 24 + 4}
+
+
+@pytest.mark.parametrize("radius", [0.5, 70, 300, 2000])
+def test_a_circle_is_reread_on_the_circle_itself(tmp_path, radius):
+    doc = ezdxf.new("R2010")
+    doc.units = 4
+    doc.modelspace().add_circle((0, 0), radius)
+    doc.saveas(tmp_path / "circle.dxf")
+    ring = read_dxf(tmp_path / "circle.dxf", 0, TOLERANCE).exterior
+    assert [math.hypot(x, y) for x, y in ring.coords] == pytest.approx([radius] * len(ring.coords))
+    assert radius - ring.distance(Point(0, 0)) <= ARCS
+
+
+def test_circles_that_would_touch_fall_back_to_a_faithful_file(tmp_path):
+    # The coarse contours leave 0.1 mm of metal; the circles through their vertices overlap.
+    turn = math.pi / 48
+    def hole(x):
+        return Polygon([(x + 70 * math.cos(turn * (2 * i + 1)), 900 + 70 * math.sin(turn * (2 * i + 1))) for i in range(48)])
+    side = 70 * math.cos(turn)
+    plate = box(0, 0, 900, 1800).difference(unary_union([hole(300), hole(300 + 2 * side + 0.1)]))
+    path = tmp_path / "raw.dxf"
+    write_dxf(path, plate, 1800, arc_tolerance_mm=ARCS)
+    assert dxf_arcs(path)["circles"] == 2
+    with pytest.raises(InputError, match="croisés"):
+        read_dxf(path, 1800, TOLERANCE)
+    source = tmp_path / "close.svg"
+    write_svg(source, plate, 900, 1800)
+    panel = process(source, tmp_path / "report", Settings())["panels"][0]
+    assert panel["dxf_roundtrip"]["passed"] and panel["dxf_arcs"]["circles"] == 0
 
 
 def plate_with_holes(shift=0.0):

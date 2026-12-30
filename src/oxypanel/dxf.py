@@ -14,6 +14,19 @@ from .model import InputError
 INNER_LAYER, OUTER_LAYER = "DECOUPE_INTERIEURE", "DECOUPE_EXTERIEURE"
 
 
+def _circle_points(entity, sagitta):
+    """Vertices on the circle itself. The Bezier path of ezdxf runs outside it by 0.027 % of the
+    radius, 0.08 mm at 300 mm, which the comparison would count against the file."""
+    x, y, radius = entity.dxf.center.x, entity.dxf.center.y, entity.dxf.radius
+    if not (all(map(math.isfinite, (x, y, radius))) and radius > 0):
+        raise InputError("DXF : cercle de centre ou de rayon invalide.")
+    count = max(32, math.ceil(math.pi / math.acos(1 - min(sagitta / radius, 1))))
+    if count > 100000:
+        raise InputError("DXF : cercle trop grand pour cette tolérance.")
+    angles = np.arange(count) * (2 * math.pi / count)
+    return list(zip((x + radius * np.cos(angles)).tolist(), (y + radius * np.sin(angles)).tolist()))
+
+
 def read_dxf(path, height_mm, tolerance_mm=0.15):
     doc = ezdxf.readfile(path)
     if doc.units != 4:
@@ -37,7 +50,8 @@ def read_dxf(path, height_mm, tolerance_mm=0.15):
             raise InputError("DXF : cercle hors du plan XY.")
         # A quarter of the tolerance leaves margin for comparing a reread arc
         # with the polygon it was fitted to.
-        points = [(p.x,p.y) for p in dxfpath.make_path(entity).flattening(distance=tolerance_mm/4,segments=8)]
+        points = (_circle_points(entity,tolerance_mm/4) if kind == "CIRCLE" else
+            [(p.x,p.y) for p in dxfpath.make_path(entity).flattening(distance=tolerance_mm/4,segments=8)])
         if not all(math.isfinite(x) and math.isfinite(y) for x,y in points):
             raise InputError("DXF : coordonnée non finie.")
         if points and points[-1] != points[0]:
@@ -122,6 +136,14 @@ def _bulged(ring, tolerance):
 
 
 def _full_circle(ring, tolerance):
+    """(centre, radius) of the circle through the vertices, else None.
+
+    The SVG import cuts a circle into chords up to the export tolerance, four times `tolerance`:
+    the circle through its vertices is then the drawn one, at its true diameter. It is written when
+    the whole contour, middle of the chords included, stays within that export tolerance. Vertices
+    may stray by half of it: four Bezier curves, the usual circle of drawing software, run outside
+    the circle by 0.027 % of its radius. A polygon whose sides stray further keeps its vertices.
+    """
     xy = np.asarray(ring.coords)[:-1]
     if len(xy) < 8:
         return None
@@ -130,10 +152,10 @@ def _full_circle(ring, tolerance):
     if found is None:
         return None
     ux, uy, radius = found
-    if np.max(np.abs(np.hypot(xy[:, 0] - ux, xy[:, 1] - uy) - radius)) > tolerance:
+    if np.max(np.abs(np.hypot(xy[:, 0] - ux, xy[:, 1] - uy) - radius)) > 2 * tolerance:
         return None
-    chords = np.hypot(*np.diff(np.vstack([xy, xy[:1]]), axis=0).T)
-    if np.max(chords) ** 2 / (8 * radius) > 2 * tolerance:
+    middles = (xy + np.roll(xy, -1, axis=0)) / 2
+    if radius - np.min(np.hypot(middles[:, 0] - ux, middles[:, 1] - uy)) > 4 * tolerance:
         return None
     return (ux, uy), radius
 

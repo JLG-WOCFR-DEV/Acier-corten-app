@@ -221,8 +221,8 @@
     ],
     "preset-island": [
       {
-        "CIRCLE": 0,
-        "LWPOLYLINE": 3,
+        "CIRCLE": 1,
+        "LWPOLYLINE": 2,
         "arc_segments": 0
       }
     ],
@@ -235,8 +235,8 @@
     ],
     "preset-rounds": [
       {
-        "CIRCLE": 0,
-        "LWPOLYLINE": 13,
+        "CIRCLE": 12,
+        "LWPOLYLINE": 1,
         "arc_segments": 0
       }
     ],
