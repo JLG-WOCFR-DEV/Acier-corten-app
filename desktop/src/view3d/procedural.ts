@@ -57,6 +57,15 @@ export function dataTexture(bytes: Uint8Array, size: number, color = false): THR
   map.needsUpdate = true;
   return map;
 }
+/** Frees the page's copy of the pixels at once. They are tens of megabytes per finish, and waiting for the garbage
+ * collector kept several finishes in memory. The texture stays drawable: its pixels are on the graphics card. */
+export function releasePixels(map: THREE.DataTexture) {
+  const image = map.image as { data: { buffer: ArrayBufferLike } | null },
+    buffer = image.data?.buffer as (ArrayBufferLike & { transfer?: (length: number) => ArrayBuffer }) | undefined;
+  image.data = null;
+  // Moving the bytes to an empty buffer frees them; older engines leave them to the collector.
+  buffer?.transfer?.(0);
+}
 export function writeRgb(bytes: Uint8Array, offset: number, rgb: Rgb) {
   for (let i = 0; i < 3; i++) bytes[offset + i] = Math.round(clamp01(rgb[i]) * 255);
   bytes[offset + 3] = 255;
@@ -80,20 +89,4 @@ export function normalBytes(heights: Float32Array, size: number, strength = 2) {
       normal[offset + 3] = 255;
     }
   return normal;
-}
-/** Colour and normal maps of a periodic surface sampled on a size × size grid. */
-export function surfaceMaps(
-  size: number,
-  sample: (u: number, v: number) => { rgb: Rgb; height: number },
-  strength = 2,
-) {
-  const color = new Uint8Array(size * size * 4),
-    heights = new Float32Array(size * size);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const s = sample(x / size, y / size);
-      writeRgb(color, (y * size + x) * 4, s.rgb);
-      heights[y * size + x] = s.height;
-    }
-  return { map: dataTexture(color, size, true), normalMap: dataTexture(normalBytes(heights, size, strength), size) };
 }

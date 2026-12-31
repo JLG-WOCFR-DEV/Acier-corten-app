@@ -1,0 +1,11 @@
+[package]
+name = "acier-contracts"
+version = "0.1.0"
+edition = "2021"
+workspace = "../../desktop/src-tauri"
+description = "Typed wire contracts between the Python worker and the native shell (NHS)."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip preserves exact IEEE-754 decimals across decode -> serialize.
+serde_json = { version = "1", features = ["float_roundtrip"] }

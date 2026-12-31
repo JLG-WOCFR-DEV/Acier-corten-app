@@ -1,0 +1,150 @@
+{
+  "relative_tolerance": 0.05,
+  "unloaded_absolute_tolerance_MPa": 0.1,
+  "rms_common_area_mm2": 12.429484024554743,
+  "root_window_mm": [
+    18.0,
+    198.0,
+    22.0,
+    202.0
+  ],
+  "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+  "cases": {
+    "L3-24": {
+      "triangles": 13484,
+      "mesh_sha256": "6c33ea3757632f0410c225095583045b12f4e693e414c6b8b94dc4d2f1854853",
+      "dat_sha256": "0a4234ed06a231486d16ac5facd6353f4d220c9e08e4cc4375d3284ca5ff628b",
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 300.2365238274374
+        },
+        "unloaded": {
+          "peak_MPa": 9.065722897682528e-08
+        }
+      }
+    },
+    "L3-48": {
+      "triangles": 13484,
+      "mesh_sha256": "57a59fed9c8d5defdc77ed7b76b546536a352821cf4f24e2e107d1396e73aab3",
+      "dat_sha256": "885f6f5e9fee2c7eb65a4b8110949ab7595f552ca9cddc52b3c4c1cc64c3fdfa",
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 293.52189630270294
+        },
+        "unloaded": {
+          "peak_MPa": 8.847214966275911e-08
+        }
+      }
+    },
+    "L4-24": {
+      "triangles": 27614,
+      "mesh_sha256": "5909de35fc0c41cdd6e470077636f11b8fde81bda8156a43216dc880f025b8dd",
+      "dat_sha256": "28cee4c2d9d77e3f06f316da6d171b6b2dabdd86eb1207a64234b72c4a113da6",
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 308.2426085909014
+        },
+        "unloaded": {
+          "peak_MPa": 9.314976049083181e-08
+        }
+      }
+    },
+    "L4-48": {
+      "triangles": 27614,
+      "mesh_sha256": "87725ac9ffd5865081ee35e55301dad47f6ca16a34c94e75c61ff47b4db95ee2",
+      "dat_sha256": "acf890551d3266fc7ab6a05aef2159a3408b67dd1c1f3bcc99736fc5a7cafd58",
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 297.7214444734529
+        },
+        "unloaded": {
+          "peak_MPa": 8.976366286648666e-08
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "L3-24/L3-48": {
+      "loaded": {
+        "peak_change_MPa": 6.714627524734453,
+        "field_rms_error_MPa": 0.16906987907875407,
+        "peak_limit_MPa": 14.676094815135148,
+        "field_limit_MPa": 4.150764510333885,
+        "passed": true
+      },
+      "unloaded": {
+        "peak_change_MPa": 2.1850793140661698e-09,
+        "field_rms_error_MPa": 6.329707701892394e-11,
+        "peak_limit_MPa": 0.1,
+        "field_limit_MPa": 0.1,
+        "passed": true
+      }
+    },
+    "L4-24/L4-48": {
+      "loaded": {
+        "peak_change_MPa": 10.521164117448507,
+        "field_rms_error_MPa": 0.16718508185641573,
+        "peak_limit_MPa": 14.886072223672645,
+        "field_limit_MPa": 4.0909407399520195,
+        "passed": true
+      },
+      "unloaded": {
+        "peak_change_MPa": 3.386097624345149e-09,
+        "field_rms_error_MPa": 6.325783744447533e-11,
+        "peak_limit_MPa": 0.1,
+        "field_limit_MPa": 0.1,
+        "passed": true
+      }
+    },
+    "L3-24/L4-24": {
+      "loaded": {
+        "peak_change_MPa": 8.006084763464003,
+        "field_rms_error_MPa": 2.9624905135548896,
+        "peak_limit_MPa": 15.412130429545071,
+        "field_limit_MPa": 4.089574260014032,
+        "passed": true
+      },
+      "unloaded": {
+        "peak_change_MPa": 2.492531514006526e-09,
+        "field_rms_error_MPa": 8.860511576904359e-10,
+        "peak_limit_MPa": 0.1,
+        "field_limit_MPa": 0.1,
+        "passed": true
+      }
+    },
+    "L3-48/L4-48": {
+      "loaded": {
+        "peak_change_MPa": 4.199548170749949,
+        "field_rms_error_MPa": 2.9618578361267214,
+        "peak_limit_MPa": 14.886072223672645,
+        "field_limit_MPa": 4.0909407399520195,
+        "passed": true
+      },
+      "unloaded": {
+        "peak_change_MPa": 1.2915132037275467e-09,
+        "field_rms_error_MPa": 8.845532935999406e-10,
+        "peak_limit_MPa": 0.1,
+        "field_limit_MPa": 0.1,
+        "passed": true
+      }
+    },
+    "L3-24/L4-48": {
+      "loaded": {
+        "peak_change_MPa": 2.515079353984504,
+        "field_rms_error_MPa": 2.954486246070782,
+        "peak_limit_MPa": 14.886072223672645,
+        "field_limit_MPa": 4.0909407399520195,
+        "passed": true
+      },
+      "unloaded": {
+        "peak_change_MPa": 8.93566110338623e-10,
+        "field_rms_error_MPa": 9.019582858069661e-10,
+        "peak_limit_MPa": 0.1,
+        "field_limit_MPa": 0.1,
+        "passed": true
+      }
+    }
+  },
+  "converged": true
+}

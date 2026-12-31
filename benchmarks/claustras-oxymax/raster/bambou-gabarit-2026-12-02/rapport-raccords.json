@@ -1,0 +1,93 @@
+{
+  "before": {
+    "sha256": "0fdfdd82c2df47d399beaf9aa835b36c5ea2f64d49f29a0a3cb55800d9f1788f",
+    "status": "review_required",
+    "findings": {
+      "CLOSE_CUTS": 8,
+      "CUTOUT_NECK": 1,
+      "CUTOUT_TIP": 8,
+      "EROSION_DISCONNECTION": 1,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 16
+    },
+    "close_cut_findings": 8,
+    "thin_necks": [
+      {
+        "position_mm": [
+          239.07067073382484,
+          299.457068916094
+        ],
+        "width_mm": 2.8308207575677047
+      },
+      {
+        "position_mm": [
+          97.36842105225,
+          163.87559808575
+        ],
+        "width_mm": 2.4720543290035883
+      },
+      {
+        "position_mm": [
+          131.47259854891655,
+          39.827685061759155
+        ],
+        "width_mm": 0.744057026030161
+      },
+      {
+        "position_mm": [
+          203.84546004433423,
+          303.5011824234248
+        ],
+        "width_mm": 7.99147285115235
+      },
+      {
+        "position_mm": [
+          119.45773524750001,
+          200.0
+        ],
+        "width_mm": 7.99156575126836
+      }
+    ],
+    "thin_tip_or_cantilever_findings": 11,
+    "metal_components": 1,
+    "open_area_percent": 65.21710245557206,
+    "cut_length_mm": 8478.364419929856,
+    "max_density_m_per_m2": 59.34774954501534,
+    "density_limit_m_per_m2": 60.0
+  },
+  "after": {
+    "sha256": "c8b64c1a7d663309b0a02ff1556f045f08ebd1c5fbdbee30521b199783578d93",
+    "status": "review_required",
+    "findings": {
+      "CUTOUT_TIP": 4,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 8
+    },
+    "close_cut_findings": 0,
+    "thin_necks": [],
+    "thin_tip_or_cantilever_findings": 8,
+    "metal_components": 1,
+    "open_area_percent": 68.08095377240096,
+    "cut_length_mm": 7283.64938281703,
+    "max_density_m_per_m2": 51.20346523841724,
+    "density_limit_m_per_m2": 60.0
+  },
+  "added_mm2": 1.9136368206325435e-08,
+  "removed_mm2": 4582.162106945302,
+  "missing_nominal_metal_mm2": 0.0,
+  "area_tolerance_mm2": 1e-06,
+  "dxf_roundtrip": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.0704383175724609e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      1
+    ],
+    "topology_after": [
+      1,
+      1
+    ]
+  }
+}

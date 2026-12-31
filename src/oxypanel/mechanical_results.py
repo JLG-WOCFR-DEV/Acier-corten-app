@@ -13,6 +13,11 @@ def finite(values):
     return result
 
 
+def von_mises(stress_vectors):
+    sx, sy, sz, xy, xz, yz = finite(stress_vectors).T
+    return np.sqrt(0.5 * ((sx - sy)**2 + (sy - sz)**2 + (sz - sx)**2) + 3 * (xy**2 + xz**2 + yz**2))
+
+
 def complete(actual, expected, label):
     if set(actual) != set(map(int, expected)):
         raise InputError(f'{label}: tableau incomplet ou nœuds inattendus')
@@ -116,11 +121,11 @@ def expanded_shell_nodes(path):
         for header in stream:
             if not header.strip():
                 continue
-            # CalculiX appends rotation-constraint diagnostics after the shell topology.
+            # Clamped S6 edges add rotation constraints after the element connectivity.
             if re.fullmatch(r'\s*a MEAN ROTATION MPC was generated in node\s+\d+\s*', header):
-                axis = r'\s*[-+0-9.eE]+\s*'
-                if not re.fullmatch(r'\s*about the axis \(' + ','.join([axis] * 3) + r'\)\s*', stream.readline()):
-                    raise InputError('Axe de contrainte CalculiX illisible')
+                axis = re.fullmatch(r'\s*about the axis \(([^()]*)\)\s*', stream.readline())
+                if not axis or len(finite([float(v) for v in axis[1].split(',')])) != 3:
+                    raise InputError('Axe de rotation CalculiX incomplet')
                 continue
             if not re.fullmatch(r'\s*ELEMENT\s+\d+ with label "S6\s*" and with nodes:\s*', header):
                 raise InputError('Topologie de coque CalculiX non reconnue')
@@ -232,8 +237,7 @@ def normalize(case, mesh, folder, solver):
         log = (dest/'calculix.log').read_text()
         match = re.search(r'Version\s+([\d.]+)', log, re.I)
         version = match.group(1) if match else 'unreported'
-    sx,sy,sz,xy,xz,yz = finite(stress_vectors).T
-    mises = np.sqrt(.5*((sx-sy)**2+(sy-sz)**2+(sz-sx)**2) + 3*(xy**2+xz**2+yz**2))
+    mises = von_mises(stress_vectors)
     vectors = finite(list(displacement.values()))
     maximum = float(np.max(np.linalg.norm(vectors,axis=1)))
     prescribed = loads[solver+'_constraints']

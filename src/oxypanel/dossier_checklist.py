@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import asdict
-from . import projects, dossier_choices, dossier_inputs, cutting_review, review_context, workshop_profile
+from . import projects, dossier_choices, dossier_grades, dossier_inputs, cutting_review, review_context, workshop_profile
 from .mechanical_case import digest, case_identity, file_digest, strict, Material
 from .model import InputError
 
@@ -73,6 +73,8 @@ def _report(root, project, panel, selected):
 
 
 def build(root, expected_project=None):
+    from .cutting_workflow import load_project_brief
+
     cutting, root, project, report = review_context._cutting(root)
     if expected_project is not None and project != expected_project:
         raise InputError("Le dossier a changé. Rouvrez sa revue.", code="review_context_conflict")
@@ -146,16 +148,18 @@ def build(root, expected_project=None):
         )
     )
     has_workshop = bool(profile["profile"]["name"].strip())
+    scope = next((p["rules"]["scope"] for p in report["panels"] if "scope" in p.get("rules", {})), None)
+    rules_status = workshop_profile.describe(workshop_profile.scoped(profile["profile"], scope))["status"] if scope else profile["status"]
     rows.append(
         _item(
             "workshop",
             "workshop",
             "Atelier",
-            "missing" if not has_workshop else "complete" if profile["status"] == "confirmed" else "warning",
+            "missing" if not has_workshop else "complete" if rules_status == "confirmed" else "warning",
             "Renseigner le nom de l’atelier."
             if not has_workshop
             else profile["profile"]["name"]
-            + (" · règles déclarées confirmées" if profile["status"] == "confirmed" else " · règles à confirmer"),
+            + (" · règles déclarées confirmées" if rules_status == "confirmed" else " · règles à confirmer"),
             "workshop",
             blocking=not has_workshop,
         )
@@ -254,6 +258,15 @@ def build(root, expected_project=None):
         },
     }
     context = {**body, "context_sha256": digest(body)}
+    # Told to the reviewer but left out of the digest above: every name compared is already bound to the
+    # context, and a dossier reviewed before this notice existed stays reviewed.
+    notice = dossier_grades.grade_notice(
+        report,
+        {"workshop": profile, "mechanical": project["mechanical"], "dossier": declarations},
+        load_project_brief(root),
+    )
+    if notice:
+        rows = [{**row, "state": "warning", "message": notice} if row["id"] == "material" else row for row in rows]
     return {
         "context": context,
         "items": rows,

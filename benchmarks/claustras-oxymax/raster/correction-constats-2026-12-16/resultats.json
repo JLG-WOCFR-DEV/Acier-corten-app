@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "findings": 9,
+    "by_result": {
+      "lifted": 5,
+      "reduced": 3,
+      "explained": 1
+    },
+    "by_code": {
+      "CUTOUT_NECK": {
+        "lifted": 3
+      },
+      "CUT_DENSITY": {
+        "reduced": 3
+      },
+      "EROSION_DISCONNECTION": {
+        "lifted": 1
+      },
+      "OPEN_AREA": {
+        "explained": 1
+      },
+      "THIN_METAL": {
+        "lifted": 1
+      }
+    },
+    "new_findings": 0,
+    "median_seconds": 4.0
+  },
+  "draws": [
+    {
+      "draw": "chatgpt-01-bambou",
+      "sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-01-feuillage",
+      "sha256": "a1220e992f369e11f09e3266f738ad2b105a2f473460c9869502f7a10d7f447e",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-01-ramures",
+      "sha256": "c7518170376a0a7f8383f8651e1b05088db91bcda0618231526dbfe57923b758",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-01-treillis",
+      "sha256": "3be7b57c8bf98c5599566f64a6f9a990e8de912cecbe559d97947b62c99faf3a",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-01-vagues",
+      "sha256": "e11eb23544fc476847e9e870eb8dfb7e7b214e0b5a0724bb31f0a41294373726",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-02-bambou",
+      "sha256": "34f5db5c761f472aa8296e90fc12eaf7e1f2c8cbab23ff0ea73b6dc599f9bf3d",
+      "findings": [
+        {
+          "code": "CUTOUT_NECK",
+          "position_mm": [
+            127.30740248980744,
+            123.64876025997543
+          ],
+          "result": "lifted",
+          "chosen": "Pont 10 mm (126, 123) → (128, 124)",
+          "added_mm2": 50.5,
+          "new_findings": [],
+          "candidates": 4,
+          "seconds": 3.8
+        },
+        {
+          "code": "CUTOUT_NECK",
+          "position_mm": [
+            99.91889909218075,
+            231.12139792229806
+          ],
+          "result": "lifted",
+          "chosen": "Pont 10 mm (99, 231) → (100, 231)",
+          "added_mm2": 43.5,
+          "new_findings": [],
+          "candidates": 4,
+          "seconds": 4.0
+        },
+        {
+          "code": "CUT_DENSITY",
+          "position_mm": [
+            167.77251184834122,
+            224.01263823064772
+          ],
+          "result": "reduced",
+          "chosen": "Comblement de l’ouverture en (94, 155)",
+          "added_mm2": 644.7,
+          "new_findings": [],
+          "candidates": 8,
+          "seconds": 5.3
+        }
+      ]
+    },
+    {
+      "draw": "chatgpt-02-feuillage",
+      "sha256": "6ee599853f26457eeac0433a9039c40b8b36088d7f25fd73d181c3f18b254c6a",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-02-ramures",
+      "sha256": "c734bc55a5310c87438eeccc0d0c0c983b2b11d39b4853b03ee69e59f48593d2",
+      "findings": [
+        {
+          "code": "EROSION_DISCONNECTION",
+          "position_mm": null,
+          "result": "lifted",
+          "chosen": "Épaississement 1 mm autour de (313, 58)",
+          "added_mm2": 28.2,
+          "new_findings": [],
+          "candidates": 2,
+          "seconds": 1.6
+        },
+        {
+          "code": "THIN_METAL",
+          "position_mm": [
+            312.58915,
+            57.728750000000005
+          ],
+          "result": "lifted",
+          "chosen": "Épaississement 0.769 mm autour de (313, 58)",
+          "added_mm2": 29.8,
+          "new_findings": [],
+          "candidates": 2,
+          "seconds": 1.3
+        },
+        {
+          "code": "CUT_DENSITY",
+          "position_mm": [
+            304.2654028436019,
+            242.33807266982623
+          ],
+          "result": "reduced",
+          "chosen": "Congés R 4.8 mm autour de (304, 242)",
+          "added_mm2": 56.2,
+          "new_findings": [],
+          "candidates": 6,
+          "seconds": 3.1
+        },
+        {
+          "code": "OPEN_AREA",
+          "position_mm": [
+            96.36650868878357,
+            301.73775671406
+          ],
+          "result": "explained",
+          "reason": "Aucune correction automatique ne convient pour ce constat (5 essayées : Nouveaux constats de découpe : découpes trop proches (3); Nouveaux constats de découpe : col d’ouverture étroit (2)). Corrigez-le à la main ou lancez la recherche de renforts.",
+          "seconds": 4.0
+        }
+      ]
+    },
+    {
+      "draw": "chatgpt-02-treillis",
+      "sha256": "c1802a6ce20e6c5eafbe4e98294ea02e327785d8600a1d32ae2d74933e9c0e44",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-02-vagues",
+      "sha256": "026e70b183f8b66e323faef9ddcdb6dc2acb650564780b2d514f4b527c5b9099",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-03-bambou",
+      "sha256": "83fb98220f03a8b17680183327709edc9f936632ab0d75c812a326f4154a2e67",
+      "findings": [
+        {
+          "code": "CUTOUT_NECK",
+          "position_mm": [
+            109.04219240270264,
+            79.32307324353106
+          ],
+          "result": "lifted",
+          "chosen": "Pont 10 mm (108, 79) → (110, 80)",
+          "added_mm2": 46.9,
+          "new_findings": [],
+          "candidates": 4,
+          "seconds": 5.7
+        },
+        {
+          "code": "CUT_DENSITY",
+          "position_mm": [
+            153.23854660347553,
+            117.85150078988941
+          ],
+          "result": "reduced",
+          "chosen": "Comblement de l’ouverture en (99, 182)",
+          "added_mm2": 701.1,
+          "new_findings": [],
+          "candidates": 8,
+          "seconds": 5.6
+        }
+      ]
+    },
+    {
+      "draw": "chatgpt-03-feuillage",
+      "sha256": "10606b4ca79a097117dcb32f0766aad7f29be6488785296fd30b877d92f66c05",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-03-ramures",
+      "sha256": "98293fd87f6a7116edf6bdd0bad72a33cbc33130bd266246c7d3fdcd5856ac88",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-03-treillis",
+      "sha256": "99a9fab6c041c5f621eb50961167eed86f6d4e9e1e83601592e35fa830d69f0e",
+      "findings": []
+    },
+    {
+      "draw": "chatgpt-03-vagues",
+      "sha256": "6067fb704a68a5d0ce6e93fd890c59a6ba259083116473ef8be7f9d2ac1da09b",
+      "findings": []
+    }
+  ]
+}

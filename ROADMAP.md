@@ -1,6 +1,10 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
-**Point de reprise actuel — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
+**21 décembre 2026** · [Claustras Corten · De l’esquisse au dossier atelier](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md) · [B3 · Comparer les bambous](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md#b3) · [F5 · Placement sur tôle et essai camlib](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md#camlib) · [Banc et cas de référence](docs/verification/roadmap-2026-12-20/README.md) · [Rattle](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle)
+
+**Travaux de décembre** — [Du motif au panneau Corten prêt à chiffrer](docs/product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) · [Plan de migration NHS](docs/architecture/NHS_MIGRATION_PLAN.md)
+
+**Point de reprise historique — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
 
 **30 décembre — export STEP du panneau :** [lot livré](#export-step-du-panneau) dans l'atelier et en ligne de commande. Solide construit depuis le DXF contrôlé, puis relu et comparé. Trois panneaux ouverts dans FreeCAD 26.3. Ouverture chez un destinataire réel à faire.
 

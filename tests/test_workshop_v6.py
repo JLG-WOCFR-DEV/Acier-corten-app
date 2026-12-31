@@ -107,3 +107,19 @@ def test_without_v6_rubrics_the_provisional_references_are_unchanged():
     assert "open_area" not in rules and "handling" not in rules
     rows = lines(analyze(PLATE, Settings(), rules))
     assert rows["handling"]["source"] == "default" and "repère provisoire de 25 kg" in rows["handling"]["detail"]
+
+
+def test_a_confirmed_workshop_is_not_called_provisional_because_of_the_project_site():
+    from oxypanel import verdict
+
+    def summary(**sources):
+        return verdict.summarize([
+            {"criterion": key, "status": "ok", "source": sources.get(key, "confirmed")} for key in verdict.CRITERIA
+        ])["label"]
+
+    assert summary() == "Découpable"
+    # Site and material are project inputs: declared at best, never confirmed by the workshop.
+    assert summary(stiffness="declared") == "Découpable : seuils atelier confirmés, site et matière du projet déclarés"
+    assert summary(stiffness="default") == "Découpable : seuils atelier confirmés, site et matière du projet provisoires"
+    for key in verdict.WORKSHOP_CRITERIA:
+        assert summary(stiffness="declared", **{key: "declared"}) == "Découpable" + verdict.QUALIFIER

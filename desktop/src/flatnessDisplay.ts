@@ -57,6 +57,8 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
     : `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte`;
   const siteText = designed && typeof flat.site_text === 'string' ? ` Site et pose : ${flat.site_text}.` : '';
   const bracket = finite(flat.bracket_force_N) ? ` Effort moyen par patte : ${fr(flat.bracket_force_N)} N.` : '';
+  // Straightened photograph whose corners decide whether the panel holds: the verdict line gives the range.
+  const unsettled = (flat.corner_placement as { decides?: unknown } | undefined)?.decides === true;
   if (posts) {
     const span = finite(posts.span_mm) ? posts.span_mm : NaN;
     // Older analyses carry no source: their limit was the provisional default.
@@ -84,7 +86,7 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
               ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
               : '') +
             sourceText,
-          alert: posts.yield_ratio > margin,
+          alert: posts.yield_ratio > margin || unsettled,
         });
       } else {
         rows.push({
@@ -102,6 +104,34 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
         alert: true,
       });
     }
+  }
+  // The traverse itself, checked as a beam between its fixings before it counts as a support.
+  const traverse = (
+    (flat.supports as Record<string, { stiffener?: Record<string, unknown> }> | undefined)?.horizontal_stiffeners ?? {}
+  ).stiffener;
+  if (traverse && typeof traverse.status === 'string') {
+    if (traverse.status === 'unverified')
+      rows.push({
+        label: 'Traverse horizontale',
+        value: 'Non vérifiée',
+        detail:
+          'Traverse déclarée sans section : elle n’est pas comptée comme appui. Renseignez sa section dans Site et pose.',
+        alert: true,
+      });
+    else if (finite(traverse.max_stress_MPa) && finite(traverse.deflection_mm) && finite(traverse.span_mm))
+      rows.push({
+        label: 'Traverse horizontale',
+        value: traverse.status === 'verified' ? 'Porte le vent' : 'Trop souple ou trop sollicitée',
+        detail:
+          `Poutre sur deux appuis de ${fr(traverse.span_mm)} mm : ${fr(traverse.max_stress_MPa)} MPa` +
+          (finite(traverse.yield_MPa) ? ` pour ${fr(traverse.yield_MPa)} MPa admis (acier courant, provisoire)` : '') +
+          `, flèche ${fr(traverse.deflection_mm, 1)} mm` +
+          (finite(traverse.deflection_limit_mm) ? ` pour ${fr(traverse.deflection_limit_mm, 1)} mm admis` : '') +
+          (traverse.status === 'verified'
+            ? '. Fixations et liaison à la tôle restent à confirmer.'
+            : '. Elle n’est pas comptée comme appui : le panneau est jugé sans elle.'),
+        alert: traverse.status !== 'verified',
+      });
   }
   if (finite(flat.max_local_cut_density_m_per_m2) && finite(flat.cut_density_limit_m_per_m2)) {
     rows.push({

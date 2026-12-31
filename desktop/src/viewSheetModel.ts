@@ -385,12 +385,12 @@ export function projectionSymbol(x: number, y: number, size: number): Projection
   };
 }
 
-export function sheetLayout(sheet: ViewSheet): SheetLayout {
+export function sheetLayout(sheet: ViewSheet, headerLines = 0): SheetLayout {
   const { width_mm: w, height_mm: h, thickness_mm: t } = sheet;
   const scale = faceScale(w, h);
   const s = 1 / scale / UNIT_MM;
   const edge = Math.max(t * s, 2);
-  const face = { x: MARGIN, y: FRAME + 52, width: w * s, height: h * s };
+  const face = { x: MARGIN, y: FRAME + 52 + headerLines * 14, width: w * s, height: h * s };
   const left = { x: face.x + face.width + GAP - edge / 2, y: face.y, width: edge, height: face.height };
   const back = { ...face, x: face.x + face.width + 2 * GAP };
   const top = { x: face.x, y: face.y + face.height + GAP - edge / 2, width: face.width, height: edge };

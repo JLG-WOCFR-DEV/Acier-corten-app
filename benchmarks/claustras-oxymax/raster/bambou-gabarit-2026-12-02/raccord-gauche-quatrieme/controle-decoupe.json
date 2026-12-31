@@ -1,0 +1,22 @@
+{
+  "svg_sha256": "cfc0a2be65d5fd5e3b1a672caf8b851796c56f562dacf55b02adc913124a1a1c",
+  "ajout_mm2": 126.35645228200842,
+  "constats": {
+    "THIN_METAL": 7
+  },
+  "retrait_mm2": 4.854569169361971e-10,
+  "dxf": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.6332328053480593e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      2
+    ],
+    "topology_after": [
+      1,
+      2
+    ]
+  }
+}

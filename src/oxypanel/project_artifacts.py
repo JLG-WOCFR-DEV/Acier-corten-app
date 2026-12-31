@@ -99,7 +99,7 @@ def validate(root, project, sidecars=None, *, sync=False):
         manifest = journal._read(manifest_path)
         inspected = inspect_frozen(journal._safe(root, ref["directory"]))
         if inspected["approval_sha256"] != ref["approval_sha256"] or inspected["revision"] != ref["revision"]:
-            raise InputError("Référence de pièces gelées différente de son contenu")
+            raise InputError("Référence de pièces approuvées différente de son contenu")
         for name, expected in manifest["files"].items():
             add(str(directory / name), expected["sha256"])
     from .workshop_exports import validate_records, verified_archive

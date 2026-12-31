@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from oxypanel import projects, project_creation as creation, project_backup, review_journal as journal
+from oxypanel import composition_library, composition_variants, projects, project_creation as creation, project_backup, review_journal as journal
 from oxypanel.desktop_worker import dispatch
 from oxypanel.model import InputError
 from oxypanel.worker_commands import run
@@ -39,6 +39,20 @@ def bytes_in(root):
     return {str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file() and p.name not in ('.writer.lock','.running.lock')}
 
 
+def kept_composition(tmp_path):
+    svg = tmp_path/'base.svg'
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800">'
+                   '<path fill-rule="evenodd" d="M0 0H900V1800H0Z M45 95H855V1685H45Z"/></svg>',encoding='utf8')
+    root = tmp_path/'composed'
+    projects.new_project(root,svg,{'panel_width_mm':900,'panel_height_mm':1800,'thickness_mm':3})
+    projects.analyze_project(root)
+    card = composition_variants.propose_composition_variants(root,1,family='bamboo',base_seed=1,cane_count=4)['variants'][0]
+    library = tmp_path/'library'
+    entry = composition_library.save_entry(root,1,title='Bambous',parameters=card['parameters'],
+                                           provenance={'source':'atelier','rights':'internal_project'},library_dir=library)
+    return library,entry['id']
+
+
 @pytest.mark.parametrize('operation',sorted(creation.OPERATIONS-creation.MANAGED))
 def test_native_creations_and_restore_replay_one_receipt_without_a_second_project(creation_request,operation,tmp_path):
     creation_request['operation'] = operation
@@ -50,6 +64,10 @@ def test_native_creations_and_restore_replay_one_receipt_without_a_second_projec
         archive = tmp_path/'archive.zip'
         project_backup.backup_project(original,archive)
         creation_request = {'operation':operation,'archive':str(archive),'destination':creation_request['path']}
+    elif operation == 'create_project_from_composition':
+        library,entry = kept_composition(tmp_path)
+        creation_request = {'operation':operation,'entry_id':entry,'destination':creation_request['path'],
+                            'title':'Bambous repris','library_dir':str(library)}
     elif operation != 'new_project':
         rows = read_catalog()['entries']
         key = {'new_project_from_motif':'motif','new_project_from_trial':'trial','new_project_from_preset':'preset'}[operation]
@@ -290,6 +308,39 @@ def test_image_brief_creation_replays_against_the_original_png(tmp_path):
     brief = cutting_workflow.load_project_brief(root)
     assert brief["image_mask"]["original_sha256"] == file_digest(source)
     assert brief["source_sha256"] == file_digest(root / "sources/masque.svg")
+
+
+def test_a_repaired_mask_import_tells_what_the_repair_changed(tmp_path):
+    from PIL import Image, ImageDraw
+    from oxypanel.conformance import default_spec
+
+    source = tmp_path / "masque.png"
+    image = Image.new("L", (1600, 1600), color=255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 1599, 1599), outline=0, width=90)
+    draw.ellipse((600, 600, 1000, 1000), fill=0)  # floating metal: the repair links it to the frame
+    image.save(source)
+    mask = dict(spec=default_spec(), description="Disque", prompt="Masque noir.", target=40, tolerance=20,
+                local_attachments=True)
+    done, _ = call(dict(operation="new_project", path=str(tmp_path / "projet"), source=str(source), image_brief=mask))
+    assert done.returncode == 0, done.stdout
+    assert "Raccords locaux appliqués : cadre déjà présent, 1 pont ajouté" in done.stdout
+
+
+def test_a_mask_cleaned_before_its_trace_is_announced(tmp_path):
+    from PIL import Image, ImageDraw
+    from oxypanel.conformance import default_spec
+
+    source = tmp_path / "masque.png"
+    image = Image.new("L", (400, 400), color=0)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((60, 60, 199, 199), fill=255)
+    draw.rectangle((200, 200, 339, 339), fill=255)  # two openings meeting by one corner: nothing to cut there
+    image.save(source)
+    mask = dict(spec=default_spec(), description="Coins", prompt="Masque noir.", target=75, tolerance=20)
+    done, _ = call(dict(operation="new_project", path=str(tmp_path / "projet"), source=str(source), image_brief=mask))
+    assert done.returncode == 0, done.stdout
+    assert "Image nettoyée avant le tracé : les détails de moins de 3 mm" in done.stdout
 
 
 def test_a_link_the_user_planted_on_the_destination_path_is_refused(tmp_path):

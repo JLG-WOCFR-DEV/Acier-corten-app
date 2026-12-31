@@ -1,0 +1,163 @@
+/* Each meaning has its own lines, outline and letter; colour only comes on top of them. */
+.layer-added {
+  --layer-ink: #1d4ed8;
+}
+.layer-removed {
+  --layer-ink: #b91c1c;
+}
+.layer-protected {
+  --layer-ink: #0f766e;
+}
+.layer-reserve {
+  --layer-ink: #6d28d9;
+}
+.layer-error {
+  --layer-ink: #b91c1c;
+}
+.layer-warning {
+  --layer-ink: #a16207;
+}
+[data-mono] :is(.layer-added, .layer-removed, .layer-protected, .layer-reserve, .layer-error, .layer-warning) {
+  --layer-ink: #000;
+}
+.layer-paper,
+.loupe-paper {
+  fill: #fff;
+}
+.layer-dot {
+  fill: var(--layer-ink);
+}
+/* A dark line over a light one: visible on the metal and in the voids. */
+.layer-line,
+.layer-casing {
+  fill: none;
+  stroke: var(--layer-ink, #000);
+}
+.layer-casing {
+  stroke: #fff;
+}
+.layer-cut path {
+  stroke-linejoin: round;
+}
+.layer-zone,
+.layer-change {
+  stroke: var(--layer-ink);
+}
+.layer-sign {
+  fill: var(--layer-ink);
+  stroke: #fff;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  font-size: var(--font-small);
+  color: var(--text);
+}
+.plan-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.plan-legend li > svg {
+  width: 20px;
+  height: 14px;
+  background: #fff;
+}
+.plan-legend .finding-swatch {
+  fill: #fff;
+  stroke: #ad3c12;
+  stroke-width: 2;
+}
+.plan-legend .finding-swatch.is-error {
+  fill: #ad3c12;
+}
+.plan-legend[data-mono] .finding-swatch {
+  stroke: #000;
+}
+.plan-legend[data-mono] .finding-swatch.is-error {
+  fill: #000;
+}
+.plan-legend .legend-patterns {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.junction-loupe {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: 4px;
+  width: min(11rem, 44cqw);
+  margin: 0;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 4px 14px #0003;
+  overflow: hidden;
+}
+.junction-loupe[data-side='left'] {
+  right: auto;
+  left: 4px;
+}
+.junction-loupe > svg {
+  display: block;
+  width: 100%;
+  height: min(11rem, 44cqw, 50cqh);
+  background: repeating-linear-gradient(45deg, #ddd 0 1px, #f3f3f3 1px 6px);
+}
+.junction-loupe .loupe-metal {
+  fill: var(--drawing-corten);
+}
+.junction-loupe[data-mono] .loupe-metal {
+  fill: #000;
+}
+.junction-loupe .layer-line {
+  --layer-ink: #1d4ed8;
+}
+.junction-loupe[data-mono] .layer-line {
+  --layer-ink: #000;
+}
+.junction-loupe figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  padding: 4px 8px 6px;
+  font-size: var(--font-small);
+  line-height: 1.35;
+}
+.junction-loupe figcaption > :is(span, small) {
+  flex-basis: 100%;
+}
+.junction-loupe strong {
+  font-size: 1.1rem;
+}
+.junction-loupe small {
+  color: var(--text-secondary);
+}
+.app .junction-loupe figcaption button {
+  margin-top: 4px;
+  min-height: 1.7rem;
+  padding: 2px 8px;
+}
+.app .junction-loupe > button {
+  position: absolute;
+  width: 1.7rem;
+  height: 1.7rem;
+  min-height: 0;
+  top: 3px;
+  right: 3px;
+  background: var(--surface-raised);
+}

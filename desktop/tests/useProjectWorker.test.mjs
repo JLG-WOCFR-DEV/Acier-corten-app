@@ -9,6 +9,9 @@ function fixture(overrides = {}) {
     native: true,
     project: {
       data: { path: '/A', journal_context_sha256: 'a'.repeat(64) },
+      latest() {
+        return this.data;
+      },
       capture: () => 'context',
       matches: () => true,
       refreshMetadata: () => true,
@@ -25,6 +28,7 @@ function fixture(overrides = {}) {
       state[key] = typeof value === 'function' ? value(state[key]) : value;
     };
   const callbacks = createProjectWorkerCallbacks(input, {
+    setProgressLine: (value) => (state.progressLine = value),
     setCurrentOperation: (value) => (state.operation = value),
     setManagedCreationInterrupted: (value) => (state.interrupted = value),
   });
@@ -40,6 +44,41 @@ test('worker callbacks capture the current project and prepare an existing journ
   assert.equal(f.state.operation, 'configure');
   assert.equal(f.state.error, '');
   assert.deepEqual(f.state.messages, []);
+});
+test('a request chained after a mutation carries the journal context adopted before the next render', () => {
+  const f = fixture();
+  const rendered = f.input.project.data;
+  const adopted = { path: '/A', journal_context_sha256: 'b'.repeat(64) };
+  // useProject updates its ref on adoption; the rendered `data` field stays stale until React renders.
+  f.input.project.latest = () => adopted;
+  assert.equal(rendered.journal_context_sha256, 'a'.repeat(64));
+  assert.equal(f.callbacks.prepare({ operation: 'analyze', path: '/A' }).expected_context, 'b'.repeat(64));
+});
+test('an accepted action says how it ended, a refused or unlisted one does not', () => {
+  const f = fixture();
+  const end = (operation, response = { project: {} }) => {
+    f.callbacks.start({ operation });
+    f.callbacks.result(response, { operation }, 'captured');
+    return f.state.messages;
+  };
+  assert.deepEqual(end('configure'), ['Réglages enregistrés.']);
+  assert.deepEqual(end('analyze'), ['Analyse terminée.']);
+  assert.deepEqual(end('list_drafts', {}), []);
+  const refused = fixture({ adopt: () => false });
+  refused.callbacks.start({ operation: 'configure' });
+  refused.callbacks.result({ project: {} }, { operation: 'configure' }, 'captured');
+  assert.deepEqual(refused.state.messages, []);
+});
+test('an answer that only names its project never replaces the open one', () => {
+  const f = fixture();
+  f.callbacks.result(
+    { kind: 'SupplierQuestions', project: 'Terrasse' },
+    { operation: 'supplier_questions' },
+    'captured',
+  );
+  assert.deepEqual(f.calls, []);
+  f.callbacks.result({ project: { name: 'Terrasse' } }, { operation: 'open_project' }, 'captured');
+  assert.equal(f.calls.length, 1);
 });
 test('refused snapshot adoption preserves the editable copy and reports why it was retained', () => {
   const f = fixture({ adopt: () => false });
@@ -75,6 +114,8 @@ test('cancelled calculations keep an explicit interruption message and progress 
   for (let index = 0; index < 40; index++) f.callbacks.progress({ message: 'step ' + index });
   assert.equal(f.state.messages.length, 31);
   assert.equal(f.state.messages.at(-1), 'step 39');
+  // A step is told apart from an end, which alone is announced.
+  assert.equal(f.state.progressLine, 'step 39');
 });
 test('creation errors retain recovery paths while journal conflicts do not claim an interrupted creation', () => {
   const f = fixture();
@@ -119,4 +160,26 @@ test('mutating project operations cancel a stale running calculation, read-only 
   });
   assert.equal(refusedCallbacks.result({ project: {} }, { operation: 'configure' }, 'captured'), false);
   assert.equal(refusedCancel, 0);
+});
+
+test('a running search shows its best candidate as a preview, never as a proposal, and clears it when it ends', () => {
+  const preview = { purpose: 'screening_not_verified', panel: 1, preview_svg: '<svg/>' };
+  const payload = { operation: 'search_reinforcements', panel: 1 };
+  const progress = { stage: 'search_reinforcements', message: 'Meilleure piste provisoire affichée' };
+  for (const end of [
+    (callbacks) => callbacks.result({ id: 'proposal-1' }, payload, 'captured'),
+    (callbacks) => callbacks.error({ code: 'cancelled', message: 'Opération annulée' }, payload),
+  ]) {
+    const f = fixture();
+    f.callbacks.progress({ ...progress, search_preview: preview });
+    assert.equal(f.state.livePreview, preview);
+    assert.equal(f.state.proposal, undefined, 'nothing to apply');
+    f.callbacks.progress({ ...progress, message: 'Vérification' });
+    assert.equal(f.state.livePreview, preview, 'a plain message keeps it');
+    f.callbacks.progress({ ...progress, search_preview: null });
+    assert.equal(f.state.livePreview, null, 'the search went back to the original');
+    f.callbacks.progress({ ...progress, search_preview: preview });
+    end(f.callbacks);
+    assert.equal(f.state.livePreview, null);
+  }
 });

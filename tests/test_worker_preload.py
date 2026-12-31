@@ -33,5 +33,6 @@ def test_prepared_worker_exits_when_the_shell_disappears_before_any_request():
 
 def test_a_module_that_fails_to_preload_is_reported_by_the_request_not_the_preparation(monkeypatch):
     monkeypatch.setattr(desktop_worker, "PRELOADED", ("module_that_does_not_exist", "geometry"))
+    monkeypatch.setattr(desktop_worker, "_request_waiting", lambda: False)
     desktop_worker.preload()
     assert "oxypanel.geometry" in sys.modules

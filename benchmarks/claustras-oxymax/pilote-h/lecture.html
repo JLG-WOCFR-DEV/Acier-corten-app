@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quel dessin préférez-vous ? · __LECTEUR__</title>
+<style>
+:root{--ink:#1c1b19;--soft:#625e57;--line:#cfcac1;--accent:#8a3f1f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2ee;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+p{max-width:68ch;margin:0 0 12px}
+.step{color:var(--soft)}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{font-weight:600;padding:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label.card{display:block;background:#fff;border:2px solid var(--line);border-radius:8px;padding:12px;cursor:pointer}
+label.card:has(input:checked),label.other:has(input:checked){border-color:var(--accent)}
+label span{display:flex;gap:8px;align-items:center}
+label.card span{font-weight:600;margin-bottom:8px}
+svg{display:block;width:100%;height:auto;background:#fff}
+path{fill:#1c1b19;fill-rule:evenodd}
+input[type=radio]{accent-color:var(--accent);width:18px;height:18px;margin:0;flex:none}
+.others{display:grid;gap:8px;margin-top:16px}
+label.other{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:8px;padding:12px;cursor:pointer}
+.note{display:block;margin-top:16px}
+textarea{display:block;width:100%;min-height:72px;margin-top:4px;padding:8px;font:inherit;border:1px solid #8b867d;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+button{font:inherit;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:560px){.cards{gap:8px}label.card{padding:8px}}
+</style>
+<main>
+<section id="intro">
+<h1>Quel dessin préférez-vous ?</h1>
+<p>Vous allez voir six planches. Chacune montre quatre versions du même panneau de métal découpé, à la même taille. Le noir est le métal, le blanc est le vide.</p>
+<p>Choisissez celle que vous aimeriez avoir chez vous. Jugez le dessin, pas la solidité. Il n’y a pas de bonne réponse, et vous pouvez répondre « aucune ».</p>
+<p>Répondez seul, sans en parler avec les autres lecteurs avant la fin. Comptez cinq minutes.</p>
+<nav><button class="main" id="start">Commencer</button></nav>
+</section>
+<section id="sheet" hidden>
+<p class="step" id="step" aria-live="polite"></p>
+<fieldset><legend>Votre version préférée</legend><div class="cards" id="cards"></div><div class="others" id="others"></div></fieldset>
+<label class="note">Une remarque ? (facultatif)<textarea id="note" maxlength="500"></textarea></label>
+<nav><button id="back">Planche précédente</button><button class="main" id="next">Planche suivante</button></nav>
+</section>
+<section id="end" hidden>
+<h1 id="done">Merci, c’est terminé</h1>
+<p id="missing"></p>
+<p>Enregistrez vos réponses et remettez le fichier à la personne qui vous a donné cette page. Rien n’est envoyé automatiquement.</p>
+<nav><button id="again">Revoir mes réponses</button><button class="main" id="save">Enregistrer mes réponses</button></nav>
+<p id="saved" role="status"></p>
+</section>
+</main>
+<script>
+const READER = '__LECTEUR__', SHEETS = __PLANCHES__, LETTERS = ['A', 'B', 'C', 'D'];
+const OTHERS = [['aucune', 'Aucune ne me convient'], ['identiques', 'Je ne vois pas de différence']];
+const $ = (id) => document.getElementById(id), KEEP = 'lecture-' + READER;
+let answers = SHEETS.map(() => ({ choix: null, remarque: '' })), at = 0;
+try { const kept = JSON.parse(localStorage.getItem(KEEP)); if (kept?.length === SHEETS.length) answers = kept; } catch {}
+const store = () => { try { localStorage.setItem(KEEP, JSON.stringify(answers)); } catch {} };
+const show = (id) => { for (const s of ['intro', 'sheet', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
+function option(value, text, drawing) {
+  const label = document.createElement('label'), input = document.createElement('input');
+  label.className = drawing ? 'card' : 'other';
+  Object.assign(input, { type: 'radio', name: 'choix', value, checked: answers[at].choix === value });
+  input.onchange = () => { answers[at].choix = value; store(); $('next').disabled = false; };
+  const name = document.createElement('span'); name.append(input, text); label.append(name);
+  if (drawing) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
+    svg.setAttribute('viewBox', '0 0 400 400'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Dessin de la version ' + value);
+    path.setAttribute('d', drawing); svg.append(path); label.append(svg);
+  }
+  return label;
+}
+function sheet() {
+  show('sheet');
+  $('step').textContent = `Planche ${at + 1} sur ${SHEETS.length}`;
+  $('cards').replaceChildren(...SHEETS[at].map((d, i) => option(LETTERS[i], 'Version ' + LETTERS[i], d)));
+  $('others').replaceChildren(...OTHERS.map(([value, text]) => option(value, text)));
+  $('note').value = answers[at].remarque;
+  $('back').disabled = at === 0; $('next').disabled = !answers[at].choix;
+  $('next').textContent = at === SHEETS.length - 1 ? 'Terminer' : 'Planche suivante';
+}
+$('note').oninput = () => { answers[at].remarque = $('note').value; store(); };
+$('start').onclick = () => { at = 0; sheet(); };
+$('back').onclick = () => { at--; sheet(); };
+$('next').onclick = () => {
+  if (++at < SHEETS.length) return sheet();
+  const left = answers.filter((a) => !a.choix).length;
+  $('missing').textContent = left ? `Il manque ${left} réponse(s).` : 'Vous avez répondu aux six planches.';
+  show('end');
+};
+$('again').onclick = () => { at = 0; sheet(); };
+$('save').onclick = () => {
+  const value = { schema_version: 1, kind: 'BlindReadingAnswers', lecteur: READER, reponses: answers };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
+  link.download = `reponses-${READER}.json`; link.click();
+  $('saved').textContent = `Fichier « ${link.download} » enregistré dans vos téléchargements.`;
+};
+</script>
+</html>

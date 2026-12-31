@@ -1,3 +1,4 @@
+import { calculationStages } from '../../calculationProgress.ts';
 import {
   WorkshopPreparation,
   FrozenPiecesInspection,
@@ -5,11 +6,22 @@ import {
   WorkshopPackageInspection,
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
-import { WorkshopDeliverySummary } from './workshopDelivery.ts';
+import { LaserInspection, MetalWidthMap } from './laserZones.ts';
+import { ThresholdOrigins } from './thresholdOrigins.ts';
+import { SheetLot, quoteRecordFields } from './sheetLot.ts';
+import {
+  CouponPhotos,
+  CouponProfileProposal,
+  TrialCoupon,
+  couponExportFields,
+  couponProfileApplyFields,
+  couponReadingFields,
+} from './trialCoupon.ts';
+import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
 import { Schema } from 'effect';
-import { ImportPreview } from './importPreview.ts';
+import { ImageReadings, ImportPreview } from './importPreview.ts';
 import { MotifGaps } from './framing.ts';
 import { ImportCandidate } from './importCandidate.ts';
 import {
@@ -29,18 +41,39 @@ import {
   text,
 } from './primitives.ts';
 import {
+  AiRetouchHandoff,
+  CompositionLibrary,
+  CompositionLibraryEntry,
+  CompositionVariantDerivation,
+  CompositionVariants,
   CorrectionPreview,
   CorrectionProposal,
+  SearchProposal,
   CuttingResume,
   Finding,
   geometryStatus,
+  JunctionVariants,
   manufacturingStatus,
+  FormatPreview,
+  PrivacyMeasurement,
+  PrivacyVariants,
   Roundtrip,
+  SearchPreview,
   SvgCheck,
 } from './geometry.ts';
-import { CaseSummary, qualification, ResultMetrics, View3D, VariantView } from './mechanics.ts';
+import {
+  CaseSummary,
+  MechanicalSolutionsComparison,
+  qualification,
+  ResultMetrics,
+  StabilityCycle,
+  StabilityModes,
+  View3D,
+  VariantView,
+} from './mechanics.ts';
 import {
   DraftList,
+  ProjectDrawing,
   ProjectSnapshot,
   VariantComparison,
   JournalRecovery,
@@ -52,23 +85,6 @@ import { ReviewEpochs } from './reviewJournal.ts';
 import { CuttingReview } from './cuttingReview.ts';
 import { DossierInputState, dossierInputFields } from './dossierInputs.ts';
 import type { WorkerOperation } from './requests.ts';
-
-const amplitudes = Schema.Array(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 })));
-export const StabilityModes = Schema.Struct({
-  run_id: text,
-  qualification: Schema.Literal('experimental'),
-  factors: Schema.Tuple([positive, positive, positive]),
-  points: Schema.Array(Schema.Tuple([finite, finite])).check(Schema.isMinLength(3)),
-  triangles: Schema.Array(Schema.Tuple([natural, natural, natural])).check(Schema.isMinLength(1)),
-  amplitudes: Schema.Tuple([amplitudes, amplitudes, amplitudes]),
-}).check(
-  Schema.makeFilter(
-    (v) =>
-      v.amplitudes.every((a) => a.length === v.points.length) &&
-      v.triangles.every((t) => t.every((i) => i < v.points.length)),
-  ),
-);
-export type StabilityResult = typeof StabilityModes.Type;
 
 const probe = record({ available: Schema.Boolean, detail: Schema.String });
 const solverProbe = record({
@@ -154,27 +170,61 @@ export const ResultChoice = Schema.Union([
     current: Schema.Boolean,
   }),
 ]);
-const PanelChoice = record({
-  index: panel,
-  revision: text,
-  preview_svg: text,
-  mass_kg: nullable(nonnegative),
-  occultation_percent: finite,
-  deflection_mm: nullable(nonnegative),
-  support: nullable(text),
-  laser_count: natural,
-});
 const ComparisonProject = record({
   path: text,
   name: text,
   runs: Schema.Array(ResultChoice),
-  panels: optional(Schema.Array(PanelChoice)),
-  panel_reason: optional(nullable(text)),
+  geometry: optional(
+    record({
+      panels: Schema.Array(
+        record({ panel, svg: text, mass_kg: nonnegative, occlusion_percent: finite, codes: Schema.Array(text) }),
+      ),
+      revision: optional(text),
+      reason: optional(text),
+    }),
+  ),
 });
 const ProjectChoices = record({
   schema_version: Schema.Literal(1),
   kind: Schema.Literal('ProjectResultChoices'),
   projects: Schema.Tuple([ComparisonProject, ComparisonProject]),
+});
+const cuttingSide = record({
+  path: text,
+  name: text,
+  panel,
+  revision: text,
+  panel_width_mm: positive,
+  panel_height_mm: positive,
+  thickness_mm: positive,
+  density_kg_m3: positive,
+  mass_kg: nonnegative,
+  occlusion_percent: finite,
+  cut_length_mm: nonnegative,
+  closed_cut_contours: natural,
+  cutting_findings: natural,
+  svg: text,
+});
+const CuttingComparison = record({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CuttingComparison'),
+  sides: Schema.Tuple([cuttingSide, cuttingSide]),
+  limits: Schema.Array(
+    record({
+      key: Schema.Literals(['bridges', 'holes', 'borders', 'long_bridges']),
+      a: nullable(finite),
+      b: nullable(finite),
+    }),
+  ),
+  same_rules: Schema.Boolean,
+  difference: nullable(
+    record({
+      added_svg: Schema.String,
+      removed_svg: Schema.String,
+      added_metal_mm2: nonnegative,
+      removed_metal_mm2: nonnegative,
+    }),
+  ),
 });
 const ProjectComparison = record({
   schema_version: Schema.Literal(1),
@@ -182,6 +232,8 @@ const ProjectComparison = record({
   results: Schema.Tuple([ResultChoice, ResultChoice]),
   compatible: Schema.Boolean,
   differences: Schema.Array(Schema.String),
+  conflicts: optional(Schema.Array(record({ key: text, a: Schema.Json, b: Schema.Json }))),
+  normal_peak_delta_mm: optional(nullable(finite)),
   delta_b_minus_a: nullable(
     record({
       mass_kg: finite,
@@ -269,6 +321,7 @@ export const ResponseContracts = {
   accept_cutting_review: ProjectSnapshot,
   doctor: Diagnosis,
   list_drafts: DraftList,
+  project_drawing: ProjectDrawing,
   motif_catalog: MotifCatalog,
   generate_local_svg: Schema.Struct({
     failure: nullable(text),
@@ -303,7 +356,11 @@ export const ResponseContracts = {
   }),
   project_result_choices: ProjectChoices,
   compare_project_results: ProjectComparison,
+  compare_cuttings: CuttingComparison,
   duplicate_project: ProjectSnapshot,
+  preview_format: FormatPreview,
+  propose_privacy_variants: PrivacyVariants,
+  apply_privacy_variant: ProjectSnapshot,
   backup_project: record(backupFields),
   restore_project: record({
     ...backupFields,
@@ -336,14 +393,16 @@ export const ResponseContracts = {
   resolve_command: ProjectSnapshot,
   save_settings_draft: SaveDraft,
   dismiss_settings_draft: record({ dismissed: text }),
+  stability_cycle: StabilityCycle,
+  stability_modes: StabilityModes,
   view_3d: View3D,
   configure: ProjectSnapshot,
   set_import_framing: ProjectSnapshot,
+  straighten_photo: ProjectSnapshot,
   motif_gaps: MotifGaps,
   analyze: ProjectSnapshot,
   prepare_import_candidate: ImportCandidate,
   apply_import_candidate: ProjectSnapshot,
-  stability_modes: StabilityModes,
   calculate: ProjectSnapshot,
   inspect_workshop_preparation: WorkshopPreparation,
   freeze_workshop_pieces: ProjectSnapshot,
@@ -356,6 +415,22 @@ export const ResponseContracts = {
   cancel_workshop_export: ProjectSnapshot,
   inspect_workshop_exports: WorkshopExports,
   declare_workshop_sent: ProjectSnapshot,
+  record_supplier_response: ProjectSnapshot,
+  inspect_laser_zones: LaserInspection,
+  inspect_metal_width_map: MetalWidthMap,
+  threshold_origins: ThresholdOrigins,
+  restore_workshop_rule: ProjectSnapshot,
+  supplier_questions: SupplierQuestions,
+  describe_sheet_lot: SheetLot,
+  record_supplier_quote: record({ ...quoteRecordFields, project_snapshot: ProjectSnapshot }),
+  prepare_trial_coupon: TrialCoupon,
+  export_trial_coupon: record({ ...couponExportFields, project_snapshot: ProjectSnapshot }),
+  record_coupon_reading: record({ ...couponReadingFields, project_snapshot: ProjectSnapshot }),
+  propose_coupon_profile_update: CouponProfileProposal,
+  apply_coupon_profile_update: record({ ...couponProfileApplyFields, project_snapshot: ProjectSnapshot }),
+  add_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
+  withdraw_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
+  view_coupon_photos: CouponPhotos,
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,
   export_review: record({ directory: text, index: text, files: natural, purpose: Schema.Literal('dossier de revue') }),
@@ -391,6 +466,11 @@ export const ResponseContracts = {
     downgraded_stock_references: optional(Schema.Array(text)),
     project_snapshot: ProjectSnapshot,
   }),
+  apply_supplier_rules: record({
+    ...workshopResponseFields,
+    downgraded_stock_references: optional(Schema.Array(text)),
+    project_snapshot: ProjectSnapshot,
+  }),
   rename_variant_study: ProjectSnapshot,
   variant_names_history: ProjectSnapshot,
   duplicate_variant_study: ProjectSnapshot,
@@ -408,6 +488,25 @@ export const ResponseContracts = {
   variant_comparison: VariantComparison,
   propose_correction: CorrectionProposal,
   preview_correction: CorrectionPreview,
+  measure_privacy: record({
+    schema_version: Schema.Literal(2),
+    purpose: Schema.Literal('geometric_privacy_sightlines'),
+    measurement: PrivacyMeasurement,
+    recorded_revision: text,
+    project_snapshot: ProjectSnapshot,
+  }),
+  compare_mechanical_solutions: MechanicalSolutionsComparison,
+  propose_composition_variants: CompositionVariants,
+  derive_composition_variant: CompositionVariantDerivation,
+  save_composition_library_entry: CompositionLibraryEntry,
+  list_composition_library: CompositionLibrary,
+  create_project_from_composition: ProjectSnapshot,
+  propose_junction_variants: JunctionVariants,
+  prepare_ai_retouch_handoff: AiRetouchHandoff,
+  reinsert_ai_retouch: CorrectionProposal,
+  repair_finding: CorrectionProposal,
+  search_reinforcements: SearchProposal,
+  suggest_readings: ImageReadings,
   preview_import: ImportPreview,
   apply_correction: ProjectSnapshot,
   undo: ProjectSnapshot,
@@ -432,9 +531,8 @@ export const ResponseContracts = {
 
 export const WorkerProgress = Schema.Union([
   record({
-    stage: Schema.Literal('calculation'),
+    stage: Schema.Literals(['calculation', ...calculationStages]),
     message: text,
-    phase: Schema.optional(Schema.Literals(['mesh', 'solver', 'fields', 'reuse'])),
   }),
   record({
     stage: Schema.Literal('study-level'),
@@ -449,5 +547,15 @@ export const WorkerProgress = Schema.Union([
     variant_count: integer,
     level: nullable(integer),
   }),
-  record({ stage: Schema.Literals(Object.keys(ResponseContracts) as WorkerOperation[]), message: text }),
+  record({
+    stage: Schema.Literal('search_reinforcements'),
+    message: text,
+    search_preview: optional(nullable(SearchPreview)),
+  }),
+  record({
+    stage: Schema.Literals(
+      (Object.keys(ResponseContracts) as WorkerOperation[]).filter((name) => name !== 'search_reinforcements'),
+    ),
+    message: text,
+  }),
 ]);

@@ -6,6 +6,7 @@ import math
 from shapely.affinity import affine_transform
 from shapely.geometry import box
 
+from .geometry import surfaces
 from .mechanical_case import strict
 from .model import InputError, Settings
 from .site_conditions import check_embedment
@@ -78,7 +79,7 @@ def source_box(info):
         return 0, 0, info["width"], info["height"]
     if info.get("status") == "known" and info.get("format") == "svg" and info.get("viewport"):
         return tuple(info["viewport"])
-    raise InputError("Cadrage disponible pour une image PNG/JPEG ou un SVG lisible.", code="raster_invalid")
+    raise InputError("Cadrage disponible pour une image PNG, JPEG ou WebP, ou un SVG lisible.", code="raster_invalid")
 
 
 def mapping(info, settings, framing):
@@ -133,7 +134,15 @@ def transform(geometry, mapping_record, settings):
     plate = box(0, 0, settings.width_mm, settings.panel_height_mm)
     if mapping_record.get("framing", {}).get("options", {}).get("motif") == "cut":
         return plate.difference(transformed)
-    return transformed.intersection(plate)
+    return surfaces(transformed.intersection(plate))
+
+
+def read_framed(traced, info, settings, framing):
+    """The drawing traced from an image, placed on the plate, with its mapping."""
+    from .svg import read_svg
+
+    record = mapping(info, settings, framing)
+    return transform(read_svg(traced, info["width"], info["height"], 0.001), record, settings), record
 
 
 def set_framing(root, expected_updated_utc, expected_source_sha256, options, dimensions):

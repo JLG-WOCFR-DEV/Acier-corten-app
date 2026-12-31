@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculateSelfWeight, decodeWeightModel, weightSettingsError, weightSupports } from '../src/selfWeight.ts';
+import { calculateSelfWeight, decodeWeightModel, matchesProjectPanel, weightSettingsError, weightSupports } from '../src/selfWeight.ts';
 import { createWeightResources, decodeCalculationBytes } from '../src/services/selfWeightResources.ts';
 import { gzipSync } from 'node:zlib';
 import { solidGeometry, resultGeometry } from '../src/plateGeometry.ts';
@@ -13,6 +13,16 @@ const model = decodeWeightModel(raw, entry);
 const settings = { thickness: 3, density: 7850, inclination: 90, support: 'clamped_perimeter' };
 const close = (a, b, tolerance = 1e-9) =>
   assert.ok(Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(a), Math.abs(b)), `${a} ≠ ${b}`);
+
+test('a project preview uses exactly the analysed piece of the catalogue triptych', () => {
+  const motif = catalog.entries.find((row) => row.id === 'preset-triptych');
+  const raw = JSON.parse(readFileSync(new URL('../public/browser-mechanics/preset-triptych.json', import.meta.url)));
+  const triptych = decodeWeightModel(raw, motif);
+  const hash = triptych.panels[1].geometry_sha256;
+  assert.ok(matchesProjectPanel(triptych, { index: 2, hash }));
+  for (const selection of [{ index: 1, hash }, { index: 4, hash }, { index: 2, hash: '0'.repeat(64) }])
+    assert.equal(matchesProjectPanel(triptych, selection), false);
+});
 
 test('compressed delivery preserves every JSON byte and handles host-side decompression', async () => {
   const source = readFileSync(new URL('../public/browser-mechanics/preset-solid.json', import.meta.url));

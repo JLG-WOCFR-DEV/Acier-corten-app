@@ -1,0 +1,49 @@
+{
+  "before": {
+    "sha256": "c8b64c1a7d663309b0a02ff1556f045f08ebd1c5fbdbee30521b199783578d93",
+    "status": "review_required",
+    "findings": {
+      "CUTOUT_TIP": 4,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 8
+    },
+    "measured_or_identified_necks": 0,
+    "metal_components": 1,
+    "open_area_percent": 68.08095377240096,
+    "max_density_m_per_m2": 51.20346523841724,
+    "density_limit_m_per_m2": 60.0,
+    "cut_length_mm": 7283.64938281703
+  },
+  "after": {
+    "sha256": "b49a1d2ba22d44d1601ff60677555b97c0e48e68dae95ccb43321b7cd400f21d",
+    "status": "review_required",
+    "findings": {
+      "THIN_METAL": 7
+    },
+    "measured_or_identified_necks": 0,
+    "metal_components": 1,
+    "open_area_percent": 49.564833780284964,
+    "max_density_m_per_m2": 55.15451372071956,
+    "density_limit_m_per_m2": 60.0,
+    "cut_length_mm": 7980.636317097472
+  },
+  "added_background_mm2": 29683.71813913387,
+  "removed_mm2": 57.926151748151284,
+  "added_within_9_9_mm_of_motif_mm2": 1.172340053459617e-09,
+  "missing_required_metal_mm2": 0.0,
+  "area_tolerance_mm2": 1e-06,
+  "dxf_roundtrip": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.633232807313657e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      2
+    ],
+    "topology_after": [
+      1,
+      2
+    ]
+  }
+}

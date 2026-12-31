@@ -50,6 +50,9 @@
   color: var(--on-action);
   border-color: var(--action);
 }
+.framing-modes .framing-straighten {
+  margin-inline-start: auto;
+}
 .framing-body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

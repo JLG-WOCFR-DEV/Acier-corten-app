@@ -11,7 +11,9 @@ files in desktop/public/materials:
 
 The HDR environments are copied unchanged.
 
-    .venv/bin/python scripts/build_material_textures.py SOURCE_FOLDER
+    .venv/bin/python scripts/build_material_textures.py SOURCE_FOLDER [LAYER ...]
+
+Named layers alone are rebuilt; the others and the environments keep their files.
 """
 import hashlib
 import json
@@ -26,7 +28,7 @@ TARGET = ROOT / "desktop/public/materials"
 SIZE, DATA_SIZE = 1024, 512
 
 # Layer → (source asset, files relative to the source folder). A missing metalness map is a
-# dielectric (0); rust_coarse_01 ships no height map, its ambient occlusion stands in for it.
+# dielectric (0).
 LAYERS = {
     "millscale": ("ambientCG Metal046B", {
         "color": "Metal046B/Metal046B_1K-JPG_Color.jpg",
@@ -41,10 +43,11 @@ LAYERS = {
         "height": "Rust007/Rust007_1K-JPG_Displacement.jpg",
         "roughness": "Rust007/Rust007_1K-JPG_Roughness.jpg",
     }),
-    "rust": ("Poly Haven rust_coarse_01", {
-        "color": "rust_coarse_01/rust_coarse_01_diff_1k.jpg",
-        "normal": "rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
-        "arm": "rust_coarse_01/rust_coarse_01_arm_1k.jpg",
+    "rust": ("ambientCG Rust009", {
+        "color": "Rust009/Rust009_1K-JPG_Color.jpg",
+        "normal": "Rust009/Rust009_1K-JPG_NormalGL.jpg",
+        "height": "Rust009/Rust009_1K-JPG_Displacement.jpg",
+        "roughness": "Rust009/Rust009_1K-JPG_Roughness.jpg",
     }),
     "patina": ("ambientCG Rust004", {
         "color": "Rust004/Rust004_1K-JPG_Color.jpg",
@@ -61,7 +64,7 @@ LAYERS = {
         "metalness": "Metal009/Metal009_1K-JPG_Metalness.jpg",
     }),
 }
-HDRI = {"studio": "hdri/monochrome_studio_03_1k.hdr", "overcast": "hdri/farmland_overcast_1k.hdr"}
+HDRI = {"studio": "hdri/monochrome_studio_03_1k.hdr"}
 
 
 def square(path, mode, size):
@@ -74,9 +77,6 @@ def square(path, mode, size):
 def channel(source, files, name):
     if name in files:
         return square(source / files[name], "L", DATA_SIZE)
-    if "arm" in files:
-        arm = square(source / files["arm"], "RGB", DATA_SIZE).split()
-        return {"height": arm[0], "roughness": arm[1], "metalness": arm[2]}[name]
     return Image.new("L", (DATA_SIZE, DATA_SIZE), 0)
 
 
@@ -84,10 +84,12 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def main(source):
+def main(source, only=()):
     TARGET.mkdir(parents=True, exist_ok=True)
-    manifest = {"layers": {}, "hdri": {}}
+    manifest = json.loads((TARGET / "manifest.json").read_text()) if only else {"layers": {}, "hdri": {}}
     for layer, (asset, files) in LAYERS.items():
+        if only and layer not in only:
+            continue
         outputs = {
             "color": TARGET / f"{layer}-color.webp",
             "normal": TARGET / f"{layer}-normal.jpg",
@@ -102,7 +104,7 @@ def main(source):
             "sources": {key: digest(source / path) for key, path in files.items()},
             "outputs": {key: {"file": path.name, "sha256": digest(path)} for key, path in outputs.items()},
         }
-    for name, path in HDRI.items():
+    for name, path in () if only else HDRI.items():
         output = TARGET / f"{name}.hdr"
         shutil.copyfile(source / path, output)
         manifest["hdri"][name] = {"source": Path(path).name, "sha256": digest(output)}
@@ -112,6 +114,6 @@ def main(source):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2 or set(sys.argv[2:]) - set(LAYERS):
         raise SystemExit(__doc__)
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), sys.argv[2:])

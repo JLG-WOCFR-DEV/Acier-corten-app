@@ -140,7 +140,8 @@ export default function ViewSheet({
     return <p role="status">Aucun contour de métal à représenter pour ce panneau.</p>;
   }
 
-  const layout = sheetLayout(sheet);
+  const profileLines = stiffeners?.profile.match(/.{1,60}(?:\s|$)|.{1,60}/gu) ?? [];
+  const layout = sheetLayout(sheet, stiffeners ? profileLines.length + 1 : 0);
   const { face, left, top, back, s } = layout;
   const strips = sheet.sections.map((cut, index) => ({ cut, letter: LETTERS[index], ...layout.sections[index] }));
   const detail = sheet.detail;
@@ -253,27 +254,6 @@ export default function ViewSheet({
             );
           })}
 
-          {stiffeners && (
-            <g className="sheet-stiffener">
-              {stiffeners.heights_mm.map((at, index) => {
-                const y = face.y + (h - at) * s;
-                return (
-                  <g key={at}>
-                    <line x1={face.x - 10} y1={y} x2={face.x + face.width + 10} y2={y} />
-                    <line x1={back.x - 10} y1={y} x2={back.x + back.width + 10} y2={y} />
-                    {/* Only the label fits between the face and the left edge; heights go in the note. */}
-                    <text x={face.x + face.width + 12} y={y + 4}>
-                      T{index + 1}
-                    </text>
-                  </g>
-                );
-              })}
-              <text x={face.x} y={face.y - 12}>
-                Traverses {stiffeners.heights_mm.map((at, i) => `T${i + 1} ${formatMm(at)}`).join(', ')} mm du bas :{' '}
-                {stiffeners.profile} (provisoire, liaison sans jeu supposée)
-              </text>
-            </g>
-          )}
           <Strip intervals={sheet.top} along={(x) => face.x + x * s} box={top} horizontal />
           <text className="sheet-title" x={top.x + top.width + 10} y={top.y + top.height / 2 + 4}>
             Dessus
@@ -303,6 +283,32 @@ export default function ViewSheet({
             fillRule="evenodd"
             transform={`translate(${back.x} ${back.y}) scale(${s})`}
           />
+
+          {stiffeners && (
+            <g className="sheet-stiffener">
+              {stiffeners.heights_mm.map((at, index) => {
+                const y = face.y + (h - at) * s;
+                return (
+                  <g key={at}>
+                    <line x1={face.x - 10} y1={y} x2={face.x + face.width + 10} y2={y} />
+                    <line x1={back.x - 10} y1={y} x2={back.x + back.width + 10} y2={y} />
+                    <text x={face.x + face.width + 12} y={y + 4}>
+                      T{index + 1}
+                    </text>
+                  </g>
+                );
+              })}
+              <text x={face.x} y={layout.frame.y + 16}>
+                Traverses {stiffeners.heights_mm.map((at, i) => `T${i + 1} ${formatMm(at)}`).join(', ')} mm du bas
+                {' (provisoire, liaison sans jeu supposée)'}
+                {profileLines.map((line, index) => (
+                  <tspan key={index} x={face.x} dy={14}>
+                    {line.trim()}
+                  </tspan>
+                ))}
+              </text>
+            </g>
+          )}
 
           {strips.map(({ cut, letter, sx, box: strip }) => (
             <g key={letter}>

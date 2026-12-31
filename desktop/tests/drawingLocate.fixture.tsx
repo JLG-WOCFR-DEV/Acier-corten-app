@@ -23,7 +23,7 @@ function Fixture() {
         findings={FINDINGS}
         onFinding={(finding) => setSelection(finding && { value: finding as Finding })}
         selectedFinding={selection?.value}
-        locateRequest={selection}
+        locateRequest={selection?.reveal ? selection : null}
         correctionOverlay={() => null}
         correctionsActive={false}
         onLeaveCorrection={nothing}

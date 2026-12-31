@@ -125,12 +125,24 @@ export default function SoftwarePlate3D({ data, amplification }: { data: ViewDat
             onChange={(e) => setRotation([rotation[0], (Number(e.target.value) * Math.PI) / 180])}
           />
         </label>
+        <label>
+          Inclinaison{' '}
+          <input
+            aria-label="Inclinaison 3D"
+            type="range"
+            min={-90}
+            max={90}
+            value={(rotation[0] * 180) / Math.PI}
+            onChange={(e) => setRotation([(Number(e.target.value) * Math.PI) / 180, rotation[1]])}
+          />
+        </label>
       </div>
       <canvas
         ref={canvas}
         width={1000}
         height={760}
-        aria-label="Tôle en 3D sans WebGL : glisser pour tourner"
+        role="img"
+        aria-label="Tôle en 3D sans WebGL"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = [e.clientX, e.clientY, ...rotation];

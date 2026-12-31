@@ -9,8 +9,12 @@ import type { WorkerTransport, WorkerData } from './workerSession';
 import { svgImage } from './workbench/display';
 import './importPreview.css';
 import FindingMarkers from './FindingMarkers';
-import { cuttingFindingTitle } from './cuttingPrompt';
+import { cuttingFindingTitle } from './cuttingFindings';
+import RepairImages from './cutting/RepairImages';
 import { findingMessage, findingSummary } from './journeyMessages';
+import ImageReadings from './ImageReadings';
+import { readingDoubtNotice } from './imageReading';
+import { maskRepairNotice } from './maskRepair';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
 type Data = Record<string, any>;
@@ -34,7 +38,7 @@ export default function ImportPreviewDialog({
   config: Data;
   panel: number;
   setPanel: (panel: number) => void;
-  edit: (section: string, key: string, value: number | boolean) => void;
+  edit: (section: string, key: string, value: number | boolean | string) => void;
   busy: boolean;
   onClose: () => void;
   previewTransport?: WorkerTransport;
@@ -90,7 +94,11 @@ export default function ImportPreviewDialog({
   const current = useRef({ identity, busy });
   current.current = { identity, busy };
   const visible = !busy && result?.identity === identity ? result.value : null;
+  const repairNotice = maskRepairNotice(visible?.mask_repair, visible?.mm_per_pixel ?? 0);
+  const doubtNotice = readingDoubtNotice(visible?.reading_doubt);
   const issue = !busy && failure?.identity === identity ? operationIssue(failure.error) : null;
+  // The preview has already refused the values shown: its notice and the marked field say which.
+  const refused = !candidate && issue?.code === 'schema';
   const raster = data.input_metadata?.format === 'raster';
   useEffect(() => {
     const node = dialog.current!;
@@ -302,6 +310,7 @@ export default function ImportPreviewDialog({
                       findings={checkedPanel.findings}
                       width={checkedSettings.panel_width_mm}
                       height={checkedSettings.panel_height_mm}
+                      zoom={zoom}
                       selected={selectedFinding}
                       onSelect={setSelectedFinding}
                     />
@@ -322,6 +331,16 @@ export default function ImportPreviewDialog({
               </div>
             )}
           </div>
+          {doubtNotice && (
+            <p className="import-reading-doubt" role="alert">
+              {doubtNotice}
+            </p>
+          )}
+          {repairNotice && (
+            <p className="helper" role="note">
+              {repairNotice}
+            </p>
+          )}
           {visible && !candidate && (
             <p className="helper">
               {visible.settings.panel_width_mm} × {visible.settings.panel_height_mm} mm · Aperçu non appliqué
@@ -353,12 +372,38 @@ export default function ImportPreviewDialog({
                     : findingMessage(selectedFinding.code).next}
                 </p>
               )}
+              {raster && checkedSettings && checkedPanel.preview_svg && (
+                <RepairImages
+                  panel={{
+                    width_mm: checkedSettings.panel_width_mm,
+                    height_mm: checkedSettings.panel_height_mm,
+                    bridge_mm: checkedSettings.ligament_alert_mm,
+                    hole_mm: checkedSettings.hole_alert_mm,
+                  }}
+                  svg={checkedPanel.preview_svg}
+                  findings={checkedPanel.findings}
+                  disabled={busy}
+                />
+              )}
             </section>
           )}
-          {error && <IssueNotice alert issue={operationIssue(error)} />}
+          {error && !refused && <IssueNotice alert issue={operationIssue(error)} />}
         </section>
         {raster && (
           <fieldset disabled={busy} className="import-preview-controls" aria-label="Réglages du motif">
+            <ImageReadings
+              path={data.path}
+              sourceSha256={data.project.source.sha256}
+              settings={config.settings}
+              raster={config.raster}
+              identity={base}
+              transport={previewTransport}
+              choose={(reading) => {
+                edit('raster', 'reading', reading.reading);
+                edit('raster', 'threshold', reading.threshold);
+                edit('raster', 'invert', reading.invert);
+              }}
+            />
             <RasterPreviewControls
               raster={config.raster}
               tolerance={config.settings.tolerance_mm}
@@ -407,7 +452,7 @@ export default function ImportPreviewDialog({
           {returnTo === 'cutting' ? 'Revenir à la découpe' : 'Revenir au motif'}
         </button>
         {perform && (
-          <button disabled={busy} onClick={() => void prepareCandidate()}>
+          <button disabled={busy || refused} onClick={() => void prepareCandidate()}>
             <ActionIcon name="check" />
             Contrôler tous les panneaux
           </button>

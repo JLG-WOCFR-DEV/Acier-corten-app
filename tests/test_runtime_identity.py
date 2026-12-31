@@ -61,8 +61,9 @@ def test_desktop_path_requires_tracked_binary(tmp_path, monkeypatch):
     from oxypanel.mechanical_case import file_digest
     _, root = release(tmp_path, 1)
     running(monkeypatch, root)
-    binary = root/'bin/acier-corten-desktop.bin'
-    binary.parent.mkdir(); binary.write_text('desktop')
+    binary = root / 'bin/acier-corten-desktop.bin'
+    binary.parent.mkdir()
+    binary.write_text('desktop')
     manifest = root/'release.json'
     proof = json.loads(manifest.read_text())
     proof['desktop_binary'] = True

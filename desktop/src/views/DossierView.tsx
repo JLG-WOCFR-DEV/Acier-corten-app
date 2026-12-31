@@ -5,9 +5,15 @@ import { ActionIcon } from '../ActionIcon';
 import type { CuttingReadiness } from '../cuttingReadiness';
 import type { Data } from '../workbench/types';
 import DossierQuantities from '../DossierQuantities';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import DossierChoices from '../DossierChoices';
+import ScreenBoundary from '../ScreenBoundary';
 import DossierReview, { type DossierItem } from '../DossierReview';
+
+const SupplierQuestions = lazy(() => import('../SupplierQuestions'));
+const TrialCoupon = lazy(() => import('../TrialCoupon'));
+const SheetLot = lazy(() => import('../SheetLot'));
+const DecisionSheetPanel = lazy(() => import('../DecisionSheetPanel'));
 
 export default function DossierView({
   data,
@@ -16,6 +22,7 @@ export default function DossierView({
   packagePanelsReady,
   packageQuantity,
   packageQuantityReady,
+  packageQuantityInvalid = false,
   quantityIssue,
   setPackageQuantity,
   onCutting,
@@ -34,6 +41,7 @@ export default function DossierView({
   packagePanelsReady: boolean;
   packageQuantity: number;
   packageQuantityReady: boolean;
+  packageQuantityInvalid?: boolean;
   quantityIssue: string;
   setPackageQuantity: (value: number) => void;
   onCutting: (panel?: number) => void;
@@ -44,14 +52,14 @@ export default function DossierView({
   busy: boolean;
   unsaved?: boolean;
   perform?: (payload: Data) => Promise<Data | undefined>;
-  onQuantityDraftChange?: (dirty: boolean) => void;
+  onQuantityDraftChange?: (dirty: boolean, invalid: boolean) => void;
 }) {
   const [quantityDirty, setQuantityDirty] = useState(false);
   const [choicesDirty, setChoicesDirty] = useState(false);
   const quantityChanged = useCallback(
-    (dirty: boolean) => {
+    (dirty: boolean, invalid: boolean) => {
       setQuantityDirty(dirty);
-      onQuantityDraftChange(dirty);
+      onQuantityDraftChange(dirty, invalid);
     },
     [onQuantityDraftChange],
   );
@@ -75,13 +83,24 @@ export default function DossierView({
     packagePanelsReady,
     packageQuantityReady,
     data.panels?.reduce((sum: number, panel: Data) => sum + (panel.findings?.length ?? 0), 0) ?? 0,
+    packageQuantityInvalid,
   );
   return (
     <section className="dossier-view" aria-labelledby="dossier-title" data-dossier="review-export">
       <header>
-        <h1 id="dossier-title">Dossier atelier</h1>
+        <h2 id="dossier-title">Dossier atelier</h2>
         <p>Fichiers pour revue et devis.</p>
       </header>
+      {data.decision_sheet && (
+        <Suspense fallback={null}>
+          <DecisionSheetPanel
+            sheet={data.decision_sheet}
+            onCutting={onCutting}
+            onWorkshop={onWorkshop}
+            onMechanics={onMechanics}
+          />
+        </Suspense>
+      )}
       {perform && (
         <WorkshopDelivery
           key={'delivery-' + data.path}
@@ -91,6 +110,42 @@ export default function DossierView({
           unsaved={unsaved || quantityDirty || choicesDirty}
           perform={perform}
         />
+      )}
+      {perform && native && (
+        <ScreenBoundary shows={data.path + data.journal_context_sha256}>
+          <Suspense fallback={null}>
+            <SupplierQuestions
+              key={'questions-' + data.path + data.journal_context_sha256}
+              path={data.path}
+              busy={busy}
+              unsaved={unsaved}
+              perform={perform}
+              onWorkshop={() => onWorkshop('workshop')}
+            />
+            <TrialCoupon
+              key={'coupon-' + data.path}
+              path={data.path}
+              revision={data.project.active_revision}
+              coupons={data.project.coupons ?? []}
+              photos={data.project.coupon_photos ?? []}
+              busy={busy}
+              unsaved={unsaved || !!data.project.dirty}
+              perform={perform}
+            />
+            <SheetLot
+              key={'lot-' + data.path}
+              path={data.path}
+              revision={data.project.active_revision}
+              coupons={data.project.coupons ?? []}
+              basis={JSON.stringify([data.dossier_inputs?.etag, data.project.mechanical])}
+              quotes={data.project.supplier_quotes ?? []}
+              quantitiesPending={quantityDirty}
+              busy={busy}
+              unsaved={unsaved || !!data.project.dirty}
+              perform={perform}
+            />
+          </Suspense>
+        </ScreenBoundary>
       )}
       <div className="dossier-grid">
         <section aria-labelledby="dossier-pieces-title">

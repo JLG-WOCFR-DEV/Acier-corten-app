@@ -1,6 +1,7 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WorkbenchPreview } from '../src/views/WorkbenchPreview';
+import { WorkspaceBar } from '../src/shell/WorkspaceBar';
 import { overviewMotif } from '../src/platesPreview';
 import { svgImage } from '../src/workbench/display';
 import type { Data } from '../src/workbench/types';
@@ -68,15 +69,21 @@ function Fixture() {
           <option value="dark">Sombre</option>
         </select>
       </label>
+      <WorkspaceBar
+        title={data.project.name}
+        status={{ text: 'Révision conservée', warning: false }}
+        panels={settings.panels}
+        panel={panel}
+        setPanel={setPanel}
+        view={view}
+        setView={setView}
+      />
       <WorkbenchPreview
         mode="geometry"
-        proposal={null}
-        showProposal={false}
         data={data}
         unsaved={false}
         settings={settings}
         panel={panel}
-        setPanel={setPanel}
         setFinding={noop}
         view={view}
         setView={setView}
@@ -92,6 +99,7 @@ function Fixture() {
         selected={selected}
         catalogueSource={undefined}
         showDifferences={false}
+        setShowDifferences={noop}
         differences={null}
         finding={null}
         correctionsOpen={false}

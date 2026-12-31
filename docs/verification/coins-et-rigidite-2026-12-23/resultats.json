@@ -1,0 +1,211 @@
+[
+ {
+  "id": "68614",
+  "largeur_photo_px": 500,
+  "contrainte_pourcent": 39,
+  "etendue_pourcent": [
+   38,
+   40
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   38,
+   40
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "review",
+  "constats": [
+   "EDGE_GAP",
+   "CANTILEVER"
+  ],
+  "analyse_s": 4.2
+ },
+ {
+  "id": "4061f",
+  "largeur_photo_px": 500,
+  "contrainte_pourcent": 79,
+  "etendue_pourcent": [
+   72,
+   81
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   74,
+   84
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "ok",
+  "constats": [],
+  "analyse_s": 3.2
+ },
+ {
+  "id": "f5886",
+  "largeur_photo_px": 500,
+  "contrainte_pourcent": 346,
+  "etendue_pourcent": [
+   288,
+   449
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   277,
+   383
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "blocked",
+  "constats": [
+   "WIND_YIELD"
+  ],
+  "analyse_s": 4.1
+ },
+ {
+  "id": "fff97",
+  "largeur_photo_px": 1024,
+  "contrainte_pourcent": 109,
+  "etendue_pourcent": [
+   105,
+   111
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   105,
+   112
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "blocked",
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "analyse_s": 3.7
+ },
+ {
+  "id": "e74ba",
+  "largeur_photo_px": 1024,
+  "contrainte_pourcent": 53,
+  "etendue_pourcent": [
+   51,
+   55
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   50,
+   55
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "ok",
+  "constats": [],
+  "analyse_s": 3.9
+ },
+ {
+  "id": "5118f",
+  "largeur_photo_px": 500,
+  "contrainte_pourcent": 90,
+  "etendue_pourcent": [
+   87,
+   101
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   86,
+   95
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "review",
+  "constats": [
+   "EDGE_GAP",
+   "CORNER_PLACEMENT"
+  ],
+  "analyse_s": 3.6
+ },
+ {
+  "id": "2fb9c",
+  "largeur_photo_px": 750,
+  "contrainte_pourcent": 116,
+  "etendue_pourcent": [
+   116,
+   123
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   117,
+   125
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "blocked",
+  "constats": [
+   "WIND_YIELD"
+  ],
+  "analyse_s": 3.7
+ },
+ {
+  "id": "6a80e",
+  "largeur_photo_px": 750,
+  "contrainte_pourcent": 141,
+  "etendue_pourcent": [
+   140,
+   144
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   137,
+   146
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "blocked",
+  "constats": [
+   "WIND_YIELD"
+  ],
+  "analyse_s": 3.3
+ },
+ {
+  "id": "6682f",
+  "largeur_photo_px": 750,
+  "contrainte_pourcent": 215,
+  "etendue_pourcent": [
+   213,
+   227
+  ],
+  "placements_sans_metal_continu": 0,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   211,
+   227
+  ],
+  "tirages_sans_metal_continu": 0,
+  "rigidite": "blocked",
+  "constats": [
+   "WIND_YIELD"
+  ],
+  "analyse_s": 11.8
+ },
+ {
+  "id": "16a0f",
+  "largeur_photo_px": 800,
+  "contrainte_pourcent": null,
+  "etendue_pourcent": [
+   266,
+   null
+  ],
+  "placements_sans_metal_continu": 8,
+  "tirages": 32,
+  "tirages_etendue_pourcent": [
+   264,
+   2533
+  ],
+  "tirages_sans_metal_continu": 21,
+  "rigidite": "blocked",
+  "constats": [
+   "NO_LOAD_PATH"
+  ],
+  "analyse_s": 5.3
+ }
+]

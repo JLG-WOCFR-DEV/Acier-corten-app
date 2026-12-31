@@ -1,0 +1,185 @@
+{
+ "reference": "a22dce4",
+ "javascript_kio": {
+  "main": [
+   549.7,
+   490.3
+  ],
+  "three": [
+   614.1,
+   597.1
+  ],
+  "vendor": [
+   483.3,
+   483.3
+  ],
+  "total": [
+   2170.2,
+   2120.5
+  ]
+ },
+ "ouverture_worker": {
+  "open_project feuilles prêt": {
+   "avant_s": 0.17,
+   "apres_s": 0.169
+  },
+  "open_project feuilles pas encore prêt": {
+   "avant_s": 0.674,
+   "apres_s": 0.222
+  },
+  "open_project atelier-gradient prêt": {
+   "avant_s": 0.15,
+   "apres_s": 0.152
+  },
+  "open_project atelier-gradient pas encore prêt": {
+   "avant_s": 0.657,
+   "apres_s": 0.208
+  },
+  "analyze atelier-gradient prêt": {
+   "avant_s": 1.156,
+   "apres_s": 1.151
+  },
+  "analyze atelier-gradient pas encore prêt": {
+   "avant_s": 1.664,
+   "apres_s": 1.694
+  }
+ },
+ "navigateur_avant": {
+  "bibliotheque": {
+   "ms": 276,
+   "requetes": 32,
+   "js": 1078961,
+   "css": 132869,
+   "svg": 2293645,
+   "json": 0,
+   "total": 3506382,
+   "scripts": 7,
+   "absents": []
+  },
+  "projet": {
+   "ms": 112,
+   "requetes": 5,
+   "js": 635332,
+   "css": 1264,
+   "svg": 0,
+   "json": 124842,
+   "total": 761438,
+   "scripts": 3,
+   "absents": []
+  },
+  "dossier": {
+   "ms": 48,
+   "requetes": 0,
+   "js": 0,
+   "css": 0,
+   "svg": 0,
+   "json": 0,
+   "total": 0,
+   "scripts": 0,
+   "absents": []
+  },
+  "vue3d": {
+   "ms": 944,
+   "requetes": 6,
+   "js": 83201,
+   "css": 0,
+   "svg": 0,
+   "json": 0,
+   "total": 83201,
+   "scripts": 6,
+   "absents": []
+  },
+  "fin_galerie": {
+   "ms": 36,
+   "requetes": 0,
+   "js": 0,
+   "css": 0,
+   "svg": 0,
+   "json": 0,
+   "total": 0,
+   "scripts": 0,
+   "absents": []
+  },
+  "etude": {
+   "ms": 957,
+   "requetes": 10,
+   "js": 712581,
+   "css": 0,
+   "svg": 0,
+   "json": 5881382,
+   "total": 6593963,
+   "scripts": 8,
+   "absents": []
+  },
+  "erreurs": []
+ },
+ "navigateur_apres": {
+  "bibliotheque": {
+   "ms": 205,
+   "requetes": 24,
+   "js": 1015513,
+   "css": 132869,
+   "svg": 1267537,
+   "json": 0,
+   "total": 2416745,
+   "scripts": 6,
+   "absents": []
+  },
+  "projet": {
+   "ms": 124,
+   "requetes": 5,
+   "js": 617912,
+   "css": 1264,
+   "svg": 0,
+   "json": 124842,
+   "total": 744018,
+   "scripts": 3,
+   "absents": []
+  },
+  "dossier": {
+   "ms": 54,
+   "requetes": 0,
+   "js": 0,
+   "css": 0,
+   "svg": 0,
+   "json": 0,
+   "total": 0,
+   "scripts": 0,
+   "absents": []
+  },
+  "vue3d": {
+   "ms": 965,
+   "requetes": 7,
+   "js": 85903,
+   "css": 0,
+   "svg": 0,
+   "json": 0,
+   "total": 85903,
+   "scripts": 7,
+   "absents": []
+  },
+  "fin_galerie": {
+   "ms": 132,
+   "requetes": 23,
+   "js": 0,
+   "css": 0,
+   "svg": 2293645,
+   "json": 0,
+   "total": 2293645,
+   "scripts": 0,
+   "absents": []
+  },
+  "etude": {
+   "ms": 973,
+   "requetes": 11,
+   "js": 697863,
+   "css": 0,
+   "svg": 0,
+   "json": 5881382,
+   "total": 6579245,
+   "scripts": 9,
+   "absents": []
+  },
+  "erreurs": []
+ }
+}

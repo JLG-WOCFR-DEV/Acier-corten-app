@@ -9,6 +9,7 @@ import {
   INCOMPLETE_NUMBER,
   dimensionMessage,
   formIssuePlace,
+  issueInParametersColumn,
   formatQuantity,
   isProportionRefusal,
   launchSummary,
@@ -85,6 +86,10 @@ test('worker refusals and resource limits stay next to the configuration they co
   assert.equal(formIssuePlace('configure'), 'parameters');
   assert.equal(formIssuePlace('calculate'), 'parameters');
   assert.equal(formIssuePlace('open_project'), 'banner');
+  assert.equal(issueInParametersColumn({ shown: true, operation: 'analyze' }), true);
+  assert.equal(issueInParametersColumn({ shown: true, operation: 'propose_correction' }), false);
+  // Recette of 17 December 2026: a refused analysis went into a closed pane, unseen.
+  assert.equal(issueInParametersColumn({ shown: false, operation: 'analyze' }), false);
   const limit = runIssue({
     data: {
       execution_status: 'failed',

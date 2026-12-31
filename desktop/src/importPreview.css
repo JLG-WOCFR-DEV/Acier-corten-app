@@ -95,26 +95,6 @@
   height: 100%;
   pointer-events: none;
 }
-.finding-markers > g {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.finding-markers circle {
-  fill: #fff;
-  stroke: #ad3c12;
-  stroke-width: 2;
-}
-.finding-markers text {
-  fill: #171717;
-  stroke: none;
-  font-weight: 700;
-}
-.finding-markers .selected circle,
-.finding-markers > g:focus circle {
-  fill: #ffe5b7;
-  stroke: #171717;
-  stroke-width: 3;
-}
 .import-defect-list {
   display: flex;
   flex-wrap: wrap;
@@ -164,7 +144,7 @@
 .raster-slider-field input[type='range']::-webkit-slider-runnable-track {
   height: 0.2rem;
   border-radius: 1rem;
-  background: var(--border);
+  background: var(--input);
 }
 .raster-slider-field input[type='range']::-webkit-slider-thumb {
   appearance: none;
@@ -178,7 +158,7 @@
 .raster-slider-field input[type='range']::-moz-range-track {
   height: 0.2rem;
   border-radius: 1rem;
-  background: var(--border);
+  background: var(--input);
 }
 .raster-slider-field input[type='range']::-moz-range-thumb {
   height: 1.2rem;
@@ -189,4 +169,39 @@
 }
 .raster-slider-field input[type='range']:disabled {
   opacity: 0.5;
+}
+.import-reading-doubt {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid #ad3c12;
+  background: #ffe5b7;
+  color: #171717;
+}
+.image-readings h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.image-readings > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.image-readings > div button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  height: auto;
+  padding: 0.4rem;
+  white-space: normal;
+  text-align: center;
+}
+.image-readings > div button[aria-pressed='true'] {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.image-readings img {
+  max-width: 100%;
+  max-height: 8rem;
+  background: #fff;
 }

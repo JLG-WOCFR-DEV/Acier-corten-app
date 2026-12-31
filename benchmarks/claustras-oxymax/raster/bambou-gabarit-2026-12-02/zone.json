@@ -1,0 +1,30 @@
+{
+  "number": 64,
+  "finding": {
+    "code": "PROTECTED_ZONE_CUT",
+    "severity": "error",
+    "message": "Une zone de métal réservée est entamée.",
+    "evidence": {
+      "required_zone_mm": [
+        356,
+        340,
+        32,
+        28
+      ],
+      "missing_metal_mm2": 98.59674559415052
+    },
+    "position_mm": [
+      356.470494418,
+      355.452950558
+    ]
+  },
+  "bounds": [
+    356,
+    340,
+    388,
+    368
+  ],
+  "x": 356.470494418,
+  "y": 355.452950558,
+  "restoreReserved": true
+}

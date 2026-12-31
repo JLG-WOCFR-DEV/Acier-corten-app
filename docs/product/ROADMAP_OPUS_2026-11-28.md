@@ -50,26 +50,7 @@ Document de passation (initialement préparé pour Astra, repris par Claude Opus
 - Essais raster versionnés (PNG ChatGPT d’origine, rapports, comparatif ChatGPT / ComfyUI) ; supprimés car dépassés : `bambou-attaches-locales/` (pont de 3 mm hors spécification, remplacé par `bambou-feuilles-longues/`), `reprise-retouches-2026-11-25/` (remplacé par `retouches-finales-2026-11-25/`) et `uv.lock` (environnement 3.13 abandonné). Champs bruts `.npz` ignorés.
 - B4 et B5 faits (voir ci-dessous) : profil atelier schéma 6, traverses sur la planche cotée.
 
-## 2. Livraison des lots A à D
-
-Mise à jour du 29 novembre 2026. Les critères et les descriptions d’origine sont conservés ci-dessous.
-
-| Lot | Livraison |
-| --- | --- |
-| A3 | Les 21 derniers modules de `src/oxypanel` exclus de Ruff sont contrôlés. Trois commits de sept modules ramènent le compteur de 133 à 112. Les exclusions restantes concernent les scripts et les tests. |
-| C3 | Dans l’application native, la fiche d’un motif et les paramètres d’un projet catalogue ouvrent son modèle réduit de référence. Un projet personnel donne accès aux poses CalculiX couchée et dressée. |
-| D1 | Les deux panneaux latéraux se replient indépendamment. Les six pastilles du verdict filtrent les détails. La vue 3D regroupe hypothèses, conventions et méthode de lecture. |
-| D2 | Les deux extrémités du pont s’aimantent au contour analysé. Sa largeur est visible pendant le tracé. Les zones de métal réservé se dessinent dans les deux sens et restent modifiables en millimètres. |
-| D3 | Le dépôt SVG, DXF ou PNG reprend le parcours d’import. L’assistant accepte le SVG ou l’image du presse-papiers. Depuis la bibliothèque ou un projet, le comparateur affiche les deux panneaux, la masse, l’occultation, la flèche estimée au vent et les constats laser. Chaque panneau conserve ses hypothèses d’appui. |
-| D4 | La scène impérative est dans `view3d/sceneController.ts`. L’assistant est découpé en trois composants d’étape. Le comparateur utilise les contrôles partagés. La barre d’état suit les événements de maillage, de solveur et de lecture des champs, avec la durée écoulée. |
-
-Vérifications du 29 novembre. Ruff passe sur le moteur. La suite Python rapide compte 2 307 réussites et un test ignoré. Les 22 tests ciblés de comparaison, de calcul interactif et de réutilisation passent également, dont le nouveau cas de comparaison géométrique. Rust passe 30/30. Formatage, contrats de services, types, lint, compilation et budget frontal passent. Le JavaScript livré pèse 1 984,6 Kio pour un plafond de 1 990 Kio.
-
-Dans la campagne frontale sous charge, le test du poids propre sans WebGL a atteint son délai de 180 secondes et la triangulation de 6 669 trous a dépassé son plafond de 500 ms. Les deux contrôles ont réussi isolément, en 36 secondes et 337 ms respectivement.
-
-Un calcul CalculiX réel a émis les phases Maillage, Solveur et Champs dans cet ordre. Les parcours d’interface ont été exercés dans Chromium sans fenêtre avec un pont Tauri de test. Le binaire macOS de développement et son reçu ont été construits et vérifiés. Depuis la racine du dépôt, `bash scripts/start-desktop.sh` lance cette version avec le worker Python du projet.
-
-
+## 2. Ce qu’il reste à faire pour Opus
 
 ```mermaid
 flowchart LR
@@ -126,38 +107,49 @@ flowchart LR
 
 *C1 à C3 sont terminés.*
 
-#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 28 novembre**
-- **Livré.** Depuis Mécanique, une plaque dressée encastrée en pied sous son seul poids propre peut être étudiée à partir du calcul linéaire équilibré sélectionné. Résultats affiche les trois facteurs critiques et permet de sélectionner et tourner chaque déformée normale. Les formes sont normalisées, sur un maillage unique.
-- **Vérification.** Le corpus du worker couvre le parcours avec sorties solveur simulées. Sur le Mac, un panneau ajouré de 200 × 300 mm a également été calculé avec CalculiX 2.20 sous Colima et les trois modes ont été affichés dans l’interface.
+#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 30 novembre**
+- **Contexte :** `acier-corten mechanical-stability` existe déjà en CLI mais reste invisible dans `MechanicsView.tsx` / `ResultsView.tsx`.
 - **Faire :** ajouter une option « Étude de stabilité (modes de flambement) » dans l’écran Mécanique pour les cas en compression plane, exposer les 3 premiers facteurs critiques et la déformée modale dans `ResultsView` / `Plate3D` avec les mêmes garde-fous de portée.
 - **Accepter :** contrat Effect Schema mis à jour (`requests.ts`, `responses.ts`, `worker-contract-corpus.py`) + test d’intégration mocké.
 
-#### C3 — Rendre la simulation rapide « Poids propre » accessible depuis l’atelier natif
+Dans l’atelier natif, choisir « Poids propre · plaque dressée sur son bord inférieur », puis lancer le calcul statique. Dès qu’il est numériquement satisfaisant, le bouton « Calculer les modes de flambement » ouvre les trois premiers facteurs critiques et leurs formes hors plan en 3D dans Résultats. Chaque facteur multiplie le poids propre du calcul sélectionné. Avec « Étude de convergence » activé dans Mécanique, CalculiX recalcule les modes sur les trois à quatre maillages statiques vérifiés. Le tableau donne, pour le mode choisi, les facteurs, leurs variations relatives au niveau fin et la corrélation des déplacements hors plan (MAC pondéré par la surface). Le verdict porte sur les trois premiers modes entre les deux derniers niveaux, avec 5 % d’écart maximal et un MAC minimal de 0,95. Un calcul isolé reste exploratoire. Les formes sont normalisées et la qualification physique reste expérimentale.
+
+#### C3 — Rendre la simulation rapide « Poids propre » accessible depuis l’atelier natif · **fait**
 - **Problème :** `BrowserMechanics.tsx` (très visuel : 0°/90°, amplification, courbe charge-décharge) n’est accessible qu’en mode navigateur (`!native` dans `App.tsx:513`).
 - **Faire :** proposer dans l’atelier natif un bouton *« Aperçu rapide poids propre »* (pour les motifs du catalogue disposant d’une base précalculée, ou en raccourci vers les préréglages CalculiX *plaque couchée / dressée* pour un dessin personnel), en gardant une séparation claire entre modèle réduit et vérification FEM complète.
+
+La fiche du motif et l’écran Mécanique donnent accès à l’aperçu. Depuis le projet, l’empreinte de la pièce analysée doit correspondre au panneau précalculé. Le retour conserve le projet ouvert. Pour un dessin personnel, le raccourci prépare CalculiX et amène au choix de la pose couchée ou dressée.
 
 ---
 
 ### Lot D — Améliorations d’interface (UI / UX) et confort atelier · 6–9 h
 
-#### D1 — Alléger la lecture principale (mode Atelier vs mode Expert)
+#### D1 — Alléger la lecture principale (mode Atelier vs mode Expert) · **fait**
 - **Constat :** `Plate3D.tsx` empile jusqu’à 6 bandeaux d’informations/avertissements avant le canvas ; l’utilisateur perd la vue plein écran du panneau.
 - **Faire :**
   - Maximiser la hauteur utile du canvas 2D/3D (panneaux latéraux repliables).
   - Regrouper les notes de portée/méthode dans un seul tiroir/popover *« Hypothèses & portée »* accessible depuis l’en-tête de la vue 3D.
   - Afficher le verdict 6 critères en barre de pastilles compactes en haut de l’inspecteur (clic → filtre/détail du critère).
 
-#### D2 — Édition directe à la souris sur le plan 2D *(complément du bouton 1-clic déjà livré)*
+Les commandes *Paramètres* et *Inspection* libèrent la place du dessin et conservent la saisie lors de la réouverture. En 3D, *Réglages experts* ouvre les commandes de lecture et *Hypothèses & portée* rassemble les informations du calcul affiché. Les alertes de révision et de limite du modèle restent visibles dans la vue principale. Un clic sur une pastille affiche la source des seuils et les constats du critère.
+
+#### D2 — Édition directe à la souris sur le plan 2D *(complément du bouton 1-clic déjà livré)* · **fait**
 - **Problème :** les ponts (`GeometryView.tsx:371-409`) et les zones protégées (`CuttingPromptWorkflow.tsx:333-360`) se saisissent encore par coordonnées numériques X/Y.
 - **Faire :** outil interactif sur `DrawingCanvas` : cliquer-glisser pour tracer un pont (aimantation aux deux bords, prévisualisation largeur en mm) ou un rectangle de zone protégée.
 
-#### D3 — Glisser-déposer, coller (`Ctrl+V`) et comparateur visuel
+Dans *Découpe → Ajouter un pont*, le glisser accroche les extrémités aux contours analysés à 8 pixels ou moins du pointeur. La bande montre la largeur saisie en mm. Alt permet une extrémité libre, Échap annule le geste et *Appliquer et réanalyser* valide la proposition. Dans *Décrire une idée → Zones à conserver en métal plein*, le tracé entre deux coins renseigne les quatre cotes du brief. Elles restent éditables au clavier.
+
+#### D3 — Glisser-déposer, coller (`Ctrl+V`) et comparateur visuel · **fait**
 - Accepter le glisser-déposer d’un fichier `.svg`, `.dxf` ou `.png` sur la fenêtre principale et le collage direct d’un SVG ou d’une image dans *Décrire un motif*.
 - Ajouter un mode **Comparateur côte à côte** accessible dès la bibliothèque/projet (ex. *Motif initial vs renforcé*, *4 mm avec traverse vs 5 mm sans traverse*) résumant les deltas : masse, occultation, flèche max, constats laser.
 
-#### D4 — Découpage maintenable et finition Design System
+Dans l’application installée, déposer un fichier reprend le parcours d’import. Dans *Décrire un motif*, coller un masque PNG conserve ses octets et les paramètres du brief ; un SVG collé reste éditable avant contrôle. *Comparer deux projets* affiche les découpes analysées, même sans calcul. La flèche est le maximum de |Uz| du calcul sélectionné. À charges et format identiques, deux géométries ou appuis différents peuvent être comparés sur leur flèche si les vérifications numériques sont satisfaisantes.
+
+#### D4 — Découpage maintenable et finition Design System · **fait**
 - Scinder `Plate3D.tsx` (~1 400 lignes) en extrayant la scène Three.js impérative dans `desktop/src/view3d/sceneController.ts` et `CuttingPromptWorkflow.tsx` (~910 lignes) en 3 sous-composants d’étape.
 - Remplacer progressivement les contrôles natifs (`button`, `select`, `dialog`) par les primitives déjà installées dans `desktop/src/components/ui/` (Base UI / shadcn) et enrichir `StatusBar.tsx` d’une progression par étape (Maillage → Solveur → Champs) avec durée écoulée.
+
+La scène WebGL possède son propre contrôleur de montage, de mise à jour et de libération des ressources. L’assistant conserve le brief et le dessin lors des allers-retours entre Idée, Prompt et Vérification. Le comparateur utilise le dialogue et le sélecteur de panneaux Base UI. Pendant un calcul, la barre d’état indique la phase transmise par le moteur, le niveau de raffinement et les durées de phase et de calcul. Une reprise depuis le cache a son propre libellé.
 
 ---
 

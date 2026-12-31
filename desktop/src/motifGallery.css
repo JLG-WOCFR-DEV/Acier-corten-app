@@ -349,11 +349,6 @@
     font-size: 0.8462rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .motif-library button {
-    transition: none;
-  }
-}
 .library-toolbar {
   flex-wrap: wrap;
   gap: 8px 12px;
@@ -797,4 +792,36 @@
   vertical-align: top;
   width: min(100%, 16rem);
   margin: 0.4rem 0.7rem 0.5rem 0;
+}
+
+/* « Mes projets », « Collection », « Cas techniques »: one search, three separate lists. */
+.library-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+.library-sections button span {
+  margin-left: 0.3rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.library-sections button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+.library-filters .helper {
+  flex-basis: 100%;
+  margin: 0;
+}
+.library-studies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.library-studies span {
+  color: var(--text-secondary);
 }

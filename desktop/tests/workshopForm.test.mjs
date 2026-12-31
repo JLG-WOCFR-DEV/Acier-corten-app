@@ -103,3 +103,34 @@ test('schema 6 adds the verdict references without touching schema 4 and 5 rules
  assert.ok(workshopMeasurementValid({unit:'%',value:55},'open_area')&&!workshopMeasurementValid({unit:'%',value:100},'open_area'));
  assert.ok(workshopMeasurementValid({unit:'kg',value:30},'handling')&&!workshopMeasurementValid({unit:'kg',value:0},'handling'));
 });
+import {enableScopedWorkshop,confirmForScope,toReconfirm,scopeText} from '../src/workshopForm.ts';
+test('schema 7 keeps earlier confirmations but no longer knows the sheet they were given for',()=>{
+ const v7=enableScopedWorkshop(v3.rules.handling?v3:{...v3,rules:{...v3.rules,handling:{value:'',source:'',date:'',confirmed_by:'',status:'provisional',measurement:null}}});
+ assert.equal(v7.schema_version,7);assert.equal(v7.rules.holes.status,'confirmed');assert.equal(v7.rules.holes.domain,null);
+ assert.ok(['slots','kerf','warp','placement'].every(k=>v7.rules[k].measurement===null&&measuredWorkshopKeys(7).includes(k)&&!measuredWorkshopKeys(6).includes(k)));
+ assert.equal(enableScopedWorkshop(v7),v7);
+ const scope={grade:'S355J2WP',thickness_mm:2,process:'laser_fibre'},state={profile:v7,scope,outside_scope:['holes']};
+ assert.ok(toReconfirm(state,v7,'holes'));assert.ok(!toReconfirm(state,v7,'material'));
+ const again=confirmForScope(v7,'holes',scope);
+ assert.deepEqual(again.rules.holes.domain,scope);assert.ok(!toReconfirm(state,again,'holes'));
+ assert.equal(scopeText(scope),'S355J2WP, 2 mm, laser fibre');
+ assert.equal(scopeText({grade:null,thickness_mm:2.5,process:'to_confirm'}),'nuance à préciser, 2,5 mm, procédé à confirmer');
+});
+test('a sheet placement asks for its six answers',()=>{
+ const full={unit:'mm',edge_mm:0,spacing_mm:10,edges_deducted:false,spacing_covers_cut:true,rotations:'half_turn',face:'free'};
+ assert.ok(workshopMeasurementValid(full,'placement'));
+ for(const key of ['edge_mm','spacing_mm','edges_deducted','spacing_covers_cut','rotations','face'])
+  assert.ok(!workshopMeasurementValid({...full,[key]:null},'placement'),key);
+ assert.ok(!workshopMeasurementValid({...full,edge_mm:-1},'placement'));
+ assert.ok(workshopMeasurementValid({unit:'mm/m',value:3},'warp')&&!workshopMeasurementValid({unit:'mm',value:3},'warp'));
+ assert.ok(!workshopMeasurementValid({unit:'mm',value:30},'kerf')&&workshopMeasurementValid({unit:'mm',value:30},'slots'));
+});
+
+test('renaming the workshop counts the confirmations it has to give again', async () => {
+  const { reopenedRules } = await import('../src/workshopForm.ts');
+  const rules = (first, second) => ({ holes: { status: first }, bridges: { status: second } });
+  const kept = { name: 'Atelier A', rules: rules('confirmed', 'provisional') };
+  assert.equal(reopenedRules(kept, { name: 'Atelier B', rules: rules('provisional', 'provisional') }), 1);
+  assert.equal(reopenedRules(kept, { name: 'Atelier B', rules: rules('confirmed', 'provisional') }), 0);
+  assert.equal(reopenedRules(kept, { name: 'Atelier A', rules: rules('provisional', 'provisional') }), 0);
+});

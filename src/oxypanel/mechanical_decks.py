@@ -2,8 +2,6 @@
 from pathlib import Path
 from collections import Counter
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
 
 from .failure_diagnostics import MechanicalFailure, restraint_failure
 from .mechanical_case import write_json
@@ -64,6 +62,9 @@ def check_restraint(nodes, triangles, constraints):
 
     An iterative solver can return finite displacements for such a model without any warning.
     """
+    from scipy.sparse import coo_matrix  # Loaded on use: opening a project does not need it.
+    from scipy.sparse.csgraph import connected_components
+
     edges = {}
     for i, triangle in enumerate(triangles):
         for a, b in zip(triangle, triangle[1:] + triangle[:1]):

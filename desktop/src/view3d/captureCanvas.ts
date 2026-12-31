@@ -1,5 +1,5 @@
 import { downloadImage } from '../services/browserFiles';
-import { captureLayout, inspectionFilename, inspectionRecord, type Axis } from '../inspection';
+import { captureLayout, inspectionFilename, inspectionRecord, wrapLines, type Axis } from '../inspection';
 import type { ViewData } from '../plateGeometry';
 import { appearanceCaption, materialPreset, presetCaption, type MaterialAppearance } from '../materialAppearance';
 import { sunCaption, type SunSetting } from './sun';
@@ -20,9 +20,14 @@ export type CaptureInput = {
   metalVisible: boolean;
   shownMax: number;
   physicalMax: number;
+  stressSqrt?: boolean;
   appearance: MaterialAppearance;
   renderedAppearance: MaterialAppearance;
   sun: SunSetting;
+  /** The sun lights the scene and casts its shadow. */
+  sunlit: boolean;
+  /** What a situation view shows and does not say, one line each. */
+  situation?: string[];
 };
 
 export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
@@ -41,9 +46,12 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
     metalVisible,
     shownMax,
     physicalMax,
+    stressSqrt,
     appearance,
     renderedAppearance,
     sun,
+    sunlit,
+    situation,
   } = input;
   const record =
     data.kind === 'geometry'
@@ -53,10 +61,13 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
             `Révision ${data.revision_id ?? 'non renseignée'} · ${data.current && !unsaved ? 'configuration courante' : 'ancienne configuration'}`,
             `Masse du métal ${fmt(data.mass_kg)} kg · poids de référence ${fmt(data.weight_N)} N`,
             'Géométrie non déformée ; dimensions et ajours conservés. Aucune carte de contraintes.',
-            `Projection ${projection === 'orthographic' ? 'orthographique' : 'perspective'} · unités mm`,
-            'Finitions et patine indicatives, à confirmer avec l’atelier. Cadre et fixations non représentés.' +
-              (renderedAppearance.scene === 'garden' && Math.max(data.width_mm, data.height_mm) >= 400
-                ? ' Silhouette de 1,75 m et poteaux : repères d’échelle illustratifs.'
+            `Projection ${projection === 'orthographic' ? 'orthographique' : 'perspective'} · ${situation ? 'vue en situation' : 'unités mm'}`,
+            'Finitions et patine indicatives, à confirmer avec l’atelier.' +
+              (situation ? '' : ' Cadre et fixations non représentés.') +
+              (!situation && renderedAppearance.scene === 'garden'
+                ? Math.max(data.width_mm, data.height_mm) >= 400
+                  ? ' Jardin, personne de 1,75 m et poteaux illustratifs.'
+                  : ' Jardin et socle de 1 m illustratifs.'
                 : ''),
           ],
           legend: null,
@@ -73,29 +84,35 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
             field: metalVisible ? 'metal' : field === 'yield' && !yieldAllowed ? 'stress' : field,
             shownMax,
             physicalMax,
+            stressSqrt,
           },
         );
-  if (renderedAppearance.scene === 'garden') record.lines.push(sunCaption(sun));
+  if (situation) record.lines.push(...situation);
+  if (sunlit) record.lines.push(sunCaption(sun));
   record.lines.push(
     metalVisible
-      ? appearanceCaption(renderedAppearance)
-      : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · éclairage studio',
+      ? appearanceCaption(renderedAppearance, !!situation)
+      : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · studio neutre',
     'Apparence seule : propriétés du projet et fichiers de découpe inchangés.',
   );
-  const layout = captureLayout(source.width, source.height, record.lines.length);
-  const out = document.createElement('canvas');
+  const out = document.createElement('canvas'),
+    ctx = out.getContext('2d'),
+    font = '14px sans-serif';
+  if (!ctx) return;
+  ctx.font = font;
+  const lines = wrapLines(record.lines, source.width - 32, (text) => ctx.measureText(text).width),
+    layout = captureLayout(source.width, source.height, lines.length);
+  // Sizing the canvas resets its context.
   out.width = layout.viewWidth;
   out.height = layout.totalHeight;
-  const ctx = out.getContext('2d');
-  if (!ctx) return;
   ctx.fillStyle = '#fffefb';
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(source, 0, 0);
   ctx.fillStyle = '#f6f3ec';
   ctx.fillRect(0, source.height, out.width, layout.footerHeight);
   ctx.fillStyle = '#3e342c';
-  ctx.font = '14px sans-serif';
-  record.lines.forEach((line, index) =>
+  ctx.font = font;
+  lines.forEach((line, index) =>
     ctx.fillText(line, 16, source.height + layout.textTop + 14 + index * layout.lineHeight, out.width - 32),
   );
   if (!metalVisible && record.legend) {

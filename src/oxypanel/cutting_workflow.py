@@ -1,5 +1,6 @@
 """Local preflight for generated SVGs, using the same parser and geometry checks as projects."""
 from dataclasses import asdict
+import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 import math
@@ -8,10 +9,11 @@ import re
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from shapely.geometry import box
+from shapely.ops import unary_union
 
 from . import drafts, projects, verdict
-from .geometry import analysis_rules, analyze, finding
-from .mechanical_case import file_digest, read_json, write_json
+from .geometry import analysis_cache_stats, analysis_rules, analyze, finding
+from .mechanical_case import Material, digest, file_digest, read_json, strict, write_json
 from .model import InputError, Settings
 from .svg import read_svg, write_svg
 
@@ -20,11 +22,26 @@ SPEC_KEYS = {'width_mm', 'height_mm', 'thickness_mm', 'bridge_mm', 'hole_mm',
              'border_mm', 'tolerance_mm', 'process', 'material', 'supplier'}
 
 
+def metal_frame(width, height, border):
+    panel = box(0, 0, width, height)
+    if 2 * border >= min(width, height):
+        return panel
+    return panel.difference(box(border, border, width - border, height - border))
+
+
+def reserved_rectangle(zone):
+    x, y, width, height = zone
+    return box(x, y, x + width, y + height)
+
+
+def required_metal(spec):
+    """Nominal metal from the brief, in the top-left coordinate system of the drawing."""
+    frame = metal_frame(spec["width_mm"], spec["height_mm"], spec["border_mm"])
+    return unary_union([frame, *(reserved_rectangle(zone) for zone in spec.get("protected_zones", []))])
+
+
 def check_border(geometry, settings, border):
-    frame = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
-    if 2*border < min(settings.panel_width_mm, settings.panel_height_mm):
-        frame = frame.difference(box(border, border, settings.panel_width_mm-border, settings.panel_height_mm-border))
-    missing = frame.difference(geometry).area
+    missing = metal_frame(settings.panel_width_mm, settings.panel_height_mm, border).difference(geometry).area
     if missing <= 1e-6:
         return []
     return [finding('BORDER_INTERRUPTED', 'warning',
@@ -35,13 +52,90 @@ def check_border(geometry, settings, border):
 def check_protected_zones(geometry, spec):
     findings = []
     for zone in spec.get("protected_zones", []):
-        x, y, width, height = zone
-        missing = box(x, y, x+width, y+height).difference(geometry)
+        missing = reserved_rectangle(zone).difference(geometry)
         if missing.area > 1e-6:
             point = missing.representative_point()
             findings.append(finding("PROTECTED_ZONE_CUT", "error", "Une zone de métal réservée est entamée.",
                                     (point.x, point.y), required_zone_mm=zone, missing_metal_mm2=missing.area))
     return findings
+
+
+ARBITRATION_KEYS = frozenset((
+    'schema_version', 'code', 'choice', 'author', 'reason',
+    'decided_utc', 'before', 'after', 'unit', 'rule_reference', 'scope_key',
+))
+ARBITRATION_VALUE_KEYS = frozenset(('target_percent', 'tolerance_points', 'min_open_percent'))
+ARBITRATION_RULE_KEYS = frozenset(('rule', 'status', 'max_open_percent', 'source'))
+
+
+def _finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def validate_arbitration(value):
+    """Fail-closed validation of a D11 brief contradiction arbitration record."""
+    from datetime import datetime
+
+    if not isinstance(value, dict) or set(value) != ARBITRATION_KEYS:
+        raise InputError("Arbitrage du brief incomplet ou inconnu ; fichier conservé.")
+    if type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+        raise InputError("Version d’arbitrage du brief non prise en charge ; fichier conservé.")
+    if value.get("code") != "open_area_conflict":
+        raise InputError("Code d’arbitrage du brief inconnu ; fichier conservé.")
+    if value.get("choice") not in ("adjust_target", "explore_study"):
+        raise InputError("Choix d’arbitrage du brief invalide ; fichier conservé.")
+    author = value.get("author")
+    if not isinstance(author, str) or not author.strip() or len(author) > 120 or any(ord(c) < 32 for c in author):
+        raise InputError("Auteur de l’arbitrage du brief requis (120 caractères maximum).")
+    reason = value.get("reason")
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > 1000:
+        raise InputError("Motif de l’arbitrage du brief requis (1 000 caractères maximum).")
+    decided = value.get("decided_utc")
+    if not isinstance(decided, str) or not decided.strip() or len(decided) > 64:
+        raise InputError("Date d’arbitrage du brief invalide.")
+    try:
+        datetime.fromisoformat(decided.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise InputError("Date d’arbitrage du brief invalide.") from exc
+    if value.get("unit") != "%":
+        raise InputError("Unité d’arbitrage du brief invalide.")
+    for side in ("before", "after"):
+        block = value.get(side)
+        if not isinstance(block, dict) or set(block) != ARBITRATION_VALUE_KEYS:
+            raise InputError("Valeurs avant/après d’arbitrage du brief invalides.")
+        t, tol, mo = block["target_percent"], block["tolerance_points"], block["min_open_percent"]
+        if not (_finite_number(t) and 0 < t < 100 and _finite_number(tol) and 0 < tol <= 25
+                and _finite_number(mo) and 0 <= mo <= 100):
+            raise InputError("Valeurs numériques d’arbitrage du brief hors intervalle.")
+    rule_ref = value.get("rule_reference")
+    if not isinstance(rule_ref, dict) or set(rule_ref) != ARBITRATION_RULE_KEYS:
+        raise InputError("Référence de règle d’arbitrage du brief invalide.")
+    if (rule_ref["rule"] != "open_area" or rule_ref["status"] not in ("provisional", "confirmed")
+            or not (_finite_number(rule_ref["max_open_percent"]) and 0 < rule_ref["max_open_percent"] < 100)
+            or not isinstance(rule_ref["source"], str) or not rule_ref["source"].strip()
+            or len(rule_ref["source"]) > 200):
+        raise InputError("Référence de règle d’arbitrage du brief invalide.")
+    scope_key = value.get("scope_key")
+    if not isinstance(scope_key, str) or not scope_key.strip() or len(scope_key) > 300:
+        raise InputError("Portée d’arbitrage du brief invalide.")
+    return {
+        "schema_version": 1,
+        "code": value["code"],
+        "choice": value["choice"],
+        "author": author.strip(),
+        "reason": reason.strip(),
+        "decided_utc": decided.strip(),
+        "before": {k: float(value["before"][k]) for k in ARBITRATION_VALUE_KEYS},
+        "after": {k: float(value["after"][k]) for k in ARBITRATION_VALUE_KEYS},
+        "unit": "%",
+        "rule_reference": {
+            "rule": "open_area",
+            "status": rule_ref["status"],
+            "max_open_percent": float(rule_ref["max_open_percent"]),
+            "source": rule_ref["source"].strip(),
+        },
+        "scope_key": scope_key.strip(),
+    }
 
 
 def load_project_brief(root):
@@ -66,7 +160,20 @@ def load_project_brief(root):
                 or not 0 < mask["target_percent"] < 100 or type(mask.get("tolerance_points")) not in (float, int)
                 or not 0 < mask["tolerance_points"] <= 25):
             raise InputError("Cible du masque PNG illisible ; fichier conservé.")
+    if "arbitration" in brief:
+        validate_arbitration(brief["arbitration"])
     return brief
+
+
+def solid_reserves(root):
+    """Solid metal asked for by the brief, for display over the plan. None without a readable brief."""
+    try:
+        brief = load_project_brief(root)
+    except (InputError, OSError, ValueError, KeyError, TypeError):
+        return None
+    if brief is None:
+        return None
+    return {'border_mm': brief['spec']['border_mm'], 'zones': brief['spec'].get('protected_zones', [])}
 
 
 def brief_findings(geometry, settings, brief):
@@ -90,46 +197,153 @@ def brief_findings(geometry, settings, brief):
     return findings
 
 
+class PreparedProjectAnalysis:
+    """Roadmap C2: immutable project inputs prepared once under a locked revision.
+
+    Reuses the 16-entry geometry analysis cache with a strict project-scoped key so no
+    response is ever borrowed from another project, while counting hits, misses and
+    distinct keys for this session.
+    """
+
+    def __init__(self, root, settings, *, project, brief, rules, context_key):
+        self.root = Path(root).resolve()
+        self.settings = settings
+        self.project = project
+        self.brief = brief
+        self.rules = rules
+        self.context_key = context_key
+        self._hits = 0
+        self._misses = 0
+        self._distinct_keys = set()
+
+    def stats(self):
+        return {
+            "hits": self._hits,
+            "misses": self._misses,
+            "distinct_keys": len(self._distinct_keys),
+            "context_key": self.context_key,
+            "global_cache": analysis_cache_stats(),
+        }
+
+    def analyze(self, geometry, *, force_recalculate=False):
+        before = analysis_cache_stats()
+        result = analyze(
+            geometry,
+            self.settings,
+            copy.deepcopy(self.rules),
+            scope=self.context_key,
+            force_recalculate=force_recalculate,
+        )
+        if not force_recalculate:
+            after = analysis_cache_stats()
+            if after["hits"] > before["hits"]:
+                self._hits += 1
+            elif after["misses"] > before["misses"]:
+                self._misses += 1
+            self._distinct_keys.add((self.context_key, geometry.wkb))
+        if self.brief:
+            if result["rules"].get("brief_profile_changed"):
+                result["findings"].append(
+                    finding(
+                        "BRIEF_SETTINGS_CHANGED",
+                        "warning",
+                        "Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe.",
+                    )
+                )
+            result["findings"].extend(brief_findings(geometry, self.settings, self.brief))
+            if any(f["severity"] == "error" for f in result["findings"]):
+                result["geometry_status"] = "rejected"
+            elif result["findings"]:
+                result["geometry_status"] = "review_required"
+            verdict.attach(result, (self.settings.panel_width_mm, self.settings.panel_height_mm))
+        return result
+
+
+def prepare_project_analysis(root, settings=None, *, project=None, brief=None):
+    """Load project, brief, workshop profile, material and site once and build immutable rules."""
+    from . import workshop_profile
+
+    root_path = Path(root).resolve()
+    if project is None and (root_path / "project.json").exists():
+        root_path, project = projects.load(root_path)
+    if settings is None:
+        if project is None:
+            raise InputError("Réglages requis hors d’un projet.")
+        settings = strict(Settings, project["settings"])
+    if brief is None:
+        brief = load_project_brief(root_path)
+
+    profile = workshop_profile.load(root_path)["profile"]
+    material = strict(Material, project["mechanical"]["material"]) if project is not None else None
+    site = project.get("site") if project is not None else None
+
+    rules = analysis_rules(
+        settings,
+        workshop=profile,
+        brief=brief["spec"] if brief else None,
+        material=material,
+        site=site,
+    )
+    from .mask_trace import is_image_trace
+    source = (project.get("source") or {}) if project is not None else {}
+    source_sha = source.get("sha256")
+    if brief and "image_mask" in brief and project is not None:
+        placement = brief["image_mask"].get("placement")
+        scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
+        if (
+            is_image_trace(source, brief)
+            and isinstance(scale, list)
+            and len(scale) == 2
+            and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
+            and settings.width_mm == brief["spec"]["width_mm"]
+            and settings.panel_height_mm == brief["spec"]["height_mm"]
+        ):
+            rules["source_mm_per_pixel"] = max(scale)
+    if profile.get("stock") and project is not None:
+        rules["stock_geometry"] = workshop_profile.stock_bindings(project)
+    if brief and brief.get("workshop_sha256") and brief["workshop_sha256"] not in (
+        workshop_profile.digest(profile),
+        workshop_profile.brief_signature(profile),
+    ):
+        rules["brief_profile_changed"] = True
+
+    # Project-scoped context key covers every input affecting analysis, ensuring zero cross-project sharing.
+    context_key = digest(
+        {
+            "root": str(root_path),
+            "active_revision": project.get("active_revision") if project is not None else None,
+            "source_sha256": source_sha,
+            "settings": asdict(settings),
+            "site": site,
+            "profile_sha256": workshop_profile.digest(profile),
+            "material": material.to_dict() if material is not None else None,
+            "stock_reference": (brief["spec"].get("stock_reference") if brief else None),
+            "stock_geometry": rules.get("stock_geometry"),
+            "raster": project.get("raster") if project is not None else None,
+            "source_mm_per_pixel": rules.get("source_mm_per_pixel"),
+            "brief": brief,
+        }
+    )
+    return PreparedProjectAnalysis(
+        root_path,
+        settings,
+        project=project,
+        brief=brief,
+        rules=rules,
+        context_key=context_key,
+    )
+
+
 def project_rules(root, settings):
     """Thresholds from the workshop profile measurements, else the brief, else settings,
     with the project material and site that the stiffness indicators use and cite."""
-    from . import workshop_profile
-    brief=load_project_brief(root)
-    profile = workshop_profile.load(root)['profile']
-    rules = analysis_rules(settings, workshop=profile,
-                          brief=brief['spec'] if brief else None, material=projects.project_material(root),
-                          site=projects.project_site(root))
-    if brief and "image_mask" in brief:
-        project = projects.load(root)[1]
-        placement = brief["image_mask"].get("placement")
-        scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
-        if (project["source"]["sha256"] == brief.get("source_sha256")
-                and isinstance(scale, list) and len(scale) == 2
-                and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
-                and settings.width_mm == brief["spec"]["width_mm"]
-                and settings.panel_height_mm == brief["spec"]["height_mm"]):
-            rules["source_mm_per_pixel"] = max(scale)
-    if profile.get("stock"):
-        rules["stock_geometry"] = workshop_profile.stock_bindings(projects.load(root)[1])
-    if brief and brief.get('workshop_sha256') and brief['workshop_sha256'] not in (workshop_profile.digest(profile), workshop_profile.brief_signature(profile)):
-        rules['brief_profile_changed'] = True
-    return rules
+    return prepare_project_analysis(root, settings).rules
 
 
-def analyze_project_geometry(root, geometry, settings):
+def analyze_project_geometry(root, geometry, settings, *, prepared=None, force_recalculate=False):
     """Use the same brief requirements in transient previews and applied revisions."""
-    result=analyze(geometry,settings,project_rules(root,settings))
-    brief=load_project_brief(root)
-    if brief:
-        if result["rules"].get("brief_profile_changed"):
-            result["findings"].append(finding("BRIEF_SETTINGS_CHANGED","warning","Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe."))
-        result['findings'].extend(brief_findings(geometry,settings,brief))
-        if any(f['severity']=='error' for f in result['findings']):
-            result['geometry_status']='rejected'
-        elif result['findings']:
-            result['geometry_status']='review_required'
-        verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
-    return result
+    ctx = prepared if prepared is not None else prepare_project_analysis(root, settings)
+    return ctx.analyze(geometry, force_recalculate=force_recalculate)
 
 
 def apply_project_brief(root, folder, project):
@@ -242,21 +456,21 @@ def check_svg(value, spec, workshop=None, *, source_mm_per_pixel=None):
 
 
 def _attach_workshop(sidecars, project, brief, spec, workshop):
+    from .mechanical_case import Material, grade_yield, STEEL_GRADES
     if workshop is not None:
         from .workshop_profile import FILENAME, validate
-        from .mechanical_case import Material
         from .workshop_profile import new_order, brief_signature
         sidecars[FILENAME] = new_order(validate(workshop))
         brief['workshop_sha256'] = brief_signature(sidecars[FILENAME])
-        if any(row['grade'] == spec['material'] for row in workshop.get('stock', [])):
-            from .mechanical_case import grade_yield, STEEL_GRADES
-            grade = spec['material']
-            properties = grade_yield(grade, spec['thickness_mm']) if grade in STEEL_GRADES else None
-            project['mechanical']['material'] = Material(name=grade, **(properties or {"grade": grade})).to_dict()
+    # The grade named in the brief is the one to calculate with, not the default of a new project.
+    grade = spec['material'].strip()
+    if grade in STEEL_GRADES or any(row['grade'] == grade for row in (workshop or {}).get('stock', [])):
+        properties = grade_yield(grade, spec['thickness_mm']) if grade in STEEL_GRADES else None
+        project['mechanical']['material'] = Material(name=grade, **(properties or {"grade": grade})).to_dict()
 
 
 def create_mask_project(folder, source, mask):
-    """Import the original raster and bind subsequent panel checks to its image brief."""
+    """Import the raster trace and add the nominal metal specified in the image brief."""
     from .raster import image_metadata
 
     if not isinstance(mask, dict):
@@ -288,11 +502,13 @@ def create_mask_project(folder, source, mask):
     if workshop is not None:
         from .workshop_profile import validate
         workshop = validate(workshop)
-    from .conformance import binarize, conform_trace, fit, vectorize_mask
+    arbitration = mask.get("arbitration")
+    if arbitration is not None:
+        arbitration = validate_arbitration(arbitration)
     repair = mask.get("local_attachments", False)
     if type(repair) is not bool:
         raise InputError("Option de raccords locaux invalide.")
-    from .raster import normalized_image
+    from .mask_trace import trace
     with TemporaryDirectory(prefix="acier-masque-") as scratch:
         work = Path(scratch)
         # Pin the same bytes for tracing, the archived original and the creation receipt.
@@ -302,49 +518,45 @@ def create_mask_project(folder, source, mask):
         shutil.copyfile(source, archive)
         if image_metadata(archive) != pixels:
             raise InputError("Le PNG a changé pendant la lecture. Rouvrez le fichier.")
-        raster = archive
-        if pixels["orientation"] != 1:
-            raster = work / "oriented.png"
-            with normalized_image(archive) as picture:
-                picture.save(raster)
-        mw, mh, threshold, _ = binarize(raster, work / "mask.png")
-        geometry, _, _, tracing = vectorize_mask(work / "mask.png", work)
-        placed, placement = fit(geometry, mw, mh, spec)
-        vector = work / "masque.svg"
-        write_svg(vector, placed, settings.panel_width_mm, settings.panel_height_mm)
-        if repair:
-            _, repair_svg, _, repair_report = conform_trace(
-                placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
-            repair = not repair_report.get("photo_review_required", False)
+        traced = trace(archive, pixels, spec, settings, work, repair=repair, workshop=workshop)
+        added_area, specks, placement = traced["added_area_mm2"], traced["specks"], traced["placement"]
         projects.new_project(folder, archive, asdict(settings), source_provenance={
             "kind": "generated_manual", "reference": "Masque PNG importé avec le brief image", "provider_connected": False})
         root, project = projects.load(folder)
-        destination = root / "sources" / "masque.svg"
-        destination.write_bytes(vector.read_bytes())
-    original = project["source"]
-    vector_source = {"path": "sources/masque.svg", "original_name": original["original_name"],
-                     "sha256": file_digest(destination)}
-    versions = [original, vector_source]
-    if repair:
-        repaired = root / "sources" / "masque-raccorde.svg"
-        repaired.write_text(repair_svg, encoding="utf8")
-        versions.append({**vector_source, "path": "sources/masque-raccorde.svg", "sha256": file_digest(repaired)})
+        original = project["source"]
+        versions = [original]
+        for item in traced["versions"]:
+            relative = "sources/" + item.name
+            destination = root / relative
+            shutil.copyfile(item, destination)
+            versions.append({"path": relative, "original_name": original["original_name"],
+                             "sha256": file_digest(destination)})
     vector_source = versions[-1]
     project.update(source_versions=versions, source_cursor=len(versions)-1, source=vector_source)
     brief = {"schema_version": 1, "kind": "CuttingBrief", "spec": spec, "prompt": prompt, "description": description,
-             "source_sha256": vector_source["sha256"], "image_mask": {
+             "source_sha256": vector_source["sha256"],
+             **({"arbitration": arbitration} if arbitration is not None else {}),
+             "image_mask": {
                  "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
-                 "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
-                 "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
-                 "threshold": threshold, "vectorization": tracing, "placement": placement}}
+                 "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": traced["traced_pixels"],
+                 "required_metal": {"border_mm": spec["border_mm"], "added_area_mm2": added_area,
+                                    "protected_zone_count": len(spec.get("protected_zones", []))},
+                 "local_attachments": traced["repaired"], "local_attachments_requested": mask.get("local_attachments", False),
+                 # Floating trace debris taken out at import, one undo step of its own.
+                 **({"specks_removed": specks} if specks else {}),
+                 # What the requested repair changed, kept with the brief so the drift stays auditable.
+                 **({"repair": traced["repair_summary"]} if repair else {}),
+                 "threshold": traced["threshold"], "vectorization": traced["vectorization"], "placement": placement}}
     sidecars = {"cutting-brief.json": brief}
     _attach_workshop(sidecars, project, brief, spec, workshop)
     projects.save(root, project, sidecars=sidecars)
     return projects.snapshot(root)
 
 
-def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description='', workshop=None, generation=None):
+def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description='', workshop=None, generation=None, arbitration=None):
     # Recheck at publication; a previous frontend result is never trusted.
+    if arbitration is not None:
+        arbitration = validate_arbitration(arbitration)
     checked = check_svg(value, spec, workshop)
     if type(repair_disconnected) is not bool:
         raise InputError('repair_disconnected : booléen requis.')
@@ -380,6 +592,7 @@ def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=Fals
                    'prompt': prompt, 'description':description,'spec': spec, 'source_sha256': checked['source_sha256'],
                    'opened_for_bridge_repair': repair_disconnected and repairable,
                    **({'generation': generation} if generation else {}),
+                   **({'arbitration': arbitration} if arbitration is not None else {}),
                    'preflight': {key: checked[key] for key in ('geometry_status', 'manufacturing_status', 'findings')}}
         _, project = projects.load(staging)
         sidecars = {'cutting-brief.json': brief}
@@ -424,6 +637,7 @@ def resume_workflow(root):
                     if metal.equals(wkt.loads((folder/"panel-01.wkt").read_text())):
                         drawing = original.read_text()
         return {**({'generation': brief['generation']} if 'generation' in brief else {}),
+                **({'arbitration': brief['arbitration']} if 'arbitration' in brief else {}),
                 'svg':drawing,'spec':spec,'description':brief.get('description',''),
                 'saved_prompt':brief['prompt'],'revision':revision['id'],
                 'settings_changed':spec!=brief['spec'],'source_changed':project['source']['sha256']!=brief['source_sha256']}

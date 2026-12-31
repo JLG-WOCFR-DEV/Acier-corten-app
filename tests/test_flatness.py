@@ -1,14 +1,16 @@
 import json
 from dataclasses import asdict
 
+import numpy as np
 import pytest
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from oxypanel.flatness import DEFAULTS, _edges, flatness, sections
+from oxypanel.flatness import DEFAULTS, _edges, flatness, sections, stiffened_beam
 from oxypanel.geometry import analysis_rules, analyze
 from oxypanel.mechanical_case import Material, grade_yield
 from oxypanel.model import Settings
+from oxypanel.site_conditions import default_site
 
 PLATE = box(0, 0, 900, 1800)
 SQUARE = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
@@ -78,8 +80,64 @@ def test_a_section_without_metal_reports_unbounded_values_as_json_null():
     metrics, findings = flatness(split, Settings())
     posts = metrics["supports"]["vertical_edges"]
     assert posts["deflection_mm"] is None and posts["yield_ratio"] is None
-    assert "WIND_YIELD" in codes(findings)
+    # Nothing bends there: nothing is carried. The message must not speak of the elastic limit.
+    [gap] = [f for f in findings if f["code"] == "NO_LOAD_PATH"]
+    assert "WIND_YIELD" not in codes(findings) and "limite élastique" not in gap["message"]
     json.dumps({"metrics": metrics, "findings": findings}, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    ("supports", "shape", "case", "edges", "gap_mm"),
+    [
+        ("two_posts", box(4, 0, 900, 1800), "vertical_edges", ["left"], 5),
+        ("two_posts", box(4, 0, 890, 1800), "vertical_edges", ["left", "right"], 10),
+        ("top_bottom_rails", box(0, 0, 900, 1790), "horizontal_edges", ["bottom"], 10),
+    ],
+)
+def test_a_few_empty_millimetres_at_a_support_do_not_decide_the_stiffness(supports, shape, case, edges, gap_mm):
+    # Pilot of 60 privacy screens, defect P4: one light column at the edge of an image blocked the panel.
+    site = {**default_site(), "supports": supports}
+    full, clean = flatness(PLATE, Settings(), site=site)
+    metrics, findings = flatness(shape, Settings(), site=site)
+    held, whole = metrics["supports"][case], full["supports"][case]
+    # Whole span and whole load: never less severe than the closed panel.
+    assert held["yield_ratio"] >= whole["yield_ratio"] * (1 - 1e-9)
+    assert held["yield_ratio"] == pytest.approx(whole["yield_ratio"], rel=0.02)
+    assert held["deflection_mm"] == pytest.approx(whole["deflection_mm"], rel=0.02)
+    assert not codes(findings) & {"NO_LOAD_PATH", "WIND_YIELD"} and "EDGE_GAP" not in codes(clean)
+    [gap] = [f for f in findings if f["code"] == "EDGE_GAP"]
+    assert gap["evidence"]["edges"] == edges and gap["evidence"]["gap_mm"] == pytest.approx(gap_mm)
+    report = analyze(shape, Settings(), analysis_rules(Settings(), site=site))
+    [line] = [row for row in report["verdict"]["criteria"] if row["criterion"] == "stiffness"]
+    assert line["status"] == "review"
+
+
+def test_a_wide_gap_at_the_edge_still_means_that_nothing_is_carried():
+    metrics, findings = flatness(box(20, 0, 900, 1800), Settings())
+    assert metrics["supports"]["vertical_edges"]["yield_ratio"] is None
+    assert "NO_LOAD_PATH" in codes(findings) and "EDGE_GAP" not in codes(findings)
+    report = analyze(box(20, 0, 900, 1800), Settings())
+    assert report["verdict"]["status"] == "blocked"
+    # The tolerance follows the span: 4 mm out of 100 is not a detail.
+    small = Settings(panel_width_mm=100, panel_height_mm=200)
+    assert "NO_LOAD_PATH" in codes(flatness(box(4, 0, 100, 200), small)[1])
+
+
+def test_a_gap_beside_a_traverse_is_not_an_edge_gap():
+    # Three bands of 600 mm: the sheet is cut across at the first traverse.
+    metal = np.full(360, 900.0)
+    metal[120] = 0
+    assert not np.isfinite(stiffened_beam(metal, 1800, 2, 900, 3, 1e-3, 210000)[1])
+    metal[120], metal[0] = 900, 0
+    assert np.isfinite(stiffened_beam(metal, 1800, 2, 900, 3, 1e-3, 210000)[1])
+
+
+def test_an_empty_strip_at_the_free_top_of_a_planted_panel_changes_nothing():
+    site = {**default_site(), "supports": "ground_stakes", "embedment_mm": 400}
+    full = flatness(PLATE, Settings(), site=site)[0]["supports"]["ground"]
+    metrics, findings = flatness(box(0, 6, 900, 1800), Settings(), site=site)
+    assert metrics["supports"]["ground"]["yield_ratio"] == pytest.approx(full["yield_ratio"])
+    assert not codes(findings) & {"EDGE_GAP", "NO_LOAD_PATH"}
 
 
 def test_analysis_carries_flatness_metrics_on_dense_motifs():
@@ -197,7 +255,7 @@ def test_without_a_yield_strength_the_stress_is_shown_but_judged_against_nothing
     assert report["metrics"]["flatness"]["cantilevers"] == 1
     # A section without any carrying metal exceeds every limit, known or not.
     split = box(0, 0, 440, 1800).union(box(460, 0, 900, 1800))
-    assert "WIND_YIELD" in codes(flatness(split, Settings(), material=bare)[1])
+    assert "NO_LOAD_PATH" in codes(flatness(split, Settings(), material=bare)[1])
 
 
 def test_a_thickness_outside_the_yield_source_is_reported():
@@ -315,7 +373,7 @@ def test_horizontal_stiffeners_split_the_vertical_span_and_cut_stress_and_deflec
     with_one, _ = flatness(
         PLATE,
         settings,
-        site={**rails, "horizontal_stiffeners": {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}},
+        site={**rails, "horizontal_stiffeners": {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm", "section": TUBE_40}},
     )
     assert with_one["governing_support"] == "horizontal_stiffeners"
     stiff = with_one["supports"]["horizontal_stiffeners"]
@@ -324,7 +382,43 @@ def test_horizontal_stiffeners_split_the_vertical_span_and_cut_stress_and_deflec
     assert plain["max_stress_MPa"] / stiff["max_stress_MPa"] == pytest.approx(4.0, rel=1e-2)
     assert plain["deflection_mm"] / stiff["deflection_mm"] == pytest.approx(16.0, rel=2e-2)
     assert "1 traverse horizontale" in with_one["site_text"]
-    assert with_one["horizontal_stiffeners"] == {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}
+    assert with_one["horizontal_stiffeners"] == {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm", "section": TUBE_40}
+    assert stiff["stiffener"]["status"] == "verified"
+
+
+TUBE_40 = {"shape": "tube", "depth_mm": 40.0, "breadth_mm": 40.0, "wall_mm": 3.0}
+
+
+def test_a_stiffener_carries_the_wind_itself_before_it_counts_as_a_support():
+    # Plaque pleine 2 000 × 2 000 × 3 mm entre deux poteaux : sans traverse, elle resterait pliée.
+    settings = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
+    plate = box(0, 0, 2000, 2000)
+
+    def run(stiffener=None):
+        declared = {"horizontal_stiffeners": {"count": 1, "profile": "essai", **stiffener}} if stiffener is not None else {}
+        return flatness(plate, settings, site={**CALM, "wind_pressure_kN_m2": 1.2, **declared})
+
+    bare, bare_findings = run()
+    assert "WIND_YIELD" in {f["code"] for f in bare_findings}
+    # Un tube 40 × 40 × 3 : poutre sur deux appuis, bande reprise de 1 000 mm, réaction 1,25.
+    metrics, findings = run({"section": TUBE_40})
+    check = metrics["supports"]["horizontal_stiffeners"]["stiffener"]
+    inertia = (40**4 - 34**4) / 12
+    load = metrics["design_pressure_kN_m2"] * 1e-3 * 1000 * 1.25
+    assert check["inertia_mm4"] == pytest.approx(inertia)
+    assert check["max_stress_MPa"] == pytest.approx(load * 2000**2 / 8 * 20 / inertia)
+    assert check["deflection_mm"] == pytest.approx(5 * load / CALM["load_factor"] * 2000**4 / (384 * 210000 * inertia))
+    assert check["effective"] and metrics["governing_support"] == "horizontal_stiffeners"
+    assert not {"WIND_YIELD", "STIFFENER_INSUFFICIENT", "STIFFENER_UNVERIFIED"} & {f["code"] for f in findings}
+    # Le même plat posé à plat, ou une traverse sans section : aucun crédit, le panneau reste jugé sans elle.
+    for stiffener, code in (
+        ({"section": {"shape": "flat", "depth_mm": 5.0, "breadth_mm": 40.0}}, "STIFFENER_INSUFFICIENT"),
+        ({}, "STIFFENER_UNVERIFIED"),
+    ):
+        metrics, findings = run(stiffener)
+        assert metrics["governing_support"] == "vertical_edges"
+        assert {code, "WIND_YIELD"} <= {f["code"] for f in findings}
+        assert metrics["supports"]["vertical_edges"]["max_stress_MPa"] == bare["supports"]["vertical_edges"]["max_stress_MPa"]
 
 
 def test_horizontal_stiffeners_validation_and_ground_stakes_refusal():
@@ -333,6 +427,17 @@ def test_horizontal_stiffeners_validation_and_ground_stakes_refusal():
 
     valid = validate({**CALM, "horizontal_stiffeners": {"count": 2, "profile": "  Tube 40x40x3  "}})
     assert valid["horizontal_stiffeners"] == {"count": 2, "profile": "Tube 40x40x3"}
+    sized = validate({**CALM, "horizontal_stiffeners": {"count": 1, "profile": "Tube", "section": {**TUBE_40, "wall_mm": 3}}})
+    assert sized["horizontal_stiffeners"]["section"] == TUBE_40
+    for wrong in (
+        {"shape": "tube", "depth_mm": 40, "breadth_mm": 40},
+        {"shape": "tube", "depth_mm": 40, "breadth_mm": 40, "wall_mm": 20},
+        {"shape": "flat", "depth_mm": 5, "breadth_mm": 40, "wall_mm": 2},
+        {"shape": "angle", "depth_mm": 40, "breadth_mm": 40},
+        {"shape": "flat", "depth_mm": 0, "breadth_mm": 40},
+    ):
+        with pytest.raises(InputError):
+            validate({**CALM, "horizontal_stiffeners": {"count": 1, "profile": "Tube", "section": wrong}})
     assert "horizontal_stiffeners" not in validate(CALM)
     for wrong in (
         {**PLANTED, "horizontal_stiffeners": {"count": 1, "profile": "Tube 40x40x3"}},

@@ -9,6 +9,7 @@ provisoires jusqu'à leur confirmation par Oxymax.
 `geometry_status` reste publié à côté, pour les lecteurs plus anciens.
 """
 
+PROCESS_LABELS = {"laser_fibre": "laser fibre", "plasma": "plasma", "jet_eau": "jet d’eau"}
 CRITERIA = {
     "cutting": "Découpe",
     "stiffness": "Rigidité",
@@ -29,13 +30,25 @@ CODES = {
         "CUTOUT_TIP",
         "THIN_METAL",
         "LONG_BRIDGE",
+        "LEAD_IN_CLEARANCE",
+        "NARROW_SLOT",
         "EROSION_DISCONNECTION",
         "EROSION_COLLAPSE",
         "BORDER_INTERRUPTED",
+        "IMAGE_READING",
+        "STEPPED_CONTOUR",
         "BRIEF_SETTINGS_CHANGED",
         "WORKSHOP_CONFLICT",
     },
-    "stiffness": {"WIND_YIELD", "CANTILEVER"},
+    "stiffness": {
+        "WIND_YIELD",
+        "NO_LOAD_PATH",
+        "EDGE_GAP",
+        "CORNER_PLACEMENT",
+        "CANTILEVER",
+        "STIFFENER_UNVERIFIED",
+        "STIFFENER_INSUFFICIENT",
+    },
     "flatness": {"CUT_DENSITY", "CUT_DENSITY_OUTSIDE_DOMAIN", "OPEN_AREA"},
     "format": {"SHEET_FORMAT", "LASER_TABLE_EXCEEDED"},
     "thickness": {
@@ -47,9 +60,11 @@ CODES = {
     "handling": set(),
 }
 # Ces constats ne se règlent pas par une validation de l'atelier : la pièce ne tient pas dans
-# la tôle, l'atelier n'a pas cette épaisseur, ou le panneau resterait plié au vent de calcul.
+# la tôle, l'atelier n'a pas cette épaisseur, ou le panneau resterait plié au vent de calcul
+# ou ne porterait rien jusqu'à ses appuis.
 BLOCKING = {
     "WIND_YIELD",
+    "NO_LOAD_PATH",
     "SHEET_FORMAT",
     "THICKNESS_OUTSIDE_PROFILE",
     "LASER_TABLE_EXCEEDED",
@@ -63,6 +78,12 @@ SOURCE_TEXTS = {
     "default": "valeurs provisoires par défaut",
 }
 QUALIFIER = " selon les seuils provisoires"
+# Critères que le profil atelier peut confirmer. La rigidité dépend du site et de la matière du
+# projet, que l'atelier ne confirme pas : quand elle seule reste déclarée, le verdict le dit au lieu
+# de laisser croire que les seuils de l'atelier sont encore provisoires.
+WORKSHOP_CRITERIA = ("cutting", "flatness", "format", "thickness", "handling")
+PROJECT_QUALIFIER = " : seuils atelier confirmés, site et matière du projet "
+PROJECT_STATES = {"declared": "déclarés", "default": "provisoires"}
 # Confirmation of one threshold, cited beside it in a line's detail.
 CITED = {"confirmed": "profil atelier confirmé", "declared": "déclaré, non confirmé", "default": "provisoire"}
 # Au-delà de deux personnes, la pose demande un moyen de levage.
@@ -116,7 +137,7 @@ def _cutting(rules):
         + (
             " ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)"
             if process == "to_confirm"
-            else f" ; procédé {process}"
+            else f" ; procédé {PROCESS_LABELS.get(process, process)}"
         )
         + "."
     )
@@ -144,6 +165,7 @@ def _stiffness(flat):
         detail = f"{missing} : contrainte {_fr(case['max_stress_MPa'])} MPa sous {load}, comparée à aucune limite."
     else:
         detail = f"Contrainte {_fr(100 * case['yield_ratio'])} % de la limite élastique sous {load}."
+    detail += _placement(flat.get("corner_placement"))
     if case.get("deflection_mm") is not None and case.get("deflection_limit_mm"):
         over = case["deflection_mm"] > case["deflection_limit_mm"]
         detail += (
@@ -152,6 +174,20 @@ def _stiffness(flat):
             "indicateur seulement."
         )
     return _weakest([site, material]), detail, missing
+
+
+def _placement(placed):
+    """Ce que la contrainte doit au placement des coins d'une photo redressée."""
+    if not placed:
+        return ""
+    if not placed["stress_MPa"] and not placed["unsupported"]:
+        return " Effet du placement des coins de la photo non mesuré."
+    if not placed["stress_MPa"] or placed["stress_MPa"][1] is None:
+        return " Si les coins de la photo bougent de 0,1 %, une section peut ne porter aucun métal continu."
+    low, high = ((_fr(100 * v) for v in placed["yield_ratio"]) if placed["yield_ratio"]
+                 else (_fr(v) for v in placed["stress_MPa"]))
+    unit = "%" if placed["yield_ratio"] else "MPa"
+    return f" De {low} à {high} {unit} si les coins de la photo bougent de 0,1 %."
 
 
 def _flatness(flat, rules):
@@ -299,8 +335,9 @@ def summarize(lines):
     status = max((line["status"] for line in lines), key=STATUSES.index)
     source = _weakest([line["source"] for line in lines])
     label = {"ok": "Découpable", "review": "À faire valider", "blocked": "Non découpable"}[status]
+    workshop = _weakest([line["source"] for line in lines if line["criterion"] in WORKSHOP_CRITERIA] or [source])
     if status != "review" and source != "confirmed":
-        label += QUALIFIER
+        label += PROJECT_QUALIFIER + PROJECT_STATES[source] if workshop == "confirmed" else QUALIFIER
     return {"schema_version": 1, "status": status, "label": label, "source": source, "criteria": lines}
 
 

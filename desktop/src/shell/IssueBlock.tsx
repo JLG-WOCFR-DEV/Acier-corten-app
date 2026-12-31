@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { ActionIcon } from '../ActionIcon';
-import { errorMessage, operationIssue } from '../actionableError';
+import { errorMessage, isMissingProjectsFolderError, operationIssue, parseError } from '../actionableError';
 import IssueNotice from '../IssueNotice';
 import { recoveryActions } from '../recoveryActions';
 import type { Data } from '../workbench/types';
@@ -17,6 +18,7 @@ type IssueBlockProps = {
   recoveryPath: string;
   perform: (payload: Data) => Promise<Data | undefined>;
   onShowLibrary: () => Promise<void>;
+  onChooseProjectsFolder?: () => Promise<void>;
   onDebug: () => void;
   onDismiss: () => void;
 };
@@ -35,11 +37,23 @@ export function IssueBlock({
   recoveryPath,
   perform,
   onShowLibrary,
+  onChooseProjectsFolder,
   onDebug,
   onDismiss,
 }: IssueBlockProps) {
+  // The notice sits above the page: asked from far down a list, it would open out of sight.
+  const actions = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    actions.current?.closest('.issue-notice')?.scrollIntoView({ block: 'nearest' });
+  }, [error]);
   return (
     <IssueNotice alert issue={operationIssue(error)}>
+      {native && onChooseProjectsFolder && isMissingProjectsFolderError(error) && (
+        <button disabled={busy} onClick={() => void onChooseProjectsFolder()}>
+          <ActionIcon name="open" />
+          Choisir un dossier
+        </button>
+      )}
       {native && managedCreationInterrupted && (
         <button disabled={busy} onClick={() => void onShowLibrary()}>
           <ActionIcon name="library" />
@@ -90,6 +104,15 @@ export function IssueBlock({
       )}
       {repairOffer?.recovery && (
         <>
+          {repairOffer.recovery.state === 'needed' &&
+            parseError(error).code !== 'future_schema' &&
+            !repairOffer.recovery.can_current &&
+            !repairOffer.recovery.can_previous && (
+              <p>
+                Aucune copie valide dans ce dossier. Ses fichiers sont conservés : choisissez Outils, puis « Restaurer
+                une sauvegarde complète ».
+              </p>
+            )}
           {(repairOffer.recovery.state === 'interrupted' || repairOffer.recovery.can_current) && (
             <button
               disabled={busy || unsaved}
@@ -136,6 +159,7 @@ export function IssueBlock({
           Vérifier le projet
         </button>
       )}
+      <span ref={actions} hidden />
       <button onClick={onDebug}>Consulter le journal</button>
       <button onClick={onDismiss}>Fermer</button>
     </IssueNotice>

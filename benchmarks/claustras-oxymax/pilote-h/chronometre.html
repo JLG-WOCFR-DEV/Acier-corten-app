@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronomètre des parcours</title>
+<style>
+:root{--ink:#1c1b19;--soft:#625e57;--line:#cfcac1;--accent:#8a3f1f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2ee;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px}
+h2{font-size:1.1rem;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block}
+input,select{display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;font:inherit;border:1px solid #8b867d;border-radius:6px;background:#fff;color:inherit}
+button{font:inherit;min-height:48px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+#phases button,#events button{display:flex;justify-content:space-between;gap:12px;text-align:left}
+time{font-variant-numeric:tabular-nums}
+#total{font-size:2.5rem;font-weight:600;line-height:1.1;display:block}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+#error{color:#a11212}
+</style>
+<main>
+<h1>Chronomètre des parcours</h1>
+<p>Gardez cette page ouverte à côté de l’application. Dites-lui ce que vous êtes en train de faire. Tout reste sur cette machine, même si vous fermez la page.</p>
+
+<form id="setup">
+<div class="grid">
+<label>Famille<select name="famille"><option>feuillage</option><option>bambou</option><option>vagues</option><option>treillis</option><option>ramures</option></select></label>
+<label>Version essayée<select name="methode"><option value="nouveau">Nouvelle (24 décembre)</option><option value="actuel">Ancienne (17 décembre)</option></select></label>
+<label>Vous (un code, pas votre nom)<input name="operateur" required maxlength="20" value="op1"></label>
+<label>Votre niveau<select name="experience"><option value="debutant">Débutant</option><option value="habitue" selected>Habitué</option><option value="expert">Expert</option></select></label>
+<label>Numéro de séance du plan<input name="ordre" type="number" min="1" required></label>
+</div>
+<nav><button class="main">Démarrer</button></nav>
+</form>
+
+<section id="run" hidden>
+<time id="total">0:00</time>
+<p class="soft" id="what"></p>
+<h2>Que faites-vous ?</h2>
+<div class="grid" id="phases"></div>
+<h2>À compter</h2>
+<div class="grid" id="events"></div>
+<h2>Étapes franchies</h2>
+<nav><button id="dxf">Le DXF est relu</button><button id="folder">Le dossier est relu : terminé</button></nav>
+<h2>Arrêter avant la fin</h2>
+<label>Pourquoi ?<input id="why" maxlength="200" placeholder="Par exemple : constat impossible à corriger"></label>
+<nav><button id="quit">Abandonner ce parcours</button></nav>
+<p id="error" role="alert"></p>
+</section>
+
+<h2>Parcours enregistrés</h2>
+<p id="count" role="status"></p>
+<div class="grid"><label>Coût du dernier parcours (vide si inconnu)<input id="cost" type="number" min="0" step="0.01"></label><label>Monnaie<input id="money" value="EUR" maxlength="3"></label></div>
+<nav><button id="save" class="main">Enregistrer le relevé</button><button id="undo">Effacer le dernier parcours</button></nav>
+</main>
+<script>
+const FIELDS = ['date','famille','methode','version','operateur','experience','ordre','generation_s','saisie_s','correction_s','controle_s','attente_s','dxf_s','dossier_s','total_s','appels','retouches','erreurs','blocages_contournes','cout','devise','resultat','motif'];
+const VERSIONS = { nouveau: '6da8186', actuel: 'f0eb4b6' };
+const PHASES = { generation: 'Je fais générer une image', saisie: 'Je saisis ou j’importe', correction: 'Je corrige le dessin', controle: 'Je contrôle ou je relis', attente: 'J’attends la machine' };
+const EVENTS = { appels: 'Nouvelle demande à l’IA', retouches: 'Retouche du dessin', erreurs: 'Erreur affichée', blocages_contournes: 'Blocage contourné' };
+const $ = (id) => document.getElementById(id), KEEP = 'chronometre-parcours';
+let kept = { done: [], now: null };
+try { kept = { ...kept, ...JSON.parse(localStorage.getItem(KEEP)) }; } catch {}
+const store = () => localStorage.setItem(KEEP, JSON.stringify(kept));
+const clock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/** The running phase is closed at `time`, so the phases always add up to the total. */
+const spent = (now, time) => ({ ...now.spent, [now.phase]: (now.spent[now.phase] ?? 0) + time - now.since });
+const row = (parent, name, text, act) => { const b = document.createElement('button'), t = document.createElement('time'); b.type = 'button'; b.dataset.name = name; b.append(text, t); b.onclick = act; parent.append(b); };
+for (const [name, text] of Object.entries(PHASES)) row($('phases'), name, text, () => { const time = Date.now(), n = kept.now; n.spent = spent(n, time); n.phase = name; n.since = time; store(); draw(); });
+for (const [name, text] of Object.entries(EVENTS)) row($('events'), name, text, () => { kept.now.counts[name] = (kept.now.counts[name] ?? 0) + 1; store(); draw(); });
+function draw() {
+  const n = kept.now, time = Date.now();
+  $('setup').hidden = !!n; $('run').hidden = !n;
+  if (n) {
+    const each = spent(n, time);
+    $('total').textContent = clock(time - n.start);
+    $('what').textContent = `${n.famille}, version ${n.methode === 'actuel' ? 'ancienne' : 'nouvelle'}, séance ${n.ordre}`;
+    for (const b of $('phases').children) { b.setAttribute('aria-pressed', n.phase === b.dataset.name); b.lastChild.textContent = clock(each[b.dataset.name] ?? 0); }
+    for (const b of $('events').children) b.lastChild.textContent = n.counts[b.dataset.name] ?? 0;
+    $('dxf').disabled = !!n.dxf; $('folder').disabled = !n.dxf;
+  }
+  $('count').textContent = kept.done.length ? `${kept.done.length} parcours, dont ${kept.done.filter((r) => r.resultat === 'abandon').length} abandon(s).` : 'Aucun pour l’instant.';
+  $('save').disabled = $('undo').disabled = !kept.done.length;
+}
+$('setup').onsubmit = (event) => { event.preventDefault(); const time = Date.now(); kept.now = { ...Object.fromEntries(new FormData(event.target)), start: time, since: time, phase: 'saisie', spent: {}, counts: {} }; store(); draw(); };
+$('dxf').onclick = () => { kept.now.dxf = Date.now(); store(); draw(); };
+function finish(resultat, motif = '') {
+  const n = kept.now, time = Date.now(), each = spent(n, time), s = (ms) => (ms === undefined ? 0 : ms / 1000).toFixed(1);
+  kept.done.push({ date: new Date(n.start).toISOString(), famille: n.famille, methode: n.methode, version: VERSIONS[n.methode], operateur: n.operateur, experience: n.experience, ordre: n.ordre,
+    ...Object.fromEntries(Object.keys(PHASES).map((p) => [p + '_s', s(each[p])])), dxf_s: n.dxf ? s(n.dxf - n.start) : '', dossier_s: resultat === 'dossier_relu' ? s(time - n.start) : '', total_s: s(time - n.start),
+    ...Object.fromEntries(Object.keys(EVENTS).map((e) => [e, n.counts[e] ?? 0])), cout: '', devise: '', resultat, motif });
+  kept.now = null; $('why').value = $('error').textContent = ''; $('cost').value = ''; store(); draw();
+}
+$('folder').onclick = () => finish('dossier_relu');
+$('quit').onclick = () => { const why = $('why').value.trim(); if (!why) { $('error').textContent = 'Écrivez la raison : elle compte dans le bilan.'; $('why').focus(); return; } finish('abandon', why); };
+$('cost').onchange = $('money').onchange = () => { const last = kept.done.at(-1); if (!last) return; last.cout = $('cost').value; last.devise = $('cost').value ? $('money').value.toUpperCase() : ''; store(); };
+$('undo').onclick = () => { if (confirm('Effacer le dernier parcours enregistré ?')) { kept.done.pop(); store(); draw(); } };
+$('save').onclick = () => {
+  const cell = (v) => (/[",\n]/.test(v) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
+  const text = [FIELDS.join(','), ...kept.done.map((r) => FIELDS.map((f) => cell(r[f] ?? '')).join(','))].join('\n') + '\n';
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); link.download = 'parcours.csv'; link.click();
+};
+draw(); setInterval(() => kept.now && draw(), 1000);
+</script>
+</html>

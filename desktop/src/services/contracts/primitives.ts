@@ -62,9 +62,12 @@ export const SettingsInput = Schema.Struct({
   hole_alert_mm: optional(positive),
   profile_name: optional(Schema.String),
 }).check(Schema.makeFilter(settingsValid));
+/** Channel an image is thresholded on (`image_reading.READINGS`); absent means the grey level. */
+export const Reading = Schema.Literals(['light', 'red_green', 'red_blue']);
 export const Raster = Schema.Struct({
   threshold: integer.check(Schema.isLessThanOrEqualTo(254)),
   invert: Schema.Boolean,
+  reading: optional(Reading),
   dust_area_mm2: optional(nonnegative.check(Schema.isLessThanOrEqualTo(100))),
   smoothing_mm: optional(nonnegative.check(Schema.isLessThanOrEqualTo(0.15))),
   simplify_mm: optional(nonnegative.check(Schema.isLessThanOrEqualTo(0.15))),
@@ -243,6 +246,18 @@ export const Site = Schema.Struct({
     Schema.Struct({
       count: integer.check(Schema.isBetween({ minimum: 1, maximum: 3 })),
       profile: boundedText(120).check(Schema.makeFilter((value) => value.trim().length > 0)),
+      // Checked as a beam before the traverse counts as a support; absent on label-only traverses.
+      section: optional(
+        Schema.Union([
+          Schema.Struct({
+            shape: Schema.Literal('tube'),
+            depth_mm: between(1, 500),
+            breadth_mm: between(1, 500),
+            wall_mm: positive.check(Schema.isLessThanOrEqualTo(500)),
+          }).check(Schema.makeFilter((value) => 2 * value.wall_mm < Math.min(value.depth_mm, value.breadth_mm))),
+          Schema.Struct({ shape: Schema.Literal('flat'), depth_mm: between(1, 500), breadth_mm: between(1, 500) }),
+        ]),
+      ),
     }),
   ),
   deflection_ratio: between(20, 1000),
@@ -272,6 +287,7 @@ export const EditingValues = Schema.Struct({
   raster: Schema.Struct({
     threshold: draftNumber,
     invert: Schema.Boolean,
+    reading: optional(Reading),
     dust_area_mm2: optional(draftNumber),
     smoothing_mm: optional(draftNumber),
     simplify_mm: optional(draftNumber),

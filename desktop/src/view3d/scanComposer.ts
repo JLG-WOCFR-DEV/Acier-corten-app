@@ -15,30 +15,27 @@ async function pixels(file: string) {
   if (!context) throw Error('Canevas 2D indisponible.');
   context.drawImage(bitmap, 0, 0);
   bitmap.close();
-  return { size: canvas.width, data: context.getImageData(0, 0, canvas.width, canvas.height).data };
+  const { width, data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.width = canvas.height = 0;
+  return { size: width, data };
 }
-const decoded = new Map<LayerName, Promise<RawLayer>>();
-/** Decodes the named layers once per session on the page, where images decode; a failed one is retried. */
+/** Decodes the named layers on the page, where images decode. The queue asks for each layer once. */
 async function loadRawLayers(names: LayerName[]): Promise<RawLayers> {
   const entries = await Promise.all(
     names.map(async (name) => {
-      let layer = decoded.get(name);
-      if (!layer) {
-        layer = Promise.all([
-          pixels(`${name}-color.webp`),
-          pixels(`${name}-normal.jpg`),
-          pixels(`${name}-hrm.jpg`),
-        ]).then(([color, normal, data]) => ({
-          size: color.size,
-          color: color.data,
-          normal: normal.data,
-          dataSize: data.size,
-          data: data.data,
-        }));
-        decoded.set(name, layer);
-        layer.catch(() => decoded.delete(name));
-      }
-      return [name, await layer] as const;
+      const [color, normal, data] = await Promise.all([
+        pixels(`${name}-color.webp`),
+        pixels(`${name}-normal.jpg`),
+        pixels(`${name}-hrm.jpg`),
+      ]);
+      const layer: RawLayer = {
+        size: color.size,
+        color: color.data,
+        normal: normal.data,
+        dataSize: data.size,
+        data: data.data,
+      };
+      return [name, layer] as const;
     }),
   );
   return Object.fromEntries(entries);

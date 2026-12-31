@@ -1,4 +1,4 @@
-import type { StabilityResult } from '../services/contracts/responses';
+import { lazy, Suspense, type ComponentProps } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import { openReport } from '../services/desktopService';
@@ -10,8 +10,9 @@ import { presentCalculation } from '../resultPresentation';
 import { runIssue } from '../actionableError';
 import IssueNotice from '../IssueNotice';
 import { number, runStatus } from '../workbench/display';
+const WeightCard = lazy(() => import('../WeightCard'));
 type ResultsParametersProps = {
-  stability?: StabilityResult;
+  weight: ComponentProps<typeof WeightCard> | null;
   mode: string;
   sceneRun: Data | null | undefined;
   setRunChoice: Setter<string>;
@@ -24,7 +25,7 @@ type ResultsParametersProps = {
   results: Data | null | undefined;
 };
 export function ResultsParameters({
-  stability,
+  weight,
   mode,
   sceneRun,
   setRunChoice,
@@ -56,49 +57,23 @@ export function ResultsParameters({
           ))}
         </select>
       )}
-      {stability && (
-        <section className="form-group">
-          <h2>Stabilité au flambement</h2>
-          <p>
-            Facteurs critiques par rapport au poids propre appliqué. Étude linéaire expérimentale sur un seul maillage,
-            sans qualification de résistance.
-          </p>
-          <ol>
-            {stability.factors.map((factor, i) => (
-              <li key={i}>
-                Mode {i + 1} · × {number(factor, 5)}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
       <dl>
-        <dt>Épaisseur calculée</dt>
-        <dd>{number(summary.thicknessMm)} mm</dd>
-        <dt>Masse du métal</dt>
-        <dd>{number(summary.massKg)} kg</dd>
-        <dt>Poids de référence</dt>
-        <dd>{number(summary.weightN)} N</dd>
         <dt>Solveur</dt>
         <dd>{latest?.solver ?? '—'}</dd>
       </dl>
-      <p className="helper">
-        Poids de référence à 9,80665 m/s², hors cadre et fixations. Il n’ajoute aucune charge au calcul.
-      </p>
+      {weight && (
+        <Suspense fallback={null}>
+          <WeightCard {...weight} />
+        </Suspense>
+      )}
       {latest && (
         <details>
-          <summary>Identité et poids propre appliqué</summary>
+          <summary>Identité du calcul</summary>
           <dl>
             <dt>Calcul</dt>
             <dd className="result-identifier">{summary.id}</dd>
             <dt>Révision calculée</dt>
             <dd className="result-identifier">{summary.revision ?? 'Non renseignée'}</dd>
-            <dt>Poids propre [X, Y, Z]</dt>
-            <dd>
-              {summary.gravityForceN
-                ? summary.gravityForceN.map((v) => number(v)).join(' ; ') + ' N'
-                : 'Non disponible'}
-            </dd>
           </dl>
         </details>
       )}

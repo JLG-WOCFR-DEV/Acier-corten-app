@@ -6,7 +6,7 @@
     "state": "blocked",
     "revision": "revision-71c5ae3c0dd8",
     "approval_sha256": null,
-    "reason": "Revoir la découpe et le dossier avant de geler les pièces.",
+    "reason": "Revoir la découpe et le dossier avant d’enregistrer cette version.",
     "authorizes_export": false
   },
   "ready": {

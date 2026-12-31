@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import pytest
+from oxypanel import conformance
 
 from oxypanel import cutting_workflow as workflow, drafts, projects
 from oxypanel.desktop_worker import dispatch
@@ -103,6 +104,17 @@ def test_published_project_rechecks_source_and_keeps_brief(tmp_path, monkeypatch
     assert drafts.list_drafts(root=tmp_path)['drafts'][0]['state'] == 'ready'
 
 
+def test_snapshot_gives_the_solid_reserves_of_a_readable_brief_only(tmp_path):
+    spec = {**SPEC, 'protected_zones': [[2, 30, 14, 8]]}
+    path = Path(workflow.create_svg_draft(TREE.read_text(), spec, 'Brief', root=tmp_path)['path'])
+    assert projects.snapshot(path)['solid_reserves'] == {'border_mm': SPEC['border_mm'], 'zones': [[2, 30, 14, 8]]}
+    brief = path/'cutting-brief.json'
+    brief.write_text('{}')
+    assert 'solid_reserves' not in projects.snapshot(path)
+    brief.unlink()
+    assert 'solid_reserves' not in projects.snapshot(path)
+
+
 def test_detached_metal_is_rechecked_before_publication(tmp_path):
     source = svg('<rect width="200" height="300" fill="black"/><rect x="20" y="20" width="160" height="260" fill="white"/><circle cx="100" cy="100" r="15" fill="black"/>')
     with pytest.raises(InputError, match='détaché'):
@@ -197,15 +209,121 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     assert len(polygons(result)) == 1
     assert not result.contains(Point(160, 200))
     assert result.intersection(Point(215, 194).buffer(4)).equals(raw.intersection(Point(215, 194).buffer(4)))
+    # The brief keeps what the repair changed, and the user is told in plain words.
+    from oxypanel.conformance import describe_repair
+    repair = workflow.load_project_brief(root)["image_mask"]["repair"]
+    assert repair["status"] == "applied" and repair["bridges_added"] >= 1
+    assert repair["changed_area_percent"] > 0 and repair["max_deviation_mm"] > 0
+    assert describe_repair(repair).startswith("Raccords locaux appliqués : cadre déjà présent, ")
 
     image.save(source)
     low_resolution = tmp_path / "photo"
     workflow.create_mask_project(low_resolution, source, mask)
     _, project = projects.load(low_resolution)
-    assert project["source_cursor"] == 1
+    assert project["source"]["path"] == "sources/masque.svg"
+    assert all(v["path"] != "sources/masque-raccorde.svg" for v in project["source_versions"])
+    refused = workflow.load_project_brief(low_resolution)["image_mask"]["repair"]
+    assert refused["status"] == "photo_review_required"
+    assert "non appliqués" in describe_repair(refused)
     projects.analyze_project(low_resolution)
     _, project = projects.load(low_resolution)
     _, _, report = projects.active(low_resolution, project)
     island = next(f for f in report["panels"][0]["findings"] if f["code"] == "DISCONNECTED_METAL")
     assert island["severity"] == "error"
     assert island["evidence"]["bridge_threshold_px"] == pytest.approx(3)
+
+
+def test_floating_trace_specks_leave_at_import_as_their_own_undo_step(tmp_path):
+    """The witness tree arrived with 66 islands of one to eleven pixels that no bridge could anchor."""
+    from PIL import Image, ImageDraw
+    from oxypanel import corrections
+    from oxypanel.conformance import describe_specks
+    from oxypanel.geometry import polygons
+    from oxypanel.svg import read_svg
+
+    source = tmp_path / "ramures.png"
+    image = Image.new("L", (400, 600), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 399, 599), outline=0, width=45)
+    for x in (100, 150, 200):
+        draw.rectangle((x, 300, x + 2, 302), fill=0)  # nine pixels each
+    draw.rectangle((100, 400, 119, 419), fill=0)  # a real island stays, to be linked
+    image.save(source)
+    spec = {**SPEC, "protected_zones": [[150, 100, 0.5, 0.5]]}
+    root = tmp_path / "projet"
+    workflow.create_mask_project(root, source, dict(spec=spec, description="x", prompt="x", target=40, tolerance=5))
+    _, project = projects.load(root)
+    before, after = [read_svg(root / v["path"], 200, 300, .15) for v in project["source_versions"][-2:]]
+    assert len(polygons(before)) == 6 and len(polygons(after)) == 3
+    assert min(p.area for p in polygons(after)) == pytest.approx(0.25)  # metal the brief asks for, however small
+    assert workflow.load_project_brief(root)["image_mask"]["specks_removed"] == 3
+    assert describe_specks(3).startswith("3 poussières") and describe_specks(1).startswith("1 poussière ")
+    corrections.history(root, -1)
+    assert projects.load(root)[1]["source"]["path"] == project["source_versions"][-2]["path"]
+
+
+def test_image_import_adds_only_nominal_frame_and_reserved_metal(tmp_path):
+    from PIL import Image, ImageDraw
+    from shapely.geometry import Point, box
+    from oxypanel.svg import read_svg
+
+    source = tmp_path / "bambou.png"
+    image = Image.new("L", (400, 600), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 399, 599), outline=0, width=12)
+    draw.polygon([(10, 290), (108, 286), (238, 300), (108, 298), (10, 304)], fill=0)
+    image.save(source)
+    spec = {**SPEC, "protected_zones": [[12, 30, 18, 8], [130, 55, 7, 10]]}
+    root = tmp_path / "projet"
+    workflow.create_mask_project(root, source, dict(spec=spec, description="Bambou", prompt="Masque", target=40, tolerance=5))
+    _, project = projects.load(root)
+    assert [v["path"] for v in project["source_versions"]] == [
+        "sources/original.png", "sources/masque.svg", "sources/masque-gabarit.svg", "sources/masque-sans-poussieres.svg",
+    ]
+    assert project["source"] == project["source_versions"][-1]
+    assert (root / "sources/original.png").read_bytes() == source.read_bytes()
+    raw = read_svg(root / "sources/masque.svg", 200, 300, .15)
+    result = read_svg(root / "sources/masque-gabarit.svg", 200, 300, .15)
+    frame = box(0, 0, 200, 300).difference(box(20, 20, 180, 280))
+    nominal = frame.union(box(12, 30, 30, 38)).union(box(130, 55, 137, 65))
+    assert nominal.difference(result).area < 1e-6
+    assert raw.difference(result).area < 1e-6
+    assert result.difference(raw.union(nominal)).area < 1e-6
+    tip = Point(117, 150).buffer(4)
+    assert raw.intersection(tip).area > 0
+    assert result.intersection(tip).equals(raw.intersection(tip))
+    brief = workflow.load_project_brief(root)
+    assert brief["image_mask"]["required_metal"] == {
+        "border_mm": 20, "protected_zone_count": 2, "added_area_mm2": pytest.approx(nominal.difference(raw).area),
+    }
+
+    projects.analyze_project(root)
+    _, project = projects.load(root)
+    _, _, report = projects.active(root, project)
+    codes = {f["code"] for f in report["panels"][0]["findings"]}
+    assert codes.isdisjoint({"BORDER_INTERRUPTED", "PROTECTED_ZONE_CUT"})
+    assert "DISCONNECTED_METAL" in codes  # An interior reserve still needs a connection, handled as a design finding.
+
+
+@pytest.mark.parametrize(
+    "named,thickness,name,strength",
+    [
+        ("S355J2WP", 3, "S355J2WP", 355),
+        # The standard stops at 12 mm for this grade: no yield strength is invented.
+        ("S355J2WP", 15, "S355J2WP", None),
+        ("Acier Corten — nuance à confirmer", 3, "S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)", 355),
+    ],
+)
+def test_the_grade_of_the_brief_is_the_one_calculated_with(tmp_path, named, thickness, name, strength):
+    from PIL import Image, ImageDraw
+
+    source = tmp_path / "motif.png"
+    image = Image.new("RGB", (400, 400), "black")
+    ImageDraw.Draw(image).rectangle((100, 100, 300, 300), fill="white")
+    image.save(source)
+    spec = {**conformance.default_spec(), "material": named, "thickness_mm": thickness}
+    created = workflow.create_mask_project(
+        tmp_path / "projet", source, dict(spec=spec, description="x", prompt="x", target=60, tolerance=25)
+    )
+    material = created["project"]["mechanical"]["material"]
+    assert (material["name"], material["yield_strength_MPa"]) == (name, strength)

@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {defaultSun, parseSun, serializeSun, shadowFrame, sunCaption, sunDirection, sunlight, sunPosition} from '../src/view3d/sun.ts';
+import {backlitFacing, defaultSun, facings, parseSun, serializeSun, shadowFrame, skylight, sunCaption, sunDirection, sunlight, sunPosition, sunSide} from '../src/view3d/sun.ts';
+import {PLACES} from '../src/view3d/places.ts';
 
 const near = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} vs ${b}`);
 
@@ -73,4 +74,39 @@ test('settings are stored, validated and described', () => {
   assert.deepEqual(parseSun(serializeSun({...custom, facing: 'up'})), defaultSun);
   assert.match(sunCaption(custom), /21 décembre, 9 h 30 solaire, face avant vers sud-est, latitude 43.5° N · hauteur \d+°/);
   assert.match(sunCaption({...custom, hour: 4}), /sous l’horizon/);
+});
+
+test('the backlight turns the front face away from the sun at any hour, and the caption says so', () => {
+  for (const month of [3, 6, 12])
+    for (let hour = 9; hour <= 15; hour++) {
+      const position = sunPosition({month, hour, latitude: 48}),
+        facing = backlitFacing(position.azimuth);
+      assert.ok(facings.some((f) => f.id === facing));
+      assert.equal(sunSide(position, facing), 'behind', `${month}, ${hour} h`);
+      assert.match(sunCaption({month, hour, latitude: 48, facing}), /contre-jour$/);
+    }
+  assert.equal(backlitFacing(180), 'N');
+  assert.equal(backlitFacing(359), 'S');
+  assert.equal(sunSide({elevation: 20, azimuth: 180}, 'S'), 'front');
+  assert.equal(sunSide({elevation: 20, azimuth: 90}, 'S'), 'along');
+});
+
+test('a photographed place keeps its light by day, warms near the horizon and turns blue at night', () => {
+  const light = (elevation) => skylight(elevation).toArray(),
+    level = (elevation) => light(elevation).reduce((sum, c) => sum + c, 0);
+  assert.deepEqual(light(40), [1, 1, 1]);
+  const low = light(3),
+    night = light(-20);
+  assert.ok(low[0] > low[2] * 1.1, 'warm');
+  assert.ok(night[2] > night[0] * 1.5, 'blue');
+  assert.ok(night.every((c) => c > 0.1), 'the panel stays readable');
+  for (let e = -12; e < 24; e += 2) assert.ok(level(e + 2) >= level(e), `${e}°`);
+});
+
+test('the first garden shown has its sun on the side of the photographed one', () => {
+  const sun = sunDirection(sunPosition(defaultSun), defaultSun.facing),
+    seen = PLACES.garden.sun.direction,
+    turn = (v) => (Math.atan2(v.x, v.z) * 180) / Math.PI;
+  assert.ok(Math.abs(turn(sun) - turn(seen)) < 5, `${turn(sun)} / ${turn(seen)}`);
+  assert.equal(sunSide(sunPosition(defaultSun), defaultSun.facing), 'front');
 });

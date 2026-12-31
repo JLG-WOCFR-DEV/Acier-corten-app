@@ -12,12 +12,22 @@ type Props = {
   aimed: string | null;
   disabled: boolean;
   projection: 'perspective' | 'orthographic';
+  /** The view shown only exists in perspective. */
+  perspectiveOnly?: boolean;
   onAim: (view: string) => void;
   onToggleProjection: () => void;
   onZoom: (factor: number) => void;
 };
 
-export function OrientationControls({ aimed, disabled, projection, onAim, onToggleProjection, onZoom }: Props) {
+export function OrientationControls({
+  aimed,
+  disabled,
+  projection,
+  perspectiveOnly = false,
+  onAim,
+  onToggleProjection,
+  onZoom,
+}: Props) {
   return (
     <div role="group" aria-label="Orientation de la tôle">
       {PRESETS.map(({ view, label, title }) => (
@@ -25,7 +35,7 @@ export function OrientationControls({ aimed, disabled, projection, onAim, onTogg
           {label}
         </button>
       ))}
-      <button disabled={disabled} onClick={onToggleProjection}>
+      <button disabled={disabled || perspectiveOnly} onClick={onToggleProjection}>
         {projection === 'perspective' ? 'Ortho' : 'Perspective'}
       </button>
       <button disabled={disabled} aria-label="Zoom avant" onClick={() => onZoom(0.8)}>

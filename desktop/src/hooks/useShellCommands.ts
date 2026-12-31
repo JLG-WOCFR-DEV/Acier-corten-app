@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { isTypingTarget } from '../commands';
 import type { JourneyStep } from '../journeyContract';
 import { targetInsideDialog } from '../shellContract';
-import type { Data, Setter } from '../workbench/types';
+import type { Data, Setter, VariantDialog } from '../workbench/types';
 import type { ProjectActions } from './useProjectActions';
 
 type Input = {
@@ -25,10 +24,32 @@ type Input = {
   setWorkshopOpen: Setter<boolean>;
   setSiteOpen: Setter<boolean>;
   setCuttingOpen: Setter<boolean>;
-  setVariantDialog: Setter<boolean>;
+  setVariantDialog: Setter<VariantDialog>;
 };
 
 type ShortcutEvent = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'target'>;
+
+function targetInsideOpenPopup(target: EventTarget | null) {
+  if (!target || typeof target !== 'object') return false;
+  const element = target as {
+    getAttribute?: (name: string) => string | null;
+    closest?: (selector: string) => unknown;
+  };
+  if (element.getAttribute?.('aria-expanded') === 'true') return true;
+  if (typeof element.closest === 'function') {
+    return Boolean(
+      element.closest('[role="listbox"], [role="menu"], [aria-expanded="true"], [data-open], [data-state="open"]'),
+    );
+  }
+  return false;
+}
+
+function isTextInputTarget(target: EventTarget | null) {
+  if (!target || typeof target !== 'object') return false;
+  const candidate = target as { tagName?: string; isContentEditable?: boolean };
+  return candidate.tagName === 'INPUT' || candidate.tagName === 'TEXTAREA' || candidate.isContentEditable === true;
+}
+
 export function shellShortcut(
   event: ShortcutEvent,
   context: {
@@ -43,8 +64,10 @@ export function shellShortcut(
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') return 'toggle-palette';
   if (event.key === 'Escape' && !context.palette && context.motifsOpen && context.hasProject) return 'close-gallery';
   if (event.key === 'Escape' && context.palette) return 'close-palette';
-  if (context.palette || isTypingTarget(event.target) || targetInsideDialog(event.target)) return null;
+  if (context.palette || targetInsideDialog(event.target) || targetInsideOpenPopup(event.target)) return null;
   if (!event.altKey || event.ctrlKey || event.metaKey) return null;
+  // A closed <select> keeps predictable Alt+1..4 step navigation; text inputs still own the keyboard.
+  if (isTextInputTarget(event.target)) return null;
   if (event.key.toLowerCase() === 'd') return 'toggle-debug';
   if (!context.hasProject) return null;
   const steps: Record<string, JourneyStep | 'variants'> = {
@@ -99,6 +122,8 @@ export function runShellCommand(id: string, input: Input, openPalette: () => voi
     setError('');
     setVariantDialog(true);
   }
+  if (id === 'adapt-format') actions.adaptFormat();
+  if (id === 'compose-series') actions.adaptFormat('series');
   if (id === 'restore-project') void actions.restoreProject();
   if (id === 'debug-log') setDebugOpen(true);
   if (id === 'machine-capabilities') setCapOpen(true);

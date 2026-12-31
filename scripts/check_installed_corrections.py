@@ -61,6 +61,8 @@ def check(destination, forbidden):
 
 
 if __name__ == '__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--out',required=True);parser.add_argument('--forbid-root',required=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--out', required=True)
+    parser.add_argument('--forbid-root', required=True)
     args=parser.parse_args()
     print(json.dumps(check(args.out,args.forbid_root),ensure_ascii=False,indent=2))

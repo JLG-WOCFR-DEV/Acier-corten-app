@@ -66,6 +66,23 @@ test('import failures and explicit recovery retain distinct guidance', () => {
   );
   assert.match(operationIssue('Reprise explicite : recover_project.').title, /Récupération/);
   assert.equal(operationIssue(envelope('open_project', 'schema', 'Projet refusé')).title, 'Format refusé');
+  // A value out of range in the comparison dialog is a field to correct, not a project to reopen.
+  for (const operation of ['preview_import', 'prepare_import_candidate'])
+    assert.deepEqual(operationIssue(envelope(operation, 'schema', 'Réglage hors limites')).next, 'Corrigez les champs signalés.');
+});
+test('a format the drawing does not fit is a choice to change, not an interrupted operation', () => {
+  for (const [code, next] of [
+    ['format_opening_too_large', /Recadrer/],
+    ['format_contact', /autre façon d’adapter/],
+    ['format_no_room', /format plus grand/],
+  ]) {
+    const issue = operationIssue(
+      JSON.stringify({ kind: 'worker_error', operation: 'preview_format', code, message: 'Refus précis' }),
+    );
+    assert.notEqual(issue.title, 'Opération interrompue');
+    assert.match(issue.next, next);
+    assert.match(issue.detail, /Refus précis/);
+  }
 });
 test('availability failures remain distinct and do not request automatic solver substitution', () => {
   assert.equal(capabilityIssue('available', 'ok'), null);
@@ -194,4 +211,73 @@ test('legacy source-change errors give a file recovery action instead of contour
   assert.match(issue.next, /Rétablissez.*vérifiez le projet/);
   assert.doesNotMatch(issue.next, /contours/);
   assert.equal(issue.detail, 'Source du projet modifiée : réimporter comme nouvelle variante');
+});
+
+test('a refused finding repair shows its reason, not a generic interruption', () => {
+  // Recette 2.4: the refusal read « Opération interrompue … rouvrez le projet ».
+  const reason = 'Ce constat ne se corrige pas en modifiant le dessin.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'finding_repair', message: reason, operation: 'repair_finding' }),
+  );
+  assert.equal(issue.title, 'Aucune correction automatique');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.equal(issue.next, reason);
+});
+
+test('a refused reinforcement search or junction shows its reason, not a generic interruption', () => {
+  // Recette 2.4: the search on the bamboo ended on « Opération interrompue … rouvrez le projet ».
+  const reason =
+    'Aucun renfort candidat ne réduit la flèche d’au moins 2 % (0.0910 mm au départ) et aucun constat de découpe n’est corrigeable.';
+  for (const operation of ['search_reinforcements', 'propose_junction_variants', 'propose_correction']) {
+    // The worker sends no code; the typed transport then supplies `input` (seen in the app).
+    for (const code of [null, 'input']) {
+      const issue = operationIssue(JSON.stringify({ kind: 'worker_error', code, message: reason, operation }));
+      assert.equal(issue.title, 'Aucune proposition', `${operation} ${code}`);
+      assert.equal(issue.consequence, 'Le dessin est inchangé.');
+      assert.equal(issue.next, reason);
+    }
+  }
+  // An internal failure keeps the cautious message: its outcome is not known.
+  const internal = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'internal', message: 'x', operation: 'search_reinforcements' }),
+  );
+  assert.notEqual(internal.title, 'Aucune proposition');
+  // A mutation refused without a code is not described as harmless.
+  const mutation = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: null, message: 'x', operation: 'calculate' }),
+  );
+  assert.notEqual(mutation.title, 'Aucune proposition');
+});
+
+test('a search refused for lack of memory keeps the figures of the worker in the message', () => {
+  const message = 'Mémoire libre insuffisante pour ce calcul : il demande environ 4,5 Go, 2,0 Go sont libres.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'search_memory', message, operation: 'search_reinforcements' }),
+  );
+  assert.equal(issue.title, 'Mémoire libre insuffisante');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.equal(issue.next, message);
+});
+
+test('a refused coupon photo shows the reason given by the worker', () => {
+  const message = 'Cette photo est déjà jointe à ce coupon.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'coupon_photo', message, operation: 'add_coupon_photo' }),
+  );
+  assert.equal(issue.title, 'Photo du coupon');
+  assert.equal(issue.next, message);
+});
+
+test('an abandoned search says the drawing is unchanged and what a new launch will reuse', () => {
+  const issue = operationIssue(
+    JSON.stringify({
+      kind: 'worker_error',
+      code: 'cancelled',
+      message: 'Opération annulée',
+      operation: 'search_reinforcements',
+    }),
+  );
+  assert.equal(issue.title, 'Recherche arrêtée');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.match(issue.next, /repris si vous relancez/);
 });

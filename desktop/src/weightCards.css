@@ -1,0 +1,93 @@
+.weight-card {
+  display: grid;
+  gap: 8px;
+}
+
+.weight-card h3,
+.weight-card h4,
+.case-card h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.weight-card dl > div {
+  display: contents;
+}
+
+.weight-card dd small {
+  display: block;
+  color: var(--muted-foreground);
+}
+
+.weight-warning {
+  margin: 0;
+  color: var(--destructive);
+}
+
+.case-cards {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.case-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.case-card[data-chosen] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.case-card > div {
+  display: grid;
+  gap: 4px;
+}
+
+.case-card p {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.case-tag {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.case-schema {
+  fill: none;
+  stroke: currentColor;
+}
+
+.case-sheet {
+  fill: var(--muted);
+  stroke: var(--muted-foreground);
+  stroke-width: 1;
+}
+
+.case-held {
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+}
+
+.case-clamped {
+  stroke-width: 5;
+}
+
+.case-load {
+  stroke: var(--primary);
+  stroke-width: 2;
+}

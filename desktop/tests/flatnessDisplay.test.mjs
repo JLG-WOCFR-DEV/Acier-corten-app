@@ -179,3 +179,36 @@ test('a global open area beyond its provisional mark is an alert', () => {
   // Older analyses carry no global figure: the row is left out.
   assert.equal(row(undefined), undefined);
 });
+
+test('a declared traverse is shown as checked, too weak, or not counted', () => {
+  const stiffener = (status, extra = {}) => ({
+    flatness: { supports: { horizontal_stiffeners: { stiffener: { status, ...extra } } } },
+  });
+  const measured = { span_mm: 2000, max_stress_MPa: 147, yield_MPa: 235, deflection_mm: 14.6, deflection_limit_mm: 20 };
+  const row = (metrics) => flatnessRows(metrics).find((item) => item.label === 'Traverse horizontale');
+  const ok = row(stiffener('verified', measured));
+  assert.equal(ok.alert, false);
+  assert.match(ok.detail, /2\s000 mm : 147 MPa pour 235 MPa admis/);
+  const weak = row(stiffener('insufficient', { ...measured, deflection_mm: 185 }));
+  assert.ok(weak.alert);
+  assert.match(weak.detail, /n’est pas comptée comme appui/);
+  const blind = row(stiffener('unverified'));
+  assert.ok(blind.alert);
+  assert.equal(blind.value, 'Non vérifiée');
+});
+
+test('a stress under the limit is an alert when the corners of the photograph decide', () => {
+  const alert = (corner_placement) =>
+    flatnessRows({
+      flatness: {
+        load_factor: 1.5,
+        cp_net: 1.3,
+        design_pressure_kN_m2: 1.17,
+        supports: { vertical_edges: { span_mm: 900, deflection_mm: 12, max_stress_MPa: 320, yield_ratio: 0.9 } },
+        corner_placement,
+      },
+    })[0].alert;
+  assert.equal(alert(undefined), false);
+  assert.equal(alert({ decides: false }), false);
+  assert.equal(alert({ decides: true }), true);
+});

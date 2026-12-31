@@ -10,6 +10,7 @@ const names = [
   'workshopMeasurementInput',
   'projectDialogs',
   'workbenchFlatness',
+  'screenBoundary',
 ];
 for (const name of names)
   test(name + ' browser recipe and fixture parse without a server', () => {

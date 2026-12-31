@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActionIcon } from './ActionIcon';
 import { draftFromStep, sameDraft } from './recipeDraft';
+import type { ReadonlyZone } from './protectedZones';
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
   ok: 'prête',
@@ -10,6 +11,7 @@ const labels: Record<string, string> = {
   pending: 'en attente',
   import: 'Motif initial',
   pattern: 'Motif',
+  composition: 'Composition',
   rounds: 'Trous ronds',
   slots: 'Fentes arrondies',
 };
@@ -23,6 +25,7 @@ export default function RecipePanel({
   panel,
   correction,
   points,
+  protectedZones,
   native,
   busy,
   usable,
@@ -34,6 +37,7 @@ export default function RecipePanel({
   panel: number;
   correction: string;
   points: Data;
+  protectedZones?: readonly ReadonlyZone[];
   native: boolean;
   busy: boolean;
   usable: boolean;
@@ -454,7 +458,13 @@ export default function RecipePanel({
           <button
             className="primary full"
             disabled={!native || busy || !usable || !recipe.output_ready}
-            onClick={() => perform({ operation: 'apply_recipe', path })}
+            onClick={() =>
+              perform({
+                operation: 'apply_recipe',
+                path,
+                ...(protectedZones?.length ? { panel, preserved_zones: protectedZones } : {}),
+              })
+            }
           >
             <ActionIcon name="check" /> Appliquer au motif
           </button>

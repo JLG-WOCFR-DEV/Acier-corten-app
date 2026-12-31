@@ -1,0 +1,6 @@
+Image 1 — dessin de départ à modifier. Image 2 — repère de la zone. Image 3 — masque de retouche.
+Retouche le dessin noir et blanc joint du claustra de 400 × 400 mm.
+Traite le repère n°64 : Une zone de métal réservée est entamée.
+Le PNG annoté indique la zone. Si un masque est joint, le blanc délimite la zone modifiable et le noir protège le reste du dessin.
+Rétablis le métal plein dans la réserve interrompue. Préserve les autres réserves et le cadre.
+Renvoie le dessin entier aux mêmes proportions, en noir pur pour le métal et blanc pur pour les ouvertures, sans annotation ni marge.

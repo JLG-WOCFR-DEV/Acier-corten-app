@@ -1,3 +1,5 @@
+import { IMAGE_READINGS } from './imageReading.ts';
+
 type Data = Record<string, any>;
 export type EditingCopy = {
   schema_version: 1;
@@ -31,6 +33,10 @@ function shape(value: any, template: any, path = ''): boolean {
     return [...new Set([...Object.keys(value), ...Object.keys(template)])].every((key) => {
       const next = path ? `${path}.${key}` : key,
         allowed = optionalMechanical[next];
+      if (next === 'raster.reading')
+        return [value, template].every(
+          (item) => !Object.hasOwn(item, key) || IMAGE_READINGS.some((reading) => reading.value === item[key]),
+        );
       if (path === 'raster' && ['dust_area_mm2', 'smoothing_mm', 'simplify_mm'].includes(key))
         return !Object.hasOwn(value, key) || shape(value[key], 0, next);
       if (allowed)
@@ -73,4 +79,20 @@ export function makeEditingCopy(project: Data, base: string, id: string, sequenc
 export function editingStatus(copy: EditingCopy, project: Data, base: string) {
   if (JSON.stringify(copy.values) === JSON.stringify(editingValues(project))) return 'applied';
   return copy.base_sha256 === base ? 'recoverable' : 'conflict';
+}
+/** The copies an abandoned entry closes: its own, and the one it was restored from; never another session's. */
+export const abandonedCopies = (copy: EditingCopy | null, session: string, restored: string) => [
+  ...(copy?.id === session ? [session] : []),
+  ...(restored ? [restored] : []),
+];
+/** The copy of this very entry, which saving it closes. The copy of another session has other values. */
+export function copyOf(raw: string | null, config: Data): string | undefined {
+  try {
+    const copy = JSON.parse(raw ?? 'null');
+    return copy && JSON.stringify(copy.values) === JSON.stringify(makeEditingCopy(config, '', '', 1).values)
+      ? copy.id
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }

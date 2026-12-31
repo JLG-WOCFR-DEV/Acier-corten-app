@@ -1,0 +1,50 @@
+.ai-retouch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.ai-retouch-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.5rem;
+}
+.ai-retouch-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.ai-retouch-preview-card img {
+  width: 100%;
+  aspect-ratio: var(--panel-aspect);
+  object-fit: contain;
+  background: var(--surface-muted);
+}
+.ai-retouch-disclosure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+.ai-retouch-disclosure ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.ai-retouch-archives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.ai-retouch-recovery-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}

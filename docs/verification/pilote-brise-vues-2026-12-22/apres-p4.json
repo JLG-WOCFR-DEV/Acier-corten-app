@@ -1,0 +1,196 @@
+[
+ {
+  "id": "ef76d",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   3.6,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 0.28,
+  "bord_referme": 0.28,
+  "constats": [
+   "EDGE_GAP"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "review"
+  }
+ },
+ {
+  "id": "64f5e",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   0.0,
+   2.3
+  ],
+  "part_de_la_limite_elastique": 2.49,
+  "bord_referme": 2.5,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "0e6e6",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   4.8,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 1.33,
+  "bord_referme": 1.33,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "68220",
+  "dessin": "faux",
+  "vide_au_bord_mm": [
+   8.0,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 1.21,
+  "bord_referme": 1.21,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "blocked",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "4c534",
+  "dessin": "refusé",
+  "vide_au_bord_mm": [
+   2.0,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 1.34,
+  "bord_referme": 1.35,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "blocked",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "68614",
+  "dessin": "faux",
+  "vide_au_bord_mm": [
+   8.8,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 0.39,
+  "bord_referme": 0.39,
+  "constats": [
+   "EDGE_GAP"
+  ],
+  "criteres": {
+   "Découpe": "blocked",
+   "Rigidité": "review"
+  }
+ },
+ {
+  "id": "fff97",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   0.0,
+   2.5
+  ],
+  "part_de_la_limite_elastique": 1.08,
+  "bord_referme": 1.08,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "blocked",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "32181",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   3.5,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 1.2,
+  "bord_referme": 1.2,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "5118f",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   3.6,
+   0.0
+  ],
+  "part_de_la_limite_elastique": 0.79,
+  "bord_referme": 0.79,
+  "constats": [
+   "EDGE_GAP"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "review"
+  }
+ },
+ {
+  "id": "16a0f",
+  "dessin": "faux",
+  "vide_au_bord_mm": [
+   0.0,
+   0.0
+  ],
+  "part_de_la_limite_elastique": null,
+  "bord_referme": null,
+  "constats": [
+   "NO_LOAD_PATH"
+  ],
+  "criteres": {
+   "Découpe": "blocked",
+   "Rigidité": "blocked"
+  }
+ },
+ {
+  "id": "24a1f",
+  "dessin": "fidèle",
+  "vide_au_bord_mm": [
+   0.0,
+   11.5
+  ],
+  "part_de_la_limite_elastique": 1.8,
+  "bord_referme": 1.84,
+  "constats": [
+   "EDGE_GAP",
+   "WIND_YIELD"
+  ],
+  "criteres": {
+   "Découpe": "review",
+   "Rigidité": "blocked"
+  }
+ }
+]

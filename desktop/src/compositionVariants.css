@@ -1,0 +1,65 @@
+.composition-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.composition-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+.composition-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.composition-card[data-selected] {
+  border-color: var(--accent, var(--focus));
+}
+.composition-card[data-pinned] {
+  box-shadow: inset 3px 0 0 var(--accent, var(--focus));
+}
+.composition-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.composition-badge {
+  font-size: 0.78rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.composition-card img {
+  width: 100%;
+  aspect-ratio: var(--panel-aspect);
+  object-fit: contain;
+  background: var(--surface-muted);
+}
+.composition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.composition-actions button {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.55rem;
+}
+.composition-pinned-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+.composition-band-pick {
+  margin: 0;
+}
+.composition-consequences {
+  margin: 0;
+}

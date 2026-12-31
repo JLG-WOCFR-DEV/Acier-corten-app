@@ -1,0 +1,160 @@
+.drawing-comparison {
+  min-width: 0;
+}
+.drawing-comparison-tools,
+.drawing-comparison-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.drawing-comparison-tools {
+  gap: 8px 18px;
+  margin-bottom: 8px;
+}
+/* Room kept for the longest text: the buttons must not move between two clicks. */
+.drawing-comparison-tools [role='status'] {
+  min-width: 23rem;
+}
+.drawing-comparison-tools .drawing-zoom {
+  min-width: 4.5rem;
+}
+.drawing-comparison-tools button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--surface);
+}
+.compared-stage {
+  --compared-height: clamp(16rem, 58vh, 44rem);
+  display: grid;
+  gap: 10px;
+  /* WebKit would otherwise select the drawings while the divider or the view is dragged. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.compared-stage.is-side {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.compared-stage figure {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.compared-stage svg {
+  display: block;
+  width: 100%;
+  height: var(--compared-height);
+  cursor: grab;
+  touch-action: none;
+}
+.compared-stage figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+/* The paper stays white and the metal keeps its colour in both themes, as on the plan. */
+.compared-paper {
+  fill: #fff;
+  stroke: #8a8a86;
+}
+.compared-metal {
+  fill: #8e5338;
+}
+.compared-metal.is-common {
+  fill: #c9c9c4;
+}
+.compared-casing,
+.compared-line {
+  fill: none;
+  stroke: #fff;
+  pointer-events: none;
+}
+.compared-line {
+  stroke: #111;
+}
+.compared-over {
+  position: absolute;
+  inset: 0 0 auto;
+  clip-path: inset(0 0 0 var(--split));
+  height: var(--compared-height);
+}
+.compared-split {
+  position: absolute;
+  top: 0;
+  left: var(--split);
+  width: 20px;
+  height: var(--compared-height);
+  margin-left: -10px;
+  background: linear-gradient(90deg, #fff0 8px, #fff 8px 9px, #111 9px 11px, #fff 11px 12px, #fff0 12px);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.compared-split::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 20px);
+  left: 3px;
+  width: 14px;
+  height: 40px;
+  border: 2px solid #111;
+  border-radius: 7px;
+  background: #fff;
+}
+.compared-range {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.compared-range input {
+  width: 100%;
+}
+.compared-readout {
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.compared-values {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.compared-values table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+}
+.compared-values caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.compared-values :is(th, td) {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.compared-values tbody th {
+  font-weight: 500;
+}
+.compared-values td small {
+  display: block;
+  color: var(--text-secondary);
+}
+@media (max-width: 700px) {
+  .drawing-comparison-tools [role='status'] {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .compared-stage.is-side {
+    grid-template-columns: minmax(0, 1fr);
+    --compared-height: clamp(12rem, 36vh, 24rem);
+  }
+}

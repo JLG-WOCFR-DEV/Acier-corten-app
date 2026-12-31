@@ -33,7 +33,7 @@ function finiteNumber(value: unknown): value is number {
 /** Display name only. The stored string is kept whole, including a 120-character name. */
 export function variantDisplayName(row: { name?: unknown; thickness_mm?: unknown }): string {
   if (typeof row.name === 'string') return row.name;
-  if (finiteNumber(row.thickness_mm)) return `Tôle ${row.thickness_mm} mm`;
+  if (finiteNumber(row.thickness_mm)) return `Tôle ${String(row.thickness_mm).replace('.', ',')} mm`;
   return 'Variante';
 }
 
@@ -196,4 +196,12 @@ export function projectExportSelection(
   const left = side(rows[0]);
   const right = side(rows[1]);
   return left && right ? { left, right } : null;
+}
+
+/** Readable French delta for cutting finding counts in project comparison (A4). */
+export function formatFindingsDelta(delta: number): string {
+  if (delta === 0) return 'même nombre de constats';
+  const count = Math.abs(delta);
+  const noun = count === 1 ? 'constat' : 'constats';
+  return delta < 0 ? `${count} ${noun} de moins` : `${count} ${noun} de plus`;
 }

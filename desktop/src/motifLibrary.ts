@@ -1,7 +1,6 @@
-import catalogUrl from '../../src/oxypanel/data/motifs/catalog.json?url&no-inline';
-import { readBundledCatalog } from './services/demoResources';
-import { legacyEntries, validateCatalog } from './motifCatalog';
-import type { Motif, MotifCatalog } from './motifCatalog';
+import data from '../../src/oxypanel/data/motifs/catalog.json';
+import { expandCatalog } from './motifCatalog';
+import type { Motif } from './motifCatalog';
 
 const images = import.meta.glob<string>('./*', {
   base: '../../src/oxypanel/data/motifs/sources',
@@ -11,16 +10,5 @@ const images = import.meta.glob<string>('./*', {
 });
 export const motifImage = (row: Motif) => images['./' + row.thumbnail];
 
-async function loadCatalog(): Promise<{ catalog: MotifCatalog; error: string | null }> {
-  try {
-    return { catalog: validateCatalog(await readBundledCatalog(catalogUrl)), error: null };
-  } catch {
-    return {
-      catalog: { kind: 'AcierCortenMotifCatalog', schemaVersion: 1, entries: [] },
-      error: 'Catalogue de motifs indisponible. Rouvrez l’application pour le recharger.',
-    };
-  }
-}
-export const { catalog: motifCatalog, error: catalogError } = await loadCatalog();
-export const presets = legacyEntries(motifCatalog, 'preset');
-export const trials = legacyEntries(motifCatalog, 'trial');
+// `bundlePlugins.ts` checks and compacts this file when it is loaded.
+export const motifCatalog = expandCatalog(data as unknown as Parameters<typeof expandCatalog>[0]);

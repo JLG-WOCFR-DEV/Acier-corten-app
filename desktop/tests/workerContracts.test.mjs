@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 92 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 136 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 92);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 136);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(
@@ -46,19 +46,6 @@ test('Operation contracts cover the real dispatcher; 92 operations decode real r
     );
     for (const event of progress) assert.deepEqual(Schema.decodeUnknownSync(WorkerProgress)(event), event);
   }
-  // The remaining operations can read or start numerical work. Validate their
-  // requests without launching a solver or inventing successful calculations.
-  const left = { path: '/a', run_id: 'run-a', signature: 'a'.repeat(64) },
-    right = { ...left, path: '/b', run_id: 'run-b' };
-  for (const request of [
-    { operation: 'calculate', path: '/a', panel: 1, solver: 'aster', study: false },
-    { operation: 'launch_variant_study', path: '/a', study: 'batch' },
-    { operation: 'resume_variant_study', path: '/a', study: 'batch' },
-    { operation: 'variant_view', path: '/a', study: 'batch', index: 1 },
-    { operation: 'compare_project_results', left, right, with_views: false },
-    { operation: 'export_project_comparison', left, right, destination: '/export' },
-  ])
-    assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request);
 });
 
 test('damaged receipt recovery decodes real choices and refuses contradictions before IPC', async () => {
@@ -132,6 +119,12 @@ test('cutting mutations reject incomplete review bindings and nonboolean examina
     },
     (request) => {
       request.examined = 1;
+    },
+    (request) => {
+      request.item_ids = [];
+    },
+    (request) => {
+      request.item_ids = [request.item_ids[0], request.item_ids[0]];
     },
     (request) => {
       request.review_context_sha256 = 'unknown';
@@ -490,15 +483,144 @@ test('the library decodes real managed preparations and rejects inconsistent rec
   }
 });
 
-test('stability binds the three solver modes to one indexed quadratic mesh', async () => {
-  const { request, response } = corpus.records.find(row => row.request.operation === 'stability_modes');
-  assert.equal(response.run_id, request.run_id);
-  assert.deepEqual(response.factors, [1,2,3]);
-  assert.equal(response.points.length, 6);
-  assert.equal(response.triangles.length, 4);
-  assert.deepEqual(response.amplitudes.map(field => Math.max(...field)), [1,1,1]);
-  assert.notDeepEqual(response.amplitudes[0], response.amplitudes[1]);
-  for (const bad of [{ triangles: [[0,1,6]] }, { factors: [1,2] }, { amplitudes: [[],[],[]] }]) {
-    await assert.rejects(Effect.runPromise(decodeWorkerResponse({...response, ...bad}, 'stability_modes')), WorkerContractError);
+test('modal display decodes three normalized fields bound to the indexed mesh', async () => {
+  const mesh = {
+    status: 'completed',
+    panel: 1,
+    run_id: 'static',
+    revision_id: 'rev',
+    qualification: 'experimental',
+    convergence: 'single_mesh',
+    factors: [2, 5, 6],
+    points_mm: [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+    ],
+    triangles: [[0, 1, 2]],
+    normal_modes: [
+      [0, -1, 0],
+      [0, 0, 1],
+      [1, 0, 0],
+    ],
+  };
+  const decode = (value) => Effect.runPromise(decodeWorkerResponse(value, 'stability_modes'));
+  assert.deepEqual(await decode(mesh), mesh);
+  for (const patch of [
+    { factors: [2, -1, 5] },
+    { factors: [2, 5] },
+    { triangles: [[0, 1, 3]] },
+    { normal_modes: [[1], [0, 1, 0], [1, 0, 0]] },
+    { normal_modes: [[0, 0, 0], ...mesh.normal_modes.slice(1)] },
+  ])
+    await assert.rejects(decode({ ...mesh, ...patch }), WorkerContractError);
+});
+
+test('multi-mesh modes require ordered refinements and evidence for the reported convergence', async () => {
+  const mesh = {
+    status: 'completed',
+    panel: 1,
+    run_id: 'static',
+    revision_id: 'rev',
+    qualification: 'experimental',
+    convergence: 'converged',
+    factors: [2, 5, 6],
+    points_mm: [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+    ],
+    triangles: [[0, 1, 2]],
+    normal_modes: [
+      [0, -1, 0],
+      [0, 0, 1],
+      [1, 0, 0],
+    ],
+    factor_tolerance: 0.05,
+    minimum_mac: 0.95,
+  };
+  const decode = (value) => Effect.runPromise(decodeWorkerResponse(value, 'stability_modes'));
+  const comparisons = Array(3).fill({ change: 0.01, mac: 0.99, passed: true });
+  const levels = [4, 2, 1].map((size_mm, i) => ({
+    triangles: 4 ** (i + 1),
+    size_mm,
+    local_size_mm: null,
+    factors: mesh.factors,
+    source_mesh_sha256: 'a'.repeat(64),
+    study_sha256: 'b'.repeat(64),
+    ...(i ? { comparisons } : {}),
+  }));
+  assert.deepEqual((await decode({ ...mesh, levels })).levels, levels);
+  await assert.rejects(decode(mesh));
+  await assert.rejects(decode({ ...mesh, levels: levels.slice().reverse() }));
+  await assert.rejects(decode({ ...mesh, levels, convergence: 'not_converged' }));
+  const failed = [
+    ...levels.slice(0, 2),
+    { ...levels[2], comparisons: Array(3).fill({ change: 0.01, mac: null, passed: false }) },
+  ];
+  await assert.rejects(decode({ ...mesh, levels: failed }));
+  assert.equal((await decode({ ...mesh, levels: failed, convergence: 'not_converged' })).convergence, 'not_converged');
+});
+
+test('elastic cycle requires ordered meshes, balanced load and unload, and a consistent verdict', async () => {
+  const { cases } = JSON.parse(readFileSync(repository + 'benchmarks/claustras-oxymax/cycle-multimaillage.json'));
+  const decode = (value) => Effect.runPromise(decodeWorkerResponse(value, 'stability_cycle'));
+  for (const sample of cases) {
+    const report = { ...sample, status: 'completed', panel: 1, revision_id: 'current', run_id: 'static' };
+    assert.equal((await decode(report)).convergence, 'converged');
+    await assert.rejects(decode({ ...report, convergence: 'not_converged' }));
+    await assert.rejects(decode({ ...report, levels: [...report.levels].reverse() }));
+    const unbalanced = structuredClone(report);
+    unbalanced.levels[1].phases.unloaded.force_balanced = false;
+    await assert.rejects(decode(unbalanced));
+    const failed = structuredClone(report);
+    failed.levels.at(-1).comparisons.unloaded.vector_error_mm = 1;
+    await assert.rejects(decode(failed));
+    failed.levels.at(-1).comparisons.unloaded.passed = false;
+    assert.equal((await decode({ ...failed, convergence: 'not_converged' })).convergence, 'not_converged');
   }
+});
+
+test('stress evidence distinguishes displacement convergence, missing pairs and unstable peaks', async () => {
+  const { cases } = JSON.parse(readFileSync(repository + 'benchmarks/claustras-oxymax/cycle-multimaillage.json'));
+  const check = {
+    peak_change_MPa: 0.2,
+    field_rms_error_MPa: 0.01,
+    peak_limit_MPa: 0.1,
+    field_limit_MPa: 0.1,
+    passed: false,
+  };
+  const peak = { peak_MPa: 2, element: 1, gauss_point: 9, element_center_mm: [10, 20] };
+  const report = {
+    ...cases[0],
+    status: 'completed',
+    panel: 1,
+    revision_id: 'current',
+    run_id: 'static',
+    stress_convergence: 'not_converged',
+  };
+  const decode = () => Effect.runPromise(decodeWorkerResponse(report, 'stability_cycle'));
+  for (const [i, row] of report.levels.entries()) {
+    row.stress_peaks = { loaded: peak, unloaded: peak };
+    if (i) row.stress_checks = { loaded: check, unloaded: { ...check, peak_change_MPa: 0, passed: true } };
+  }
+  assert.equal((await decode()).stress_convergence, 'not_converged');
+  report.stress_convergence = 'converged';
+  await assert.rejects(decode());
+  check.peak_change_MPa = 0;
+  check.passed = true;
+  assert.equal((await decode()).stress_convergence, 'converged');
+  report.levels[1].stress_checks = null;
+  await assert.rejects(decode());
+  report.stress_convergence = 'not_evaluated';
+  assert.equal((await decode()).stress_convergence, 'not_evaluated');
+});
+test('an option left undefined is absent, as it is once sent', async () => {
+  // « Relier les îlots » asks without a width: the check refused the whole request as « Format refusé ».
+  const request = { operation: 'suggest_bridges', path: '/projet', panel: 1, expected_revision: 'revision-1' };
+  const sent = await Effect.runPromise(decodeWorkerPayload({ ...request, width_mm: undefined }));
+  assert.deepEqual(sent, request);
+  assert.equal('width_mm' in sent, false);
+  await assert.rejects(Effect.runPromise(decodeWorkerPayload({ ...request, width_mm: NaN })), WorkerContractError);
+  await assert.rejects(Effect.runPromise(decodeWorkerPayload({ ...request, panel: undefined })), WorkerContractError);
 });

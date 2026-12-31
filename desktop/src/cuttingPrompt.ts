@@ -1,5 +1,5 @@
-import { findingMessage } from './journeyMessages.ts';
 import { publishedBriefLines } from './oxymaxPublic.ts';
+import { maskImageSize } from './cutting/maskImages.ts';
 import type { Verdict } from './verdictDisplay';
 import type { WorkshopProfile } from './workshopForm';
 
@@ -32,6 +32,82 @@ export type CuttingSpec = {
   stock_reference?: string;
   protected_zones?: [number, number, number, number][];
 };
+export function withoutStockReference(spec: CuttingSpec): CuttingSpec {
+  const { stock_reference: _removed, ...rest } = spec;
+  return rest;
+}
+
+/** B1: optional creative composition cues; a plain text brief stays valid without any of them. */
+export type CompositionIntent = {
+  rhythm?: 'regular' | 'organic' | 'clustered' | 'gradient';
+  dense_zones?: 'none' | 'bottom' | 'center' | 'top' | 'left' | 'right';
+  dominant_direction?: 'vertical' | 'horizontal' | 'diagonal' | 'radial';
+  asymmetry?: 'low' | 'medium' | 'high';
+  viewpoint?: 'seated_terrace' | 'standing_street' | 'upper_floor' | 'close_passage';
+  preserve_detail?: string;
+  forbidden_repetitions?: string;
+};
+
+const RHYTHM_LABELS: Record<NonNullable<CompositionIntent['rhythm']>, string> = {
+  regular: 'régulier',
+  organic: 'organique',
+  clustered: 'en amas',
+  gradient: 'progressif',
+};
+const DENSE_ZONE_LABELS: Record<NonNullable<CompositionIntent['dense_zones']>, string> = {
+  none: 'aucune zone densifiée',
+  bottom: 'bas du panneau plus dense',
+  center: 'bande centrale plus dense',
+  top: 'haut du panneau plus dense',
+  left: 'côté gauche plus dense',
+  right: 'côté droit plus dense',
+};
+const DIRECTION_LABELS: Record<NonNullable<CompositionIntent['dominant_direction']>, string> = {
+  vertical: 'verticale',
+  horizontal: 'horizontale',
+  diagonal: 'diagonale',
+  radial: 'rayonnante',
+};
+const ASYMMETRY_LABELS: Record<NonNullable<CompositionIntent['asymmetry']>, string> = {
+  low: 'faible',
+  medium: 'modérée',
+  high: 'marquée',
+};
+const VIEWPOINT_LABELS: Record<NonNullable<CompositionIntent['viewpoint']>, string> = {
+  seated_terrace: 'terrasse assise (occulter surtout le bas et le milieu)',
+  standing_street: 'rue debout (occulter à hauteur des yeux)',
+  upper_floor: 'vue depuis un étage (limiter les fuites plongeantes)',
+  close_passage: 'passage proche (éviter les grandes trouées directes)',
+};
+
+export function compositionLines(intent?: CompositionIntent | null): string[] {
+  if (!intent) return [];
+  const lines: string[] = [];
+  if (intent.rhythm) lines.push(`Rythme : ${RHYTHM_LABELS[intent.rhythm]}.`);
+  if (intent.dense_zones) lines.push(`Zones denses : ${DENSE_ZONE_LABELS[intent.dense_zones]}.`);
+  if (intent.dominant_direction) lines.push(`Direction dominante : ${DIRECTION_LABELS[intent.dominant_direction]}.`);
+  if (intent.asymmetry) lines.push(`Asymétrie : ${ASYMMETRY_LABELS[intent.asymmetry]}.`);
+  if (intent.viewpoint) lines.push(`Point de vue d’usage : ${VIEWPOINT_LABELS[intent.viewpoint]}.`);
+  if (intent.preserve_detail?.trim()) lines.push(`Détail à préserver : ${intent.preserve_detail.trim()}.`);
+  if (intent.forbidden_repetitions?.trim())
+    lines.push(`Répétitions à éviter : ${intent.forbidden_repetitions.trim()}.`);
+  return lines;
+}
+
+/** B1: explicitly separates parameters enforced by the deterministic engine from prompt/image guidance. */
+export function explainCompositionDrivers(spec: CuttingSpec, intent?: CompositionIntent | null) {
+  const driven_by_engine: string[] = [
+    `Format ${spec.width_mm} × ${spec.height_mm} mm`,
+    `Bordure continue ≥ ${spec.border_mm} mm`,
+    `Attaches ≥ ${spec.bridge_mm} mm · ouvertures ≥ ${spec.hole_mm} mm`,
+    ...(spec.protected_zones?.length
+      ? [`${spec.protected_zones.length} réserve(s) de métal plein imposée(s) sur le gabarit`]
+      : []),
+  ];
+  const prompt_and_image_guidance = compositionLines(intent);
+  return { driven_by_engine, prompt_and_image_guidance };
+}
+
 export type ImageMaskImport = {
   spec: CuttingSpec;
   local_attachments?: boolean;
@@ -40,6 +116,7 @@ export type ImageMaskImport = {
   target: number;
   tolerance: number;
   workshop?: WorkshopProfile;
+  arbitration?: BriefArbitration;
 };
 export type CuttingFinding = {
   code: string;
@@ -99,7 +176,7 @@ export function applyWorkshopProfileToSpec(
   const applied: string[] = [];
   const supplier = profile.name?.trim();
   if (supplier) {
-    if (supplierKey(supplier) !== supplierKey(next.supplier)) next.stock_reference = undefined;
+    if (supplierKey(supplier) !== supplierKey(next.supplier)) delete next.stock_reference;
     next.supplier = supplier.slice(0, 120);
     applied.push('atelier');
   }
@@ -138,14 +215,14 @@ export function applyWorkshopProfileToSpec(
           ? proc.process
           : null;
     if (mapped) {
-      if (mapped !== next.process) next.stock_reference = undefined;
+      if (mapped !== next.process) delete next.stock_reference;
       next.process = mapped;
       applied.push('procédé');
     }
   }
   const mat = profile.rules?.material?.value?.trim();
   if (mat) {
-    if (mat.slice(0, 120) !== next.material) next.stock_reference = undefined;
+    if (mat.slice(0, 120) !== next.material) delete next.stock_reference;
     next.material = mat.slice(0, 120);
     applied.push('matière');
   }
@@ -249,6 +326,209 @@ function requiredMetalPercent(spec: CuttingSpec, border: number) {
   return (100 * area) / (w * h);
 }
 
+export type BriefContradiction = {
+  code: 'open_area_conflict';
+  title: string;
+  detail: string;
+  ruleStatus: 'provisional' | 'confirmed';
+  ruleSource: string;
+  maxOpenPercent: number;
+  minPanelOpenPercent: number;
+  recommendedTargetPercent: number;
+};
+
+export type BriefArbitrationValues = {
+  target_percent: number;
+  tolerance_points: number;
+  min_open_percent: number;
+};
+
+/** D11: explicit author decision recorded in the brief when a target conflicts with the open-area rule. */
+export type BriefArbitration = {
+  schema_version: 1;
+  code: 'open_area_conflict';
+  choice: 'adjust_target' | 'explore_study';
+  author: string;
+  reason: string;
+  decided_utc: string;
+  before: BriefArbitrationValues;
+  after: BriefArbitrationValues;
+  unit: '%';
+  rule_reference: {
+    rule: 'open_area';
+    status: 'provisional' | 'confirmed';
+    max_open_percent: number;
+    source: string;
+  };
+  scope_key: string;
+};
+
+function openAreaRuleContext(spec: CuttingSpec, profile?: WorkshopProfile | null) {
+  const matching = matchesWorkshop(spec, profile);
+  const openRule = matching ? (profile?.rules as Record<string, any> | undefined)?.open_area : undefined;
+  const measured = openRule?.measurement;
+  const hasProfileOpen =
+    measured &&
+    typeof measured === 'object' &&
+    'value' in measured &&
+    typeof measured.value === 'number' &&
+    Number.isFinite(measured.value);
+  const maxOpenPercent = hasProfileOpen ? measured.value : 50;
+  const ruleStatus: 'provisional' | 'confirmed' =
+    hasProfileOpen && openRule?.status === 'confirmed' ? 'confirmed' : 'provisional';
+  const ruleSource =
+    hasProfileOpen && typeof openRule?.source === 'string' && openRule.source.trim()
+      ? openRule.source.trim().slice(0, 200)
+      : hasProfileOpen
+        ? `Profil atelier (${profile?.name || spec.supplier})`
+        : 'Repère provisoire par défaut (50 % d’ajour max)';
+  return { maxOpenPercent, ruleStatus, ruleSource };
+}
+
+/** Deterministic scope key: changing target, tolerance, rule, profile or format reopens D11 arbitration. */
+export function arbitrationScopeKey(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): string {
+  const { maxOpenPercent, ruleStatus, ruleSource } = openAreaRuleContext(spec, profile);
+  return JSON.stringify([
+    spec.width_mm,
+    spec.height_mm,
+    spec.thickness_mm,
+    spec.supplier,
+    spec.process,
+    target,
+    tolerance,
+    maxOpenPercent,
+    ruleStatus,
+    ruleSource,
+  ]);
+}
+
+/** True only when the recorded arbitration still matches the current brief, target, tolerance, rule and format. */
+export function arbitrationMatches(
+  arbitration: BriefArbitration | null | undefined,
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): boolean {
+  if (!arbitration) return false;
+  return arbitration.scope_key === arbitrationScopeKey(spec, target, tolerance, profile);
+}
+
+/** When only part of the target±tolerance band exceeds the open-area limit, return the compatible metal band. */
+export function compatibleOpenAreaBand(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): {
+  minMetalPercent: number;
+  maxMetalPercent: number;
+  maxOpenPercent: number;
+  ruleStatus: 'provisional' | 'confirmed';
+} | null {
+  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
+    return null;
+  }
+  const { maxOpenPercent, ruleStatus } = openAreaRuleContext(spec, profile);
+  const minMetal = Math.max(0, target - tolerance);
+  const maxMetal = Math.min(100, target + tolerance);
+  const minOpen = Math.max(0, 100 - maxMetal);
+  const maxOpen = Math.min(100, 100 - minMetal);
+  if (minOpen <= maxOpenPercent + 1e-8 && maxOpen > maxOpenPercent + 1e-8) {
+    return {
+      minMetalPercent: Math.max(minMetal, 100 - maxOpenPercent),
+      maxMetalPercent: maxMetal,
+      maxOpenPercent,
+      ruleStatus,
+    };
+  }
+  return null;
+}
+
+/** Build a validated D11 arbitration record from an explicit author choice. */
+export function buildArbitration(input: {
+  choice: 'adjust_target' | 'explore_study';
+  author: string;
+  reason: string;
+  contradiction: BriefContradiction;
+  spec: CuttingSpec;
+  target: number;
+  tolerance: number;
+  profile?: WorkshopProfile | null;
+  now?: Date;
+}): BriefArbitration {
+  const author = input.author.trim();
+  const reason = input.reason.trim();
+  if (!author) throw new Error('Renseignez le nom de l’auteur de l’arbitrage.');
+  if (!reason) throw new Error('Renseignez le motif de l’arbitrage.');
+  const afterTarget = input.choice === 'adjust_target' ? input.contradiction.recommendedTargetPercent : input.target;
+  const beforeMinOpen = Math.max(0, 100 - (input.target + input.tolerance));
+  const afterMinOpen = Math.max(0, 100 - (afterTarget + input.tolerance));
+  return {
+    schema_version: 1,
+    code: 'open_area_conflict',
+    choice: input.choice,
+    author,
+    reason,
+    decided_utc: (input.now ?? new Date()).toISOString(),
+    before: {
+      target_percent: input.target,
+      tolerance_points: input.tolerance,
+      min_open_percent: beforeMinOpen,
+    },
+    after: {
+      target_percent: afterTarget,
+      tolerance_points: input.tolerance,
+      min_open_percent: afterMinOpen,
+    },
+    unit: '%',
+    rule_reference: {
+      rule: 'open_area',
+      status: input.contradiction.ruleStatus,
+      max_open_percent: input.contradiction.maxOpenPercent,
+      source: input.contradiction.ruleSource,
+    },
+    scope_key: arbitrationScopeKey(input.spec, afterTarget, input.tolerance, input.profile),
+  };
+}
+
+/** Detect contradictory brief targets before invoking AI generation (e.g. 30 % metal ± 5 pts vs 50 % open-area limit). */
+export function briefContradictions(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): BriefContradiction[] {
+  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
+    return [];
+  }
+  const { maxOpenPercent, ruleStatus, ruleSource } = openAreaRuleContext(spec, profile);
+  const minPanelOpenPercent = Math.max(0, 100 - (target + tolerance));
+  if (minPanelOpenPercent <= maxOpenPercent + 1e-8) return [];
+  const recommendedTargetPercent = Math.min(99, Math.max(1, Number((100 - maxOpenPercent + tolerance).toFixed(2))));
+  const statusText =
+    ruleStatus === 'confirmed'
+      ? `seuil d’ajour confirmé par l’atelier (${maxOpenPercent} %)`
+      : `repère d’ajour provisoire (${maxOpenPercent} %, à confirmer par l’atelier)`;
+  return [
+    {
+      code: 'open_area_conflict',
+      title: 'Cible d’occultation en conflit avec le repère d’ajour',
+      detail: `Avec ${target} % de métal ± ${tolerance} points, le panneau restera ouvert à au moins ${minPanelOpenPercent.toFixed(1).replace('.', ',')} %, au-delà du ${statusText}. Ajustez la cible à ${recommendedTargetPercent} % ± ${tolerance} points ou enregistrez un arbitrage « Étude » avant de solliciter l’IA.`,
+      ruleStatus,
+      ruleSource,
+      maxOpenPercent,
+      minPanelOpenPercent,
+      recommendedTargetPercent,
+    },
+  ];
+}
+
 /** A PNG mask for the image importer. The geometric check runs after vectorisation. */
 export function imageMaskBrief(
   brief: string,
@@ -256,7 +536,8 @@ export function imageMaskBrief(
   target: number,
   tolerance: number,
   profile?: WorkshopProfile | null,
-): { prompt: string; issue: string } {
+  intent?: CompositionIntent | null,
+): { prompt: string; issue: string; layout?: { border: number; minimum: number } } {
   const issue = cuttingSpecIssue(spec);
   if (issue) return { prompt: '', issue };
   if (!brief.trim() || brief.length > 2000)
@@ -293,11 +574,16 @@ export function imageMaskBrief(
   const zones = spec.protected_zones?.map(
     ([x, y, width, height]) => `x ${x}, y ${y}, largeur ${width}, hauteur ${height} mm`,
   );
+  const smallestFeature = Math.min(border, bridge, opening);
+  const pixels = maskImageSize(spec, smallestFeature);
+  const composition = compositionLines(intent);
   const prompt = [
     'Génère une seule image PNG opaque du masque de découpe, vue de face, à plat. Livre uniquement le dessin.',
     `Motif à représenter : ${brief.trim()}`,
+    ...(composition.length ? [`Composition souhaitée : ${composition.join(' ')}`] : []),
     `Le panneau entier mesure ${w} × ${h} mm (largeur × hauteur). Respecte ces proportions. Si le format de sortie diffère, centre le panneau entier sur du blanc uni pour permettre un recadrage au contour extérieur du cadre noir. Au format demandé, le cadre touche les quatre bords.`,
-    `Pour distinguer les plus petits détails, vise au moins ${Math.ceil((4 * w) / Math.min(border, bridge, opening))} × ${Math.ceil((4 * h) / Math.min(border, bridge, opening))} pixels sur le panneau (quatre pixels par largeur minimale).`,
+    `Si un gabarit PNG est joint, conserve ses proportions, son cadre et ses zones noires. Dessine le motif dans le blanc intérieur. Les réserves intérieures doivent rejoindre le métal continu.`,
+    `Le gabarit mesure ${pixels.width} × ${pixels.height} pixels. Garde cette résolution si possible. Vise au moins quatre pixels sur la plus petite largeur du dessin.`,
     `Noir pur = métal conservé. Blanc pur = ouvertures traversantes. Vise ${target} % de noir, cadre compris, à ±${tolerance} points.`,
     `Minimums de dessin : cadre noir continu de ${border} mm sur les quatre côtés, ponts noirs de ${bridge} mm, passages blancs de ${opening} mm. Applique la largeur des ponts aux attaches entre deux masses. Une pointe libre peut s’effiler.`,
     ...(zones?.length
@@ -306,10 +592,15 @@ export function imageMaskBrief(
     'Rattache chaque surface noire au cadre par du métal continu. Élargis les raccords et relie les longs éléments en deux endroits lorsque le motif le permet. Préserve les pointes libres et le blanc entre les feuilles. Espace les petites ouvertures répétées.',
     'Préserve la silhouette et le rythme du motif en simplifiant d’abord les nervures, encoches et autres détails fins. Aplats nets sur toute la surface. Exclus perspective, texture, ombres, texte et cotes.',
   ].join('\n');
-  return { prompt, issue: '' };
+  return { prompt, issue: '', layout: { border, minimum: smallestFeature } };
 }
 
-export function buildCuttingPrompt(brief: string, spec: CuttingSpec, profile?: WorkshopProfile | null): string {
+export function buildCuttingPrompt(
+  brief: string,
+  spec: CuttingSpec,
+  profile?: WorkshopProfile | null,
+  intent?: CompositionIntent | null,
+): string {
   const issue = cuttingSpecIssue(spec);
   if (issue) throw Error(issue);
   if (!brief.trim() || brief.length > 2000) throw Error('Décrivez le motif (2 000 caractères maximum).');
@@ -339,8 +630,9 @@ export function buildCuttingPrompt(brief: string, spec: CuttingSpec, profile?: W
       Math.min(row.width_mm ?? 0, row.height_mm ?? 0) >= Math.min(spec.width_mm, spec.height_mm) &&
       Math.max(row.width_mm ?? 0, row.height_mm ?? 0) >= Math.max(spec.width_mm, spec.height_mm),
   );
+  const composition = compositionLines(intent);
   return `Conçois un motif vectoriel pour un panneau ajouré découpé au ${processNames[spec.process]}.
-Motif souhaité : ${brief.trim()}
+Motif souhaité : ${brief.trim()}${composition.length ? '\n' + composition.map((line) => `- ${line}`).join('\n') : ''}
 
 PARAMÈTRES DU BRIEF
 ${profile && !matchingWorkshop ? 'Le profil chargé diffère du fournisseur ou du procédé demandé. Confirmer les règles auprès de cet atelier.' : ''}
@@ -392,81 +684,4 @@ export function buildRefusalRepairPrompt(prompt: string, reason: string): string
 
 export function checkedInputKey(svg: string, spec: CuttingSpec): string {
   return JSON.stringify([svg, spec]);
-}
-
-export function cuttingFindingTitle(code: string): string {
-  return findingMessage(code).title;
-}
-
-const ruleSources: Record<string, string> = {
-  long_bridge_factor: 'facteur provisoire de pont long',
-  project_material: 'matière du projet',
-  workshop_profile: 'profil atelier',
-  cutting_brief: 'brief de découpe',
-  oxymax_public: 'capacités publiées d’Oxymax',
-  default: 'valeur par défaut',
-  workshop_conflict: 'seuil conservateur en attente de confirmation',
-  thickness_factor: 'facteur d’épaisseur provisoire',
-};
-
-export function cuttingEvidence(evidence: Record<string, unknown>): string {
-  const labels: Record<string, [string, string]> = {
-    open_area_percent: ['Surface ajourée', '%'],
-    threshold_percent: ['Seuil d’ajour', '%'],
-    max_stress_MPa: ['Contrainte maximale estimée', 'MPa'],
-    yield_MPa: ['Limite élastique', 'MPa'],
-    stress_MPa: ['Contrainte estimée', 'MPa'],
-    force_N: ['Force appliquée', 'N'],
-    root_width_mm: ['Largeur à la base', 'mm'],
-    cut_density_m_per_m2: ['Densité locale de coupe', 'm/m²'],
-    threshold_m_per_m2: ['Limite de densité', 'm/m²'],
-    window_width_mm: ['Largeur de la fenêtre', 'mm'],
-    window_height_mm: ['Hauteur de la fenêtre', 'mm'],
-    rule_date: ['Date de la règle', ''],
-    rule_reference: ['Référence atelier', ''],
-    rule_status: ['Statut du seuil', ''],
-    measured_gap_mm: ['Distance mesurée', 'mm'],
-    threshold_mm: ['Seuil appliqué', 'mm'],
-    rule_source: ['Source de la règle', ''],
-    inscribed_width_mm: ['Largeur inscrite de l’ouverture', 'mm'],
-    length_mm: ['Longueur de la zone', 'mm'],
-    measured_width_mm: ['Largeur de métal mesurée', 'mm'],
-    source_mm_per_pixel: ['Échelle du tracé', 'mm/px'],
-    measured_metal_px: ['Métal restant sur la photo', 'px'],
-    bridge_threshold_px: ['Seuil de pont sur la photo', 'px'],
-    mean_width_mm: ['Largeur moyenne', 'mm'],
-    thickness_mm: ['Épaisseur du projet', 'mm'],
-    minimum_mm: ['Épaisseur minimale du profil', 'mm'],
-    maximum_mm: ['Épaisseur maximale du profil', 'mm'],
-    area_mm2: ['Surface détachée', 'mm²'],
-    radius_mm: ['Rayon d’érosion', 'mm'],
-    components_after: ['Pièces après érosion', ''],
-    required_border_mm: ['Bordure demandée', 'mm'],
-    missing_metal_mm2: ['Métal manquant dans la bordure', 'mm²'],
-    largest_table_mm: ['Plus grande table publiée', 'mm'],
-    largest_sheet_mm: ['Plus grand format de tôle', 'mm'],
-    margin_mm: ['Marge de bord', 'mm'],
-    count: ['Nombre d’écarts', ''],
-    min_gap_mm: ['Écart minimal', 'mm'],
-    max_gap_mm: ['Écart maximal', 'mm'],
-    profile_revision: ['Révision du profil', ''],
-    verified: ['Relevé publié le', ''],
-  };
-  return Object.entries(evidence)
-    .filter(([key]) => key in labels)
-    .map(([key, value]) => {
-      const [label, unit] = labels[key];
-      const formatted =
-        key === 'rule_status'
-          ? value === 'confirmed'
-            ? 'confirmé'
-            : 'provisoire'
-          : key === 'rule_source'
-            ? (ruleSources[String(value)] ?? String(value))
-            : typeof value === 'number'
-              ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(value)
-              : String(value);
-      return `${label} : ${formatted}${unit ? ' ' + unit : ''}`;
-    })
-    .join(' · ');
 }

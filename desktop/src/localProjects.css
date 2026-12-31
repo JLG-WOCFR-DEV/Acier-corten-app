@@ -121,6 +121,8 @@
 }
 .project-result-selectors select {
   width: 100%;
+  /* WebKitGTK counts the hidden end of a long choice in the width of the dialog, which then scrolled sideways. */
+  contain: paint;
   min-width: 0;
   background: var(--surface-raised);
   color: var(--text);
@@ -167,11 +169,51 @@
   justify-content: flex-start;
   max-width: 100%;
 }
-
-.comparison-outline {
+.compare-cut {
   display: block;
   width: 100%;
-  height: 12rem;
+  height: clamp(10rem, 26vh, 20rem);
   object-fit: contain;
-  background: var(--surface-raised);
+  background: var(--drawing-background);
+  border: 1px solid var(--border);
+}
+
+/* Black metal on light paper in both themes, like the collection. */
+.project-picture {
+  flex: none;
+  width: 9rem;
+  display: grid;
+  gap: 0.3rem;
+  text-align: center;
+}
+.project-panels {
+  display: flex;
+  justify-content: center;
+  gap: 0.2rem;
+  height: 8rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--drawing-background);
+}
+.project-panels img {
+  min-width: 0;
+  flex: 0 1 auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.library-drafts .project-picture small {
+  margin: 0;
+}
+.library-drafts li > .project-picture + div {
+  flex: 1;
+}
+.library-drafts[aria-labelledby='local-projects-title'] {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.local-projects-heading h2 {
+  margin: 0.4rem 0;
 }

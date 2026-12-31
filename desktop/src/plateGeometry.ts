@@ -43,8 +43,9 @@ export type ViewData = {
 export const stressStops = ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39'].map(
   (c) => new THREE.Color(c),
 );
-export function stressColor(value: number, maximum: number) {
-  const x = Math.max(0, Math.min(1, maximum > 0 ? value / maximum : 0)) * (stressStops.length - 1),
+export function stressColor(value: number, maximum: number, sqrt = false) {
+  const norm = Math.max(0, Math.min(1, maximum > 0 ? value / maximum : 0));
+  const x = (sqrt ? Math.sqrt(norm) : norm) * (stressStops.length - 1),
     i = Math.min(stressStops.length - 2, Math.floor(x));
   return stressStops[i].clone().lerp(stressStops[i + 1], x - i);
 }

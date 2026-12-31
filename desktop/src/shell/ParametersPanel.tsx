@@ -1,40 +1,59 @@
-import { weightSettingsError } from '../selfWeight';
-import { Button } from '../components/ui/button';
-import { openDialog } from '../services/desktopService';
-import { errorMessage } from '../actionableError';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
-import type { StabilityResult } from '../services/contracts/responses';
-import { cuttingReviewSelection } from '../cuttingReviewSelection';
+import type { Motif } from '../motifCatalog';
+import type { MotifOptions } from '../motifProperties';
+import type { ProjectWeightPanel } from '../selfWeight';
+import { weightSettingsError } from '../weightSettings';
+import { Activity, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
+import { cuttingReviewSelection, findingContext } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
 import { MechanicsParameters } from '../views/MechanicsView';
+import CycleResults, { eligibleCycle, supportedCycle } from '../views/CycleResults';
+import { compressiveWeight, eligibleStabilityRun, StabilityResults } from '../views/StabilityResults';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
+import type { Data } from '../workbench/types';
+import { paneContext } from '../workspacePanes';
+import { studyKey } from '../studyKey';
+import { useKeptScroll } from '../workspaceMemory';
+import { proposedGradeNotice } from '../configurationForm';
 
-const ProjectComparisonDialog = lazy(() => import('../ProjectComparisonDialog'));
+const ValidityReport = lazy(() => import('../ValidityReport'));
+
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
   workbench,
-  issue,
-  calculating = false,
-  stability,
-  launchStability,
   onWeightPreview,
+  issue,
+  issueKey = '',
+  calculating = false,
+  onLocated,
+  onSite,
 }: {
+  onWeightPreview?: (motif: Motif, options: MotifOptions, projectPanel: ProjectWeightPanel) => void;
   calculating?: boolean;
-  stability?: StabilityResult;
-  launchStability: () => void;
-  onWeightPreview: () => void;
   workbench: Workbench;
   issue: ReactNode;
+  /** Opens « Site et pose »; absent while the project cannot take it. */
+  onSite?: () => void;
+  /** A finding was brought to the drawing: a pane laid over it gives way. */
+  onLocated: () => void;
+  /** The error text behind `issue`: a new one scrolls into view, a re-render does not. */
+  issueKey?: string;
 }) {
-  const [other, setOther] = useState('');
-  const [comparisonError, setComparisonError] = useState('');
+  const issueRef = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLElement>(null);
+  // Read beside the run they name: a study of another calculation is ignored there.
+  const [studies, setStudies] = useState<{ stability?: Data; cycle?: Data }>({});
+  // The refused action may sit far down the column: bring its reason into view.
+  useEffect(() => {
+    issueRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [issueKey]);
   const {
     data,
     config,
     native,
     busy,
+    saving,
     unsaved,
     unconfirmedProject,
     perform,
@@ -58,6 +77,8 @@ export function ParametersPanel({
     setPoints,
     contourTolerance,
     setContourTolerance,
+    protectedZones,
+    setProtectedZones,
     proposal,
     setProposal,
     showProposal,
@@ -69,14 +90,84 @@ export function ParametersPanel({
     correctionsOpen,
     setCorrectionsOpen,
     setFinding,
-    setFindingSelection,
+    locateFinding,
+    memory,
+    openedPanes,
     edit,
     mechanical,
     nested,
   } = workbench;
+  // Copying the entry for recovery takes nothing away from it: typing, saving and abandoning go on.
+  const held = busy && !saving;
+  useKeptScroll(
+    pane,
+    JSON.stringify(['parameters', data.path, paneContext(mode, journeyStep)]),
+    memory.scrolls,
+    openedPanes.parameters,
+  );
   const { settings, mechanics, sceneRun, panelRuns, summary, latest, results, chosen, usable, exportState } = model;
+  const cycleRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleCycle);
+  const stabilityRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleStabilityRun);
+  const motif = model.catalogueSource;
+  const hash = model.selected?.geometry_sha256;
+  const options = { thickness_mm: settings?.thickness_mm, density_kg_m3: mechanics?.material.density_kg_m3 };
+  const stiffeners = data.project.site?.horizontal_stiffeners;
+  const drawnMetrics = model.selected?.metrics;
+  const caseWeight = settings &&
+    mechanics && {
+      input: {
+        areaMm2: drawnMetrics?.metal_area_mm2,
+        thicknessMm: settings.thickness_mm,
+        densityKgM3: mechanics.material.density_kg_m3,
+        loads: mechanics.loads,
+        widthMm: settings.panel_width_mm,
+        stiffeners,
+      },
+      material: mechanics.material.name,
+      proposed: !!proposedGradeNotice(mechanics.material),
+      source: usable ? 'dessin analysé' : 'dernier dessin analysé, réglages modifiés depuis',
+    };
+  // A past run keeps its own drawing, thickness and grade: the traverses declared today are not its own.
+  const runCase = summary.usable ? latest?.data?.case : null;
+  const runWeight = runCase?.loads &&
+    runCase.material && {
+      input: {
+        massKg: summary.massKg,
+        thicknessMm: runCase.thickness_mm,
+        densityKgM3: runCase.material.density_kg_m3,
+        loads: runCase.loads,
+        widthMm: settings?.panel_width_mm,
+        stiffeners: summary.current ? stiffeners : null,
+      },
+      material: runCase.material.name,
+      proposed: !!proposedGradeNotice(runCase.material),
+      source: 'maillage du calcul affiché',
+    };
+  const canPreview =
+    motif &&
+    hash &&
+    !data.project.dirty &&
+    !unsaved &&
+    !unconfirmedProject &&
+    motif.panelWidthMm === settings?.panel_width_mm &&
+    motif.panelHeightMm === settings?.panel_height_mm &&
+    motif.panels === settings?.panels &&
+    !weightSettingsError({
+      thickness: options.thickness_mm,
+      density: options.density_kg_m3,
+      inclination: 0,
+      support: 'clamped_bottom',
+    });
   return (
-    <aside className="parameters" data-form="f06" inert={busy || undefined}>
+    <aside
+      id="workbench-parameters"
+      className="parameters"
+      data-form="f06"
+      aria-label="Réglages"
+      tabIndex={-1}
+      ref={pane}
+      inert={held || undefined}
+    >
       <div className="section-heading">
         <span>
           {mode === 'mechanics' ? 'LE CAS MÉCANIQUE' : mode === 'results' ? 'RÉVISION CALCULÉE' : 'VOTRE COMPOSITION'}
@@ -88,84 +179,13 @@ export function ParametersPanel({
           Valeurs affichées non enregistrées. Enregistrer les conserve. Abandonner revient au projet enregistré.
         </p>
       )}
-      {issue}
-      {native && (
-        <Button
-          variant="outline"
-          disabled={busy}
-          onClick={async () => {
-            setComparisonError('');
-            try {
-              const selected = await openDialog({
-                directory: true,
-                multiple: false,
-                title: 'Comparer avec un autre projet',
-              });
-              if (typeof selected === 'string') {
-                if (selected === data.path) setComparisonError('Choisissez un autre projet.');
-                else setOther(selected);
-              }
-            } catch (e) {
-              setComparisonError(errorMessage(e));
-            }
-          }}
-        >
-          Comparer avec un projet…
-        </Button>
-      )}
-      {comparisonError && <p role="alert">{comparisonError}</p>}
-      {other && (
-        <Suspense fallback={<p role="status">Ouverture du comparateur…</p>}>
-          <ProjectComparisonDialog
-            paths={[data.path, other]}
-            busy={busy}
-            perform={perform}
-            onClose={() => setOther('')}
-          />
-        </Suspense>
-      )}
-      {native && mode !== 'results' && (
-        <div className="form-group">
-          <Button
-            variant="outline"
-            disabled={
-              busy ||
-              !!(
-                model.catalogueSource &&
-                weightSettingsError({
-                  thickness: settings.thickness_mm,
-                  density: mechanics.material.density_kg_m3,
-                  inclination: 0,
-                  support: 'clamped_bottom',
-                })
-              )
-            }
-            onClick={onWeightPreview}
-          >
-            Aperçu rapide poids propre
-          </Button>
-          <p className="helper">
-            {model.catalogueSource
-              ? 'Modèle précalculé du motif original du catalogue, à son format de référence (0,5 à 12 mm, 1 000 à 12 000 kg/m³).'
-              : 'Pour ce dessin, choisissez la pose couchée ou dressée dans les préréglages CalculiX.'}
-          </p>
+      {issue && (
+        <div ref={issueRef} className="parameters-issue">
+          {issue}
         </div>
       )}
-      {mode === 'results' ? (
-        <ResultsParameters
-          mode={mode}
-          stability={stability}
-          sceneRun={sceneRun}
-          setRunChoice={setRunChoice}
-          panelRuns={panelRuns}
-          unsaved={unsaved}
-          summary={summary}
-          latest={latest}
-          setMode={setMode}
-          setView={setView}
-          results={results}
-        />
-      ) : mode === 'geometry' ? (
+      {/* A step left aside keeps its unfinished input: its form is hidden, not removed. */}
+      <Activity mode={mode === 'geometry' ? 'visible' : 'hidden'}>
         <GeometryParameters
           stage={journeyStep === 'motif' ? 'motif' : 'cutting'}
           settings={settings}
@@ -189,6 +209,8 @@ export function ParametersPanel({
           setPoints={setPoints}
           contourTolerance={contourTolerance}
           setContourTolerance={setContourTolerance}
+          protectedZones={protectedZones}
+          setProtectedZones={setProtectedZones}
           usable={usable}
           previewCorrection={actions.previewCorrection}
           proposal={proposal}
@@ -198,26 +220,34 @@ export function ParametersPanel({
           setShowDifferences={setShowDifferences}
           showProposal={showProposal}
           setShowProposal={setShowProposal}
-          proposalCurrent={model.proposalCurrent}
           perform={perform}
           onCompare={actions.inspectImport}
           importBlocked={unconfirmedProject}
           onReviewLocate={(index, selectedFinding) => {
+            const revision = data.project.active_revision;
+            // Passed whole: a grouped finding is told apart by its extent.
             const selection = cuttingReviewSelection(
-              { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
+              { path: data.path, project: { active_revision: revision }, panels: data.panels },
               index,
-              // Passed whole: a grouped finding is told apart by its extent.
               selectedFinding,
             );
-            setFindingSelection(selection && { ...selection, reveal: true });
+            const zone = selectedFinding?.code === 'LASER_ZONE' ? selectedFinding : null;
+            locateFinding(selection?.value ?? zone, findingContext(data.path, revision, index));
             setPanel(index);
-            setView('2d');
+            onLocated();
           }}
           onFrame={model.framingAvailable ? actions.frameImport : undefined}
+          onAdapt={() => actions.adaptFormat()}
+          onSeries={() => actions.adaptFormat('series')}
+          onCreateFromComposition={(entry) => void actions.createFromComposition(entry)}
         />
-      ) : (
+      </Activity>
+      <Activity mode={mode === 'mechanics' ? 'visible' : 'hidden'}>
         <MechanicsParameters
           mechanics={mechanics}
+          onWeightPreview={
+            canPreview && onWeightPreview ? () => onWeightPreview(motif, options, { index: panel, hash }) : undefined
+          }
           mechanical={mechanical}
           nested={nested}
           panel={panel}
@@ -231,16 +261,84 @@ export function ParametersPanel({
           busy={busy || calculating}
           usable={usable}
           capabilities={capabilities}
-          onStability={launchStability}
           calculate={actions.calculate}
+          weight={caseWeight || null}
+          caseCards={{
+            site: data.project.site,
+            metrics: drawnMetrics,
+            runs: panelRuns,
+            onShowRun: (id) => {
+              setRunChoice(id);
+              setMode('results');
+            },
+          }}
+          onSite={onSite}
+        />
+      </Activity>
+      {mode === 'results' && (
+        <ResultsParameters
+          weight={runWeight || null}
+          mode={mode}
+          sceneRun={sceneRun}
+          setRunChoice={setRunChoice}
+          panelRuns={panelRuns}
+          unsaved={unsaved}
+          summary={summary}
+          latest={latest}
+          setMode={setMode}
+          setView={setView}
+          results={results}
         />
       )}
+      {native &&
+        !unsaved &&
+        !unconfirmedProject &&
+        (mode === 'mechanics'
+          ? compressiveWeight(mechanics)
+          : mode === 'results' && compressiveWeight(sceneRun?.data?.case)) && (
+          <StabilityResults
+            key={studyKey('stability', data.path, panel, stabilityRun, data.project.active_revision)}
+            path={data.path}
+            panel={panel}
+            run={stabilityRun}
+            showResults={() => {
+              if (stabilityRun) {
+                setRunChoice(stabilityRun.id);
+                setMode('results');
+              }
+            }}
+            onResult={(stability) => setStudies((kept) => ({ ...kept, stability }))}
+            busy={busy || calculating}
+            perform={perform}
+          />
+        )}
+      {native &&
+        !unsaved &&
+        !unconfirmedProject &&
+        (mode === 'mechanics'
+          ? supportedCycle(mechanics)
+          : mode === 'results' && supportedCycle(sceneRun?.data?.case)) && (
+          <CycleResults
+            key={studyKey('cycle', data.path, panel, cycleRun, data.project.active_revision)}
+            path={data.path}
+            panel={panel}
+            run={cycleRun}
+            onResult={(cycle) => setStudies((kept) => ({ ...kept, cycle }))}
+            busy={busy || calculating}
+            perform={perform}
+          />
+        )}
+      {mode === 'results' && latest && (
+        <Suspense fallback={null}>
+          <ValidityReport run={latest} {...studies} metrics={summary.current ? drawnMetrics : null} />
+        </Suspense>
+      )}
       {mode !== 'results' && (
-        <div className="form-pair action-pair">
-          <button disabled={!native || busy || !unsaved} onClick={actions.save}>
+        <div className={'form-pair action-pair' + (unsaved ? ' is-pending' : '')}>
+          <button disabled={!native || held || !unsaved} onClick={actions.save}>
             Enregistrer
           </button>
-          <button disabled={busy || !unsaved} onClick={actions.abandon}>
+          <button disabled={held || !unsaved} onClick={actions.abandon}>
             Abandonner
           </button>
         </div>

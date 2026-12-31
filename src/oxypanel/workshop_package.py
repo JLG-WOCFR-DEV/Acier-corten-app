@@ -11,8 +11,9 @@ import stat
 import tempfile
 import zipfile
 
-from . import frozen_pieces as frozen, cutting_plan, quotation
+from . import cutting_plan, dossier_findings, dossier_grades, frozen_pieces as frozen, quotation
 from .cutting_package import encoded
+from .dossier_findings import EDITION
 from .mechanical_case import digest, file_digest
 from .model import InputError, FutureSchema
 
@@ -92,7 +93,7 @@ def check_inventory(files):
 
 def capture(directory, expected):
     if not isinstance(expected, str) or not re.fullmatch("[a-f0-9]{64}", expected):
-        raise InputError("Empreinte des pièces gelées requise.", code="review_context")
+        raise InputError("Empreinte des pièces approuvées requise.", code="review_context")
     frozen.inspect(directory, expected)
     directory = Path(directory)
     raw = frozen._read(frozen._path(directory, "manifest.json"))
@@ -182,36 +183,78 @@ def style():
     return "<style>body{font:16px system-ui;line-height:1.5;max-width:960px;margin:2rem auto;padding:1rem;color:#171717;background:#fff}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.5rem;text-align:left}code,td{overflow-wrap:anywhere}</style>"
 
 
-def index_html(manifest, inputs):
+def findings_html(report, inputs, edition, notice):
+    """What the drawing does not meet and what the workshop has not confirmed, on the first page."""
+
+    def rows(lines):
+        return "".join(f"<li>{html.escape(line)}</li>" for line in lines)
+
+    panels = "".join(
+        f"<h3>P{panel['index']:02d}</h3><ul>{rows(dossier_findings.sentences(dossier_findings.summary(panel, edition), edition))}</ul>"
+        for panel in report["panels"]
+    )
+    missing, provisional = dossier_findings.to_confirm(inputs["workshop"]["profile"])
+    gaps = [notice] if notice else []
+    gaps += [f"Non renseigné : {', '.join(missing)}."] if missing else []
+    gaps += [f"Renseigné mais non confirmé : {', '.join(provisional)}."] if provisional else []
+    return (
+        f"<h2>Constats sur le dessin</h2>{panels}"
+        "<p>Ces constats ont été examinés, pas corrigés. L’atelier décide s’ils sont acceptables.</p>"
+        + (f"<h2>À voir avec l’atelier avant de découper</h2><ul>{rows(gaps)}</ul>" if gaps else "")
+    )
+
+
+def index_html(manifest, inputs, report, edition=EDITION, notice=None):
     def esc(value):
         return html.escape(str(value), quote=True)
 
+    def size(panel):
+        """What a reader needs before opening any file."""
+        if edition < 3:
+            return ""
+        width, height, thickness = (cutting_plan.number(panel[k]) for k in ("width_mm", "height_mm", "thickness_mm"))
+        return f"{width} × {height} mm, épaisseur {thickness} mm · "
+
     links = "".join(
-        f'<li>P{p["panel"]:02d} : <a href="frozen/geometry/panel-{p["panel"]:02d}.svg">SVG</a> · '
+        f'<li>P{p["panel"]:02d} : {size(p)}<a href="frozen/geometry/panel-{p["panel"]:02d}.svg">SVG</a> · '
         f'<a href="frozen/geometry/panel-{p["panel"]:02d}.dxf">DXF</a> · Quantité {p["quantity"]}</li>'
         for p in manifest["panels"]
     )
     links += "".join(
         f'<li><a href="{b["file"]}">Fiche de pliage P{b["panel"]:02d}</a></li>' for b in manifest["bending"]
     )
+    origin, decisions = ("Provenance", "Décisions locales") if edition < 3 else ("Origine du dessin", "Relectures")
+    scope = (
+        "Copie des pièces approuvées localement au moment du gel. "
+        "Les noms et décisions sont des déclarations locales, sans signature ni vérification indépendante. "
+        if edition < 3
+        else "Pièces telles que leur auteur les a relues et approuvées. "
+        "Les noms des relecteurs sont déclarés, sans signature ni vérification. "
+    )
+    grade = (
+        ""
+        if edition < 3
+        else "<p>Nuance demandée : "
+        f"{esc(quotation.grade_text(dossier_grades.requested(report, inputs['workshop']['profile'])))}</p>"
+    )
+    beam = "de kerf ajoutée" if edition < 3 else "du trait de coupe"
     return (
         '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>Dossier atelier</title>{style()}<h1>Dossier atelier</h1><p>Révision : <code>{esc(manifest['revision'])}</code></p>"
-        f"<p>Atelier déclaré : {esc(inputs['workshop']['profile']['name'])}</p>"
+        f"<p>Atelier déclaré : {esc(inputs['workshop']['profile']['name'])}</p>{grade}"
         '<p><a href="plan.pdf">Plan coté PDF</a> · <a href="workshop-profile.json">Profil atelier</a> · '
         '<a href="demande-de-devis.pdf">Demande de devis (PDF)</a> · '
         '<a href="demande-de-devis.json">Demande de devis (JSON)</a> · '
-        '<a href="provenance.json">Provenance</a> · <a href="reviews.json">Décisions locales</a></p>'
-        f"<ul>{links}</ul><p>Copie des pièces approuvées localement au moment du gel. "
-        "Les noms et décisions sont des déclarations locales, sans signature ni vérification indépendante. "
+        f'<a href="provenance.json">{origin}</a> · <a href="reviews.json">{decisions}</a></p>'
+        f"<ul>{links}</ul>{findings_html(report, inputs, edition, notice) if edition >= 2 else ''}<p>{scope}"
         "Ce dossier ne constitue pas une autorisation de fabrication ni une qualification mécanique.</p>"
-        "<p>SVG : métal conservé en noir. DXF : contours fermés, mm, sans compensation de kerf ajoutée. "
+        f"<p>SVG : métal conservé en noir. DXF : contours fermés, mm, sans compensation {beam}. "
         "Imprimer le plan à 100 % sans ajustement. Une vue 3D n’est pas un développé de pliage.</p>"
         '<p><a href="manifest.json">Inventaire et empreintes</a> · <a href="frozen/geometry/report.json">Rapport géométrique</a></p></html>'
     ).encode()
 
 
-def assemble(raw, frozen_manifest, files):
+def assemble(raw, frozen_manifest, files, edition=EDITION):
     inputs = load_json(files["inputs.json"])
     report = load_json(files["geometry/report.json"])
     quotation.require_verdicts(report)
@@ -219,7 +262,7 @@ def assemble(raw, frozen_manifest, files):
     pieces = proof["approval"]["dossier"]["context"]["bindings"]["pieces"]
     bends = frozen.bending_bindings(inputs, pieces, frozen_manifest["revision"])
     stream = io.BytesIO()
-    pages, denominators = cutting_plan.render(stream, files, frozen_manifest)
+    pages, denominators = cutting_plan.render(stream, files, frozen_manifest, edition)
     pdf = stream.getvalue()
     result = {"frozen/" + name: value for name, value in files.items()}
     result["frozen/manifest.json"] = raw
@@ -263,8 +306,16 @@ def assemble(raw, frozen_manifest, files):
         "bending": sheets,
         "authorizes_export": False,
     }
-    result["index.html"] = index_html(manifest, inputs)
-    result.update(quotation.documents(report, inputs["workshop"]["profile"], pieces, result))
+    notice = None
+    if edition >= 3:
+        brief = load_json(files["cutting-brief.json"]) if "cutting-brief.json" in files else None
+        notice = dossier_grades.grade_notice(report, inputs, brief)
+    result["index.html"] = index_html(manifest, inputs, report, edition, notice)
+    result.update(
+        quotation.documents(
+            report, inputs["workshop"]["profile"], pieces, result, edition=edition, grade_notice=notice
+        )
+    )
     manifest["files"] = {n: {"bytes": len(v), "sha256": sha(v)} for n, v in sorted(result.items())}
     check_inventory(manifest["files"])
     return manifest, result
@@ -339,9 +390,14 @@ def _inspect_manifest(path, expected_archive=None):
         inner = json.loads(raw)
         files = {n[7:]: v for n, v in values.items() if n.startswith("frozen/") and n != "frozen/manifest.json"}
         inspect_frozen_bytes(raw, files, manifest["frozen_manifest_sha256"])
-        expected_manifest, expected_files = assemble(raw, inner, files)
-        if encoded(manifest) != encoded(expected_manifest) or values != expected_files:
-            raise InputError("Plan, devis, pliage ou déclarations différents des pièces approuvées.", code="review_context")
+        # A dossier published with a former wording stays valid in that wording.
+        if not any(
+            encoded(manifest) == encoded(again) and values == documents
+            for again, documents in (assemble(raw, inner, files, edition) for edition in range(EDITION, 0, -1))
+        ):
+            raise InputError(
+                "Plan, devis, pliage ou déclarations différents des pièces approuvées.", code="review_context"
+            )
         return manifest, actual_sha
     except InputError:
         raise
@@ -383,7 +439,7 @@ def export(directory, expected_manifest, destination):
         raise InputError("Destination déjà présente ; lien conservé.")
     target = requested.resolve()
     if target.suffix.lower() != ".zip" or target.is_relative_to(Path(directory).resolve()):
-        raise InputError("Enregistrez le ZIP hors des pièces gelées.")
+        raise InputError("Enregistrez le ZIP hors des pièces approuvées.")
     if target.exists() or not target.parent.is_dir():
         raise InputError("Destination déjà présente ou dossier absent.")
     temporary = None

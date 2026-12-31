@@ -14,7 +14,21 @@ export type WorkshopMeasurement =
   | { finish: WorkshopFinish }
   | { unit: 'mm'; value: number; length_mm: number }
   | { unit: '%'; value: number }
-  | { unit: 'kg'; value: number };
+  | { unit: 'kg'; value: number }
+  | { unit: 'mm/m'; value: number }
+  | SheetPlacement;
+/** How pieces sit on a sheet. Null answers stay visible and keep the rule from being saved. */
+export type SheetPlacement = {
+  unit: 'mm';
+  edge_mm: number | null;
+  spacing_mm: number | null;
+  edges_deducted: boolean | null;
+  spacing_covers_cut: boolean | null;
+  rotations: 'none' | 'half_turn' | 'quarter_turns' | 'free' | null;
+  face: 'free' | 'fixed' | null;
+};
+/** Grade, thickness and process a confirmation was given for. */
+export type WorkshopScope = { grade: string | null; thickness_mm: number; process: WorkshopProcess };
 export type WorkshopProcess = 'laser_fibre' | 'plasma' | 'jet_eau' | 'to_confirm';
 export type WorkshopFinish = 'raw' | 'pre_weathered' | 'other';
 export type DxfDirection = 'outer_ccw_inner_cw' | 'outer_cw_inner_ccw' | 'any';
@@ -34,11 +48,23 @@ export const workshopV6Fields: Record<string, string> = {
   long_bridges: 'Ponts longs (largeur minimale au-delà d’une longueur)',
   open_area: 'Ajour global maximal',
 };
+/** Schema 7 rules: what the workshop alone can say about slots, kerf, warp and the use of a sheet. */
+export const workshopV7Fields: Record<string, string> = {
+  slots: 'Largeur minimale des fentes',
+  kerf: 'Largeur du trait de coupe',
+  warp: 'Voile admis après découpe',
+  placement: 'Placement sur la tôle',
+};
 export const v6MeasuredKeys = [...Object.keys(workshopV6Fields), 'handling'];
 /** Rules that cannot be confirmed without their measurement, by schema. */
 export const measuredWorkshopKeys = (version: number) =>
   version >= 6
-    ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields), ...v6MeasuredKeys]
+    ? [
+        ...numericWorkshopKeys,
+        ...Object.keys(workshopV4Fields),
+        ...v6MeasuredKeys,
+        ...(version >= 7 ? Object.keys(workshopV7Fields) : []),
+      ]
     : version >= 4
       ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)]
       : numericWorkshopKeys;
@@ -61,12 +87,16 @@ export const dxfDirections: [DxfDirection, string][] = [
 /** Labels of a profile's rules: schemas 4 and 6 add their rubrics to the stored ones. */
 export function workshopFields(fields: Record<string, string>, version: number): Record<string, string> {
   const base = Object.fromEntries(
-    Object.entries(fields).filter(([key]) => !(key in workshopV4Fields) && !(key in workshopV6Fields)),
+    Object.entries(fields).filter(
+      ([key]) => !(key in workshopV4Fields) && !(key in workshopV6Fields) && !(key in workshopV7Fields),
+    ),
   );
+  if (version >= 7) return { ...base, ...workshopV4Fields, ...workshopV6Fields, ...workshopV7Fields };
   if (version >= 6) return { ...base, ...workshopV4Fields, ...workshopV6Fields };
   return version >= 4 ? { ...base, ...workshopV4Fields } : base;
 }
 export type WorkshopRule = {
+  domain?: WorkshopScope | null;
   measurement?: WorkshopMeasurement | null;
   value: string;
   source: string;
@@ -87,7 +117,7 @@ export type StockEntry = {
   availability: 'capacity' | 'quote' | 'confirmed';
 };
 export type WorkshopProfile = {
-  schema_version: 2 | 3 | 4 | 5 | 6;
+  schema_version: 2 | 3 | 4 | 5 | 6 | 7;
   stock?: StockEntry[];
   kind: 'WorkshopProfile';
   revision: number;
@@ -101,6 +131,8 @@ export type WorkshopState = {
   confirmed_count: number;
   status: string;
   missing: string[];
+  scope?: WorkshopScope;
+  outside_scope?: string[];
 };
 export const workshopDraftKey = (path: string) => 'oxypanel.workshop:' + JSON.stringify(path);
 export function changeWorkshopRule(
@@ -132,7 +164,7 @@ export function readWorkshopDraft(
   if (
     typeof value?.base !== 'string' ||
     !/^[a-f0-9]{64}$/.test(value.base) ||
-    ![2, 3, 4, 5, 6].includes(p?.schema_version) ||
+    ![2, 3, 4, 5, 6, 7].includes(p?.schema_version) ||
     (p.schema_version >= 5 &&
       (!Array.isArray(p.stock) ||
         p.stock.length > 48 ||
@@ -233,6 +265,19 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
     );
   if (key === 'open_area')
     return 'unit' in measurement && measurement.unit === '%' && positive(measurement.value) && measurement.value < 100;
+  if (key === 'slots' || key === 'kerf')
+    return (
+      'value' in measurement && measurement.unit === 'mm' && positive(measurement.value, key === 'slots' ? 500 : 20)
+    );
+  if (key === 'warp') return 'unit' in measurement && measurement.unit === 'mm/m' && positive(measurement.value, 100);
+  if (key === 'placement')
+    return (
+      'edge_mm' in measurement &&
+      [measurement.edge_mm, measurement.spacing_mm].every((v) => v === 0 || positive(v, 1000)) &&
+      [measurement.edges_deducted, measurement.spacing_covers_cut].every((v) => typeof v === 'boolean') &&
+      ['none', 'half_turn', 'quarter_turns', 'free'].includes(measurement.rotations ?? '') &&
+      ['free', 'fixed'].includes(measurement.face ?? '')
+    );
   if (key === 'handling') return 'unit' in measurement && measurement.unit === 'kg' && positive(measurement.value, 200);
   if (!numericWorkshopKeys.includes(key) || !('unit' in measurement) || measurement.unit !== 'mm') return false;
   if (key === 'thicknesses')
@@ -324,6 +369,41 @@ export function enableReferenceWorkshop(profile: WorkshopProfile): WorkshopProfi
     },
   };
 }
+/** Schema 7 without loss: schema 6 first, then slots, kerf, warp and placement. A confirmation given
+ * before keeps its text, but the sheet it was given for was never recorded: it is to be asked again. */
+export function enableScopedWorkshop(profile: WorkshopProfile): WorkshopProfile {
+  if (profile.schema_version >= 7) return profile;
+  const upgraded = enableReferenceWorkshop(profile);
+  return {
+    ...upgraded,
+    schema_version: 7,
+    rules: Object.fromEntries(
+      [
+        ...Object.entries(upgraded.rules),
+        ...Object.keys(workshopV7Fields).map((key) => [key, emptyRule()] as const),
+      ].map(([key, row]) => [key, { ...row, domain: null }]),
+    ),
+  };
+}
+/** Confirms a rule for the sheet of this project. The engine records that sheet itself when saving. */
+export function confirmForScope(profile: WorkshopProfile, key: string, scope?: WorkshopScope): WorkshopProfile {
+  const next = changeWorkshopRule(profile, key, 'status', 'confirmed');
+  if (profile.schema_version < 7) return next;
+  return { ...next, rules: { ...next.rules, [key]: { ...next.rules[key], domain: scope ?? null } } };
+}
+/** A confirmation given for another sheet, and not given again since. */
+export const toReconfirm = (state: WorkshopState, profile: WorkshopProfile, key: string) =>
+  profile.rules[key].status === 'confirmed' &&
+  !!state.outside_scope?.includes(key) &&
+  JSON.stringify(profile.rules[key]) === JSON.stringify(state.profile.rules[key]);
+export function scopeText(scope: WorkshopScope): string {
+  const process = workshopProcesses.find(([id]) => id === scope.process);
+  return [
+    scope.grade ?? 'nuance à préciser',
+    `${scope.thickness_mm.toLocaleString('fr-FR')} mm`,
+    scope.process === 'to_confirm' || !process ? 'procédé à confirmer' : process[1].toLowerCase(),
+  ].join(', ');
+}
 export function changeWorkshopMeasurement(
   profile: WorkshopProfile,
   key: string,
@@ -389,4 +469,15 @@ export function applyComfortPreset(profile: WorkshopProfile): { profile: Worksho
     };
   }
   return { profile: { ...upgraded, rules }, skipped };
+}
+
+/** Confirmations of the kept profile that a renamed one no longer holds: another workshop has to give them itself. */
+export function reopenedRules(
+  kept: Pick<WorkshopProfile, 'name' | 'rules'>,
+  next: Pick<WorkshopProfile, 'name' | 'rules'>,
+) {
+  if (kept.name === next.name) return 0;
+  return Object.entries(kept.rules).filter(
+    ([key, rule]) => rule.status === 'confirmed' && next.rules[key]?.status !== 'confirmed',
+  ).length;
 }

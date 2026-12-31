@@ -147,11 +147,13 @@ export default function TechnicalGuide({ onClose }: { onClose: () => void }) {
                 </dd>
               </div>
               <div>
-                <dt>PNG et JPEG</dt>
+                <dt>PNG, JPEG et WebP</dt>
                 <dd>
-                  Le cadrage donne l’échelle en mm/pixel. Le seuil et la polarité transforment l’image en masque de
-                  métal et de vide, puis la vectorisation produit des contours. L’aperçu met en regard la source, le
-                  masque et le tracé.
+                  Une photo de biais se redresse d’abord : quatre coins et la taille réelle du panneau fixent la
+                  perspective. Le cadrage donne l’échelle en mm/pixel. La lecture (luminosité ou couleur), le seuil et
+                  la polarité transforment l’image en masque de métal et de vide, puis la vectorisation produit des
+                  contours. L’aperçu met en regard la source, le masque et le tracé. Si le tracé échoue, l’application
+                  nettoie le masque et indique la taille des détails qui ont pu être perdus.
                 </dd>
               </div>
             </dl>
@@ -315,10 +317,10 @@ export default function TechnicalGuide({ onClose }: { onClose: () => void }) {
               les tolérances.
             </p>
             <p>
-              Le parcours atelier permet d’enregistrer une revue de découpe puis une revue du dossier, de geler les
-              pièces et de préparer un ZIP contenant les documents associés. Les pièces, révisions et accords sont
-              identifiés par empreinte. Le téléchargement et la déclaration locale de transmission sont deux actions
-              distinctes. Une modification de contexte peut demander une nouvelle revue.
+              Le parcours atelier permet d’enregistrer une revue de découpe puis une revue du dossier, d’enregistrer une
+              version des pièces approuvées et de préparer un ZIP contenant les documents associés. Les pièces,
+              révisions et accords sont identifiés par empreinte. Le téléchargement et la déclaration locale de
+              transmission sont deux actions distinctes. Une modification de contexte peut demander une nouvelle revue.
             </p>
           </section>
 

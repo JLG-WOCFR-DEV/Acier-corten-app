@@ -16,10 +16,6 @@ registerHooks({
     return next(specifier, context);
   },
   load(url, context, next) {
-    if (url.endsWith('.json?url&no-inline')) {
-      const content=readFileSync(new URL(url),'utf8');
-      return {format:'module',source:'export default '+JSON.stringify('data:application/json,'+encodeURIComponent(content)),shortCircuit:true};
-    }
     if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
     if (url.endsWith('.json'))
       return {

@@ -1,3 +1,4 @@
+import type { Corners } from './straighten.ts';
 export type FramingOptions = {
   mode: 'crop' | 'pad' | 'adapt' | 'place';
   position_x: number;
@@ -28,7 +29,9 @@ export type FramingInput = { width: number; height: number; image: string; inver
 /** What the placement dialog needs from a project snapshot, or `null` when the source cannot be placed. */
 export function framingInput(data: Record<string, any> | null | undefined): FramingInput | null {
   const info = data?.input_metadata;
-  if (!data || !info || info.status !== 'known' || !data.original_image) return null;
+  // The straightened picture, when the photograph was taken at an angle.
+  const image = data?.source_image ?? data?.original_image;
+  if (!data || !info || info.status !== 'known' || !image) return null;
   const [width, height] =
     info.format === 'svg'
       ? [info.viewport?.[2], info.viewport?.[3]]
@@ -39,10 +42,43 @@ export function framingInput(data: Record<string, any> | null | undefined): Fram
   return {
     width,
     height,
-    image: data.original_image,
+    image,
     invert: info.format === 'raster' && data.project.raster.invert,
     kind: info.format === 'svg' ? 'svg' : 'raster',
   };
+}
+/** The imported photograph, in pixels, and the corners last placed on it. */
+type SourceVersion = { sha256: string; straightening?: unknown };
+/**
+ * Analyses of the picture the drawing comes from now. Straightening replaces that picture and its proportions:
+ * an analysis made across it says nothing about the format of the current one.
+ */
+export function revisionsOfPicture<
+  P extends {
+    source: SourceVersion;
+    source_versions?: readonly SourceVersion[];
+    source_cursor?: number;
+    revisions: readonly { source_sha256: string }[];
+  },
+>(project: P): readonly P['revisions'][number][] {
+  const versions = project.source_versions ?? [project.source];
+  let straightened = 0;
+  const picture = versions.map((version) => (version.straightening ? ++straightened : straightened));
+  if (!straightened) return project.revisions;
+  const current = picture[project.source_cursor ?? versions.length - 1];
+  return project.revisions.filter(({ source_sha256 }) =>
+    versions.some((version, i) => version.sha256 === source_sha256 && picture[i] === current),
+  );
+}
+
+export type PhotoInput = { image: string; width: number; height: number; corners?: Corners };
+/** What straightening needs, or `null` once the drawing no longer comes straight from an imported image. */
+export function photoInput(data: Record<string, any> | null | undefined): PhotoInput | null {
+  const photo = data?.project?.import_origin?.metadata;
+  if (data?.input_metadata?.format !== 'raster' || photo?.format !== 'raster' || !data.original_image) return null;
+  if (!(photo.width > 0) || !(photo.height > 0)) return null;
+  const corners = data.project.source.straightening?.corners;
+  return { image: data.original_image, width: photo.width, height: photo.height, ...(corners ? { corners } : {}) };
 }
 export const frameWidth = (d: FrameDimensions) => d.panels * d.panel_width_mm + (d.panels - 1) * d.gap_mm;
 export function validFraming(options: FramingOptions) {

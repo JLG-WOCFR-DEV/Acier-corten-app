@@ -243,6 +243,21 @@ export function formatProbe(reading: ProbeReading) {
   return `Élément ${reading.element} du maillage affiché · ${side} · ${reading.interpolation} · Ux ${fmt(x)} mm · Uy ${fmt(y)} mm · Uz ${fmt(z)} mm · norme ${fmt(reading.displacement_norm_mm)} mm · σVM ${fmt(reading.von_mises_MPa)} MPa · ${reading.method} · position ${fmt(px)} ; ${fmt(py)} ; ${fmt(pz)} mm`;
 }
 
+/** Where the camera looks from, in words: what the arrow keys changed. */
+export function describeDirection([x, y, z]: Point3) {
+  const degrees = (angle: number) => Math.round((angle * 180) / Math.PI);
+  const around = degrees(Math.atan2(x, z)),
+    above = degrees(Math.atan2(y, Math.hypot(x, z)));
+  const side = Math.abs(around) > 90 ? 180 - Math.abs(around) : Math.abs(around);
+  return [
+    Math.abs(around) > 90 ? 'Face arrière' : 'Face avant',
+    side && `vue ${side}° à ${around > 0 ? 'droite' : 'gauche'} du panneau`,
+    above && `${Math.abs(above)}° ${above > 0 ? 'au-dessus' : 'au-dessous'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function formatSurface(kind: 'wall' | 'geometry') {
   return kind === 'wall'
     ? 'Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z.'
@@ -269,17 +284,24 @@ export function inspectionRecord(
     field: string;
     shownMax: number;
     physicalMax: number;
+    stressSqrt?: boolean;
   },
 ) {
   const solver = data.solver === 'aster' ? 'Code_Aster' : data.solver === 'calculix' ? 'CalculiX' : 'Sans solveur';
   const deflection = options.field === 'deflection';
+  const stressSqrt = !deflection && options.field === 'stress' && Boolean(options.stressSqrt);
+  const saturated =
+    !deflection &&
+    options.field === 'stress' &&
+    options.shownMax > 0 &&
+    options.physicalMax > options.shownMax * (1 + 1e-6);
   const scaleText = deflection
     ? `Flèche normale |Uz| de 0 à ${fmt(options.shownMax)} mm`
     : options.field === 'yield'
       ? 'Échelle du rapport σVM/fy, 0 à 2, sans unité'
       : options.field === 'metal'
         ? 'Affichage métal, sans carte de contraintes'
-        : `Échelle des contraintes 0 à ${fmt(options.shownMax)} MPa${options.shownMax !== options.physicalMax ? ` · maximum de cette variante ${fmt(options.physicalMax)} MPa` : ''}`;
+        : `Échelle des contraintes${stressSqrt ? ' (racine carrée √)' : ''} 0 à ${fmt(options.shownMax)}${saturated ? '+' : ''} MPa${options.shownMax !== options.physicalMax ? ` · maximum calculé ${fmt(options.physicalMax)} MPa` : ''}`;
   const lines = [
     `Calcul ${data.run_id ?? 'aucun'} · panneau ${data.panel} · épaisseur ${fmt(data.thickness_mm)} mm`,
     `Révision ${data.revision_id ?? 'non renseignée'} · ${data.current ? 'configuration courante' : 'ancienne configuration'} · masse ${fmt(data.mass_kg)} kg · poids de référence ${fmt(data.weight_N)} N`,
@@ -315,11 +337,28 @@ export function inspectionRecord(
           stops: ['#397092', '#ddd1a1', '#f1ad46', '#b43242'],
         }
       : {
-          title: deflection ? '|Uz| · mm' : 'von Mises · MPa',
-          labels: ['0', fmt(options.shownMax / 2), fmt(options.shownMax)],
+          title: deflection ? '|Uz| · mm' : `von Mises · MPa${stressSqrt ? ' (échelle √)' : ''}`,
+          labels: [
+            '0',
+            fmt(stressSqrt ? options.shownMax / 4 : options.shownMax / 2),
+            fmt(options.shownMax) + (saturated ? '+' : ''),
+          ],
           stops: ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39'],
         };
   return { lines, legend };
+}
+
+/** Lines cut between words so that each fits the width: squeezed text is not read. */
+export function wrapLines(lines: readonly string[], width: number, measure: (text: string) => number): string[] {
+  return lines.flatMap((line) => {
+    const wrapped = [''];
+    for (const word of line.split(' ')) {
+      const longer = wrapped.at(-1) ? `${wrapped.at(-1)} ${word}` : word;
+      if (wrapped.at(-1) && measure(longer) > width) wrapped.push(word);
+      else wrapped[wrapped.length - 1] = longer;
+    }
+    return wrapped;
+  });
 }
 
 export function captureLayout(viewWidth: number, viewHeight: number, lineCount: number) {

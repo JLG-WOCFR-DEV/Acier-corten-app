@@ -4,6 +4,7 @@ import math
 import re
 from pathlib import Path
 from . import projects
+from .image_reading import READINGS
 from .mechanical_case import digest, read_json, schema_of
 from .model import InputError
 
@@ -42,7 +43,10 @@ def _shape(value, template, path=()):
         for key in set(value) | set(template):
             next_path = (*path, key)
             allowed = OPTIONAL_MECHANICAL.get(next_path)
-            if path == ('raster',) and key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+            if next_path == ('raster', 'reading'):
+                if any(key in item and item[key] not in READINGS for item in (value, template)):
+                    raise InputError('Lecture d’image inconnue', code='schema')
+            elif path == ('raster',) and key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
                 if key in value:
                     _shape(value[key], 0, next_path)
             elif allowed is not None:
@@ -141,3 +145,28 @@ def dismiss(root, identifier):
             from .review_auxiliary import write
             write(root, {str(path.relative_to(root)):data})
     return {'dismissed': identifier}
+
+
+def close_applied(root, before, project, own=None):
+    """Close the copies a save has just applied. Only hidden while the project holds their values, they would come back
+    as a conflict at the next change. `own` is the session that saved: its file can be a step behind what it saved.
+    The copy of another session stays: its values are not in the project."""
+    old, new = base_key(before), base_key(project)
+    if old == new:
+        return
+    folder = projects.local_file(Path(root), 'editing-drafts')
+    closed = {}
+    for path in sorted(folder.glob('*.json')) if folder.exists() else []:
+        try:
+            data = _read(projects.local_file(Path(root), str(path.relative_to(root))), project)
+        except (InputError, OSError, ValueError, KeyError, TypeError):
+            continue  # Unreadable: listed as such, never overwritten.
+        applied = data['values'] in (values(before), values(project))
+        if data['state'] == 'editing' and (applied or (data['id'] == own and data['base_sha256'] == old)):
+            closed[str(path.relative_to(root))] = {**data, 'state': 'dismissed'}
+    if closed:
+        from .review_auxiliary import write
+        try:
+            write(root, dict(list(closed.items())[:9]))  # Largest auxiliary publication; the rest waits for the next save.
+        except (InputError, OSError):
+            pass  # The settings are saved: a copy left open is offered again, nothing is lost.

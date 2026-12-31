@@ -1,0 +1,1266 @@
+[
+ {
+  "id": "494d0",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 91,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "cac92",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 78,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "d577b",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 2
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 89,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "c4b36",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 105,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6eb72",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 99,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "7e19d",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 88,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "0e1c8",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 178,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "18809",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 181,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "d7eb4",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 127,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "ef76d",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 135,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "da246",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 127,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "72912",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 127,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "64f5e",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 127,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "0e6e6",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 123,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "a8746",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 201
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 132,
+   "invert": true,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "7374a",
+  "dessin_du_pilote": "refusé",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 16
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 147,
+   "invert": true,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 2
+  }
+ },
+ {
+  "id": "68220",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 45
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 145,
+   "invert": true,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 19
+  }
+ },
+ {
+  "id": "4c534",
+  "dessin_du_pilote": "refusé",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 248
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 147,
+   "invert": true,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 33
+  }
+ },
+ {
+  "id": "6899f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 139,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "c1118",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 157,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "efc4a",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 19
+  },
+  "proposee": {
+   "reading": "red_green",
+   "threshold": 103,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 33
+  }
+ },
+ {
+  "id": "68614",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 8
+  },
+  "proposee": {
+   "reading": "red_green",
+   "threshold": 57,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 26
+  }
+ },
+ {
+  "id": "4061f",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "colour_conflict"
+   ],
+   "metal_separe": 2
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 96,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "f5886",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 4
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 87,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 49
+  }
+ },
+ {
+  "id": "ab02c",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "colour_conflict"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "red_blue",
+   "threshold": 81,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 37
+  }
+ },
+ {
+  "id": "03059",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 28
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 168,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "85a4e",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 29
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 169,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 5
+  }
+ },
+ {
+  "id": "8949b",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels",
+    "colour_conflict"
+   ],
+   "metal_separe": 33
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 167,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 2
+  }
+ },
+ {
+  "id": "4bfd1",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 148,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "3e0e1",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 139,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "0d061",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 153,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "b8bdd",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 159,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "26be2",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 151,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "96f40",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 6
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 147,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "fff97",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 97
+  },
+  "proposee": {
+   "reading": "red_green",
+   "threshold": 69,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 1
+  }
+ },
+ {
+  "id": "e74ba",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 37
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 149,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 2
+  }
+ },
+ {
+  "id": "32181",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels",
+    "colour_conflict"
+   ],
+   "metal_separe": 39
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 195,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "a718f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 167,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "dfb2f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 167,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "19c41",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 163,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "b05ee",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 155,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "14efd",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 3
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 147,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "d1ff1",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 153,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6d8e5",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 161,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "5118f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 8
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 163,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "2fb9c",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 153,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "57cbf",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 153,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6a80e",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 156,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6ab42",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 162,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "81a86",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 2
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 163,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 1
+  }
+ },
+ {
+  "id": "464bd",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 157,
+   "invert": false,
+   "verdict": "ok",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6427d",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 144,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "6682f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 131,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "8a2e2",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 1
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 138,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 1
+  }
+ },
+ {
+  "id": "14e53",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 15
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 188,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "a39a6",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène face",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 7
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 120,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 7
+  }
+ },
+ {
+  "id": "16a0f",
+  "dessin_du_pilote": "faux",
+  "prise_de_vue": "scène biais",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "colour_conflict"
+   ],
+   "metal_separe": 13
+  },
+  "proposee": {
+   "reading": "red_green",
+   "threshold": 147,
+   "invert": true,
+   "verdict": "blocked",
+   "lecture_incertaine": [
+    "close_levels"
+   ],
+   "metal_separe": 19
+  }
+ },
+ {
+  "id": "3bc94",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 133,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "24a1f",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 132,
+   "invert": false,
+   "verdict": "blocked",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ },
+ {
+  "id": "91823",
+  "dessin_du_pilote": "fidèle",
+  "prise_de_vue": "plat",
+  "seuil_128": {
+   "threshold": 128,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  },
+  "proposee": {
+   "reading": "light",
+   "threshold": 115,
+   "invert": false,
+   "verdict": "review",
+   "lecture_incertaine": null,
+   "metal_separe": 0
+  }
+ }
+]

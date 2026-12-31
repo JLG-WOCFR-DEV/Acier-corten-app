@@ -2,7 +2,7 @@ import type { ViewData } from '../plateGeometry';
 import { lazy, Suspense, useState } from 'react';
 import { openDialog as open } from '../services/desktopService';
 
-import type { SharedCamera } from '../Plate3D';
+import type { SharedCamera, SharedView } from '../Plate3D';
 import { defaultThicknesses, variantMetric, thicknessErrors, comparisonMatches } from '../variantForm';
 import {
   curveSeries,
@@ -20,6 +20,7 @@ import View3DBoundary from '../View3DBoundary';
 import { studiesForPanel } from '../sessionState';
 
 const Plate3D = lazy(() => import('../Plate3D'));
+const MechanicalSolutionsPanel = lazy(() => import('../MechanicalSolutionsPanel'));
 type Data = Record<string, any>;
 const number = (v: unknown, digits = 4) =>
   typeof v === 'number' && Number.isFinite(v)
@@ -226,6 +227,7 @@ export default function VariantsView({
     [amplification, setAmplification] = useState(0),
     [field, setField] = useState('stress'),
     [camera, setCamera] = useState<SharedCamera | null>(null),
+    [sharedView, setSharedView] = useState<SharedView>({}),
     [notice, setNotice] = useState(''),
     [contents, setContents] = useState<'light' | 'complete'>('light');
   const [sortKey, setSortKey] = useState<SortKey>('stored'),
@@ -292,6 +294,7 @@ export default function VariantsView({
       setAmplification(0);
       setField('stress');
       setCamera(null);
+      setSharedView({});
     }
   }
   async function exportStudy() {
@@ -345,6 +348,9 @@ export default function VariantsView({
             un lot. Les réglages non enregistrés ne sont jamais envoyés au calcul.
           </p>
         )}
+        <Suspense fallback={null}>
+          <MechanicalSolutionsPanel path={path} panel={panel} native={native} busy={busy} perform={perform} />
+        </Suspense>
         {thicknesses.map((value, index) => (
           <label className="field" key={index}>
             <span>Épaisseur {index + 1}</span>
@@ -734,6 +740,8 @@ export default function VariantsView({
                                 fieldValue={field}
                                 onField={setField}
                                 camera={camera}
+                                shared={sharedView}
+                                onShared={(change) => setSharedView((current) => ({ ...current, ...change }))}
                                 onCamera={(pose) => publish(position === 0 ? 'A' : 'B', pose)}
                                 yieldComparison={comparison.yield_comparison_allowed}
                               />

@@ -1,6 +1,11 @@
 import { FrozenPiecesReferences } from './frozenPieces.ts';
 import { WorkshopExportRecords, WorkshopExports } from './workshopExports.ts';
-import { TransmissionDeclarations, WorkshopDelivery } from './workshopDelivery.ts';
+import {
+  TransmissionDeclarations,
+  WorkshopDelivery,
+  SupplierResponseRecords,
+  SupplierResponses,
+} from './workshopDelivery.ts';
 import { Schema } from 'effect';
 import { ReviewPeople, ReviewPeopleState, ReviewAction } from './reviewPeople.ts';
 import {
@@ -26,10 +31,19 @@ import {
   text,
   numerical,
 } from './primitives.ts';
-import { Bridge, PanelReport, PatternParameters, RemoveHole, Thicken } from './geometry.ts';
+import {
+  AiRetouchArchiveCheck,
+  Bridge,
+  CompositionParameters,
+  PanelReport,
+  PatternParameters,
+  RemoveHole,
+  Thicken,
+  PrivacyMeasurement,
+} from './geometry.ts';
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
-import { ImportFraming } from './framing.ts';
+import { ImportFraming, Straightening } from './framing.ts';
 import { ReviewJournalBinding } from './reviewJournal.ts';
 import { CuttingReview, CuttingReviewRecord } from './cuttingReview.ts';
 import { DossierInputs, DossierInputState } from './dossierInputs.ts';
@@ -53,6 +67,7 @@ export const RecipeStep = Schema.Union([
   record({ ...stepFields, type: Schema.Literal('thicken'), panel, parameters: Thicken }),
   record({ ...stepFields, type: Schema.Literal('remove_hole'), panel, parameters: RemoveHole }),
   record({ ...stepFields, type: Schema.Literal('pattern'), panel, parameters: PatternParameters }),
+  record({ ...stepFields, type: Schema.Literal('composition'), panel, parameters: CompositionParameters }),
 ]);
 export const Recipe = Schema.Union([
   record({ id: text, status: Schema.Literals(['missing', 'future', 'unreadable']), reason: text }),
@@ -206,6 +221,7 @@ export const Source = record({
   ),
   sha256,
   original_name: text.check(Schema.makeFilter((value) => !/[\\/]/.test(value))),
+  straightening: optional(Straightening),
   catalog: optional(
     nullable(
       record({
@@ -227,6 +243,7 @@ export const ProjectFile = record({
   frozen_pieces: optional(FrozenPiecesReferences),
   workshop_exports: optional(WorkshopExportRecords),
   workshop_transmissions: optional(TransmissionDeclarations),
+  supplier_responses: optional(SupplierResponseRecords),
   cutting_review_history: optional(Schema.Array(CuttingReviewRecord).check(Schema.isMaxLength(256))),
   review_journal: optional(ReviewJournalBinding),
   schema_version: Schema.Literal(1),
@@ -262,7 +279,8 @@ export const ProjectFile = record({
     (value) =>
       !value.import_framing ||
       (value.source_versions ?? [value.source]).some(
-        (source) => source.sha256 === value.import_framing?.source_sha256 && /\.(png|jpe?g|svg)$/i.test(source.path),
+        (source) =>
+          source.sha256 === value.import_framing?.source_sha256 && /\.(png|jpe?g|webp|svg)$/i.test(source.path),
       ),
   ),
 );
@@ -286,8 +304,76 @@ export const JournalRecovery = record({
   can_current: Schema.Boolean,
   can_previous: Schema.Boolean,
 });
+export const decisionQuestionIds = [
+  'drawing_fidelity',
+  'usage_fit',
+  'cutting_readiness',
+  'installed_behavior',
+  'supplier_acceptance',
+] as const;
+export const decisionStatuses = ['ready', 'review', 'missing', 'blocked'] as const;
+export const DecisionQuestion = record({
+  id: Schema.Literals(decisionQuestionIds),
+  question: text,
+  status: Schema.Literals(decisionStatuses),
+  status_label: text,
+  summary: text,
+  missing_proof: nullable(text),
+  evidence: Schema.Array(Schema.String),
+  next_action: nullable(text),
+});
+export const DecisionSheet = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('project_decision_sheet'),
+  no_average_score: Schema.Literal(true),
+  revision_id: nullable(text),
+  dirty: Schema.Boolean,
+  overall_status: Schema.Literals(decisionStatuses),
+  overall_label: text,
+  counts: record({
+    ready: natural,
+    review: natural,
+    missing: natural,
+    blocked: natural,
+  }),
+  technical_verdict: nullable(
+    record({
+      schema_version: Schema.Literal(1),
+      status: Schema.Literals(['ok', 'review', 'blocked']),
+      label: text,
+      source: Schema.Literals(['confirmed', 'declared', 'default']),
+      criteria: Schema.Array(
+        record({
+          criterion: text,
+          label: text,
+          status: Schema.Literals(['ok', 'review', 'blocked']),
+          status_label: text,
+          source: Schema.Literals(['confirmed', 'declared', 'default']),
+          source_text: text,
+          panels: Schema.Array(panel),
+        }),
+      ),
+    }),
+  ),
+  questions: Schema.Array(DecisionQuestion).check(
+    Schema.makeFilter(
+      (rows) => rows.length === decisionQuestionIds.length && rows.every((row, i) => row.id === decisionQuestionIds[i]),
+    ),
+  ),
+}).check(
+  Schema.makeFilter((sheet) => {
+    const worst = sheet.questions.reduce(
+      (acc, q) => (decisionStatuses.indexOf(q.status) > decisionStatuses.indexOf(acc) ? q.status : acc),
+      'ready' as (typeof decisionStatuses)[number],
+    );
+    return sheet.overall_status === worst;
+  }),
+);
 export const ProjectSnapshot = record({
+  decision_sheet: optional(DecisionSheet),
+  privacy_measurement: optional(PrivacyMeasurement),
   workshop_delivery: optional(WorkshopDelivery),
+  supplier_responses: optional(SupplierResponses),
   workshop_exports: optional(WorkshopExports),
   review_people: optional(ReviewPeopleState),
   dossier_choices: optional(DossierChoicesState),
@@ -295,6 +381,7 @@ export const ProjectSnapshot = record({
   path: text,
   project: ProjectFile,
   import_history_state: optional(Schema.Struct({ can_undo: Schema.Boolean, can_redo: Schema.Boolean })),
+  ai_retouch_archives: optional(Schema.Array(AiRetouchArchiveCheck)),
   panels: Schema.Array(PanelReport),
   runs: Schema.Array(Run),
   variant_studies: optional(Schema.Array(VariantStudy)),
@@ -316,8 +403,13 @@ export const ProjectSnapshot = record({
   ),
   pending_save: optional(nullable(Schema.String)),
   settings_base_sha256: optional(sha256),
+  solid_reserves: optional(
+    record({ border_mm: finite, zones: Schema.Array(Schema.Tuple([finite, finite, finite, finite])) }),
+  ),
+  image_retrace: optional(record({ image_sha256: sha256, corrections: natural })),
   settings_drafts: optional(Schema.Array(SettingsDraft)),
   original_image: optional(text),
+  source_image: optional(text),
   source_import: optional(SourceImportSnapshot),
   input_metadata: optional(SourceMetadata),
 }).check(
@@ -439,7 +531,8 @@ export const ProjectSnapshot = record({
       if (
         conversion?.operation !== 'vectorization' ||
         conversion.threshold !== project.raster.threshold ||
-        conversion.source_black_is_metal === project.raster.invert
+        conversion.source_black_is_metal === project.raster.invert ||
+        (('reading' in conversion && conversion.reading) || 'light') !== (project.raster.reading ?? 'light')
       )
         return false;
     }
@@ -473,6 +566,7 @@ export const CreationRecovery = record({
     'new_project_from_trial',
     'new_project_from_preset',
     'restore_project',
+    'create_project_from_composition',
     'create_motif_draft',
     'create_generated_svg_draft',
     'duplicate_project',
@@ -523,6 +617,8 @@ export const DraftList = record({
           source_name: text,
           source_sha256: sha256,
           origin_name: nullable(Schema.String),
+          catalog_id: nullable(text),
+          open_area_percent: nullable(nonnegative),
           revision: nullable(text),
           dirty: Schema.Boolean,
           settings: SettingsInput,
@@ -535,3 +631,19 @@ export const DraftList = record({
     ]),
   ),
 });
+
+/** Cut drawings of the last analysis: `revision` is null and `panels` empty when nothing has been analysed. */
+export const ProjectDrawing = record({
+  path: text,
+  revision: nullable(text),
+  current: Schema.Boolean,
+  panel_width_mm: nullable(positive),
+  panel_height_mm: nullable(positive),
+  panels: Schema.Array(text).check(Schema.isMaxLength(3)),
+}).check(
+  Schema.makeFilter(
+    (value) =>
+      (value.revision !== null) === value.panels.length > 0 &&
+      (value.revision !== null) === (value.panel_width_mm !== null && value.panel_height_mm !== null),
+  ),
+);

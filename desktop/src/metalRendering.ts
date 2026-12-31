@@ -18,6 +18,7 @@ import {
   mixRgb,
   noise,
   normalBytes,
+  releasePixels,
   writeRgb,
   type Rgb,
 } from './view3d/procedural.ts';
@@ -145,7 +146,15 @@ export const MACRO_VARIATION: Record<MaterialPreset['finish'], number> = {
   paint: 0.03,
 };
 const MACRO_GLSL = `uniform float macroTile, macroAmount, macroHue;
-float macroHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Integers, so neighbouring cells agree exactly on their common corner. A sine times a large number does not: its
+// rounding differs between two spellings of the same corner, which cut straight lines across the finish.
+float macroHash(vec2 p) {
+  uvec2 q = uvec2(ivec2(p));
+  uint h = q.x * 0x9E3779B1u ^ q.y * 0x85EBCA77u;
+  h = (h ^ (h >> 15)) * 0x2C1B3C6Du;
+  h = (h ^ (h >> 12)) * 0x297A2D39u;
+  return float((h ^ (h >> 15)) >> 8) / 16777216.0;
+}
 float macroNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -160,10 +169,10 @@ vec2 noTileA, noTileB, noTileDx, noTileDy;
 float noTileBlend;
 void noTileSetup(vec2 uv) {
   if (noTileEnabled < 0.5) return;
-  float l = macroNoise(uv * 1.1) * 5.0, i = floor(l);
+  float l = macroNoise(uv * 1.1) * 4.0, i = floor(l);
   noTileA = sin(vec2(3.0, 7.0) * i);
   noTileB = sin(vec2(3.0, 7.0) * (i + 1.0));
-  noTileBlend = smoothstep(0.35, 0.65, fract(l));
+  noTileBlend = smoothstep(0.42, 0.58, fract(l));
   noTileDx = dFdx(uv);
   noTileDy = dFdy(uv);
 }
@@ -228,6 +237,29 @@ roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmoun
   };
   // The amounts and noTileEnabled are uniforms of each material: every finish and quality mode shares one compiled program.
   face.customProgramCacheKey = () => 'macro-notile';
+}
+/** Width of the drawn arris, at most: the light a real cut edge catches where it meets the face. */
+export const ARRIS_MM = 0.4;
+/** Visual arris on the cut edges: near each face the normal turns towards it, so a coated or rusted edge no longer
+ * melts into a face of the same colour. Shading only: no vertex moves and no dimension changes. It fades out once
+ * thinner than a pixel. `halfThickness` 0 draws none. */
+function applyArris(edge: THREE.MeshStandardMaterial, halfThickness: { value: number }) {
+  edge.onBeforeCompile = (shader) => {
+    shader.uniforms.halfThickness = halfThickness;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform float halfThickness;\nuniform mat3 normalMatrix;`)
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+// The edge maps repeat every ${EDGE_TILE_MM} mm: v is the height through the thickness.
+float arrisZ = vMapUv.y * ${EDGE_TILE_MM}.0, arrisWidth = min(${ARRIS_MM}, halfThickness * 0.3);
+if (halfThickness > 0.0) {
+  float arris = smoothstep(halfThickness - arrisWidth, halfThickness, abs(arrisZ)) * clamp(arrisWidth / max(fwidth(arrisZ), 1e-4), 0.0, 1.0);
+  normal = normalize(normal + normalize(normalMatrix * vec3(0.0, 0.0, sign(arrisZ))) * arris);
+}`,
+      );
+  };
+  edge.customProgramCacheKey = () => 'arris';
 }
 function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: number, oxide?: Rgb | null) {
   const color = new Uint8Array(size * size * 4),
@@ -327,7 +359,10 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
-  let disposed = false;
+  const arris = { value: 0 };
+  applyArris(edge, arris);
+  let disposed = false,
+    photographs: THREE.DataTexture[] = [];
   // The procedural maps draw at once, and stay when the scans cannot load (tests, missing files). The scan
   // code loads on demand: the bending view and the first frame do not wait for it.
   const scanned: Promise<boolean> =
@@ -343,7 +378,12 @@ export function createMetalMaterials(
                 normal: texture(out.normal, out.size),
                 ...edges,
               };
-            for (const map of [next.color, next.orm, next.normal]) map.anisotropy = Math.min(8, maxAnisotropy);
+            photographs = [next.color, next.orm, next.normal];
+            for (const map of photographs) {
+              map.anisotropy = Math.min(8, maxAnisotropy);
+              // Composed for this finish alone, unlike the procedural maps, which stay in their cache.
+              map.onUpdate = () => releasePixels(map);
+            }
             for (const map of [next.edgeColor, next.edgeOrm]) map.anisotropy = Math.min(4, maxAnisotropy);
             Object.values(maps).forEach((map) => map.dispose());
             Object.assign(maps, next);
@@ -366,6 +406,8 @@ export function createMetalMaterials(
     edge,
     maps,
     tileMm: preset.tileMm,
+    /** Half the plate's thickness in millimetres, which places the visual arris. */
+    arris,
     /** Resolves true once the photographic maps are shown. */
     scanned,
     setNoTile: (enabled: boolean) => {
@@ -376,15 +418,28 @@ export function createMetalMaterials(
       face.dispose();
       edge.dispose();
       Object.values(maps).forEach((map) => map.dispose());
+      photographs.forEach(releasePixels);
     },
   };
 }
 export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THREE.BufferGeometry {
   if (!Number.isFinite(tileMm) || tileMm <= 0) throw Error('Échelle de texture invalide.');
   const position = geometry.getAttribute('physical') ?? geometry.getAttribute('position'),
-    normal = geometry.getAttribute('normal'),
-    uv = new Float32Array(position.count * 2),
-    tangents = new Float32Array(position.count * 4);
+    normal = geometry.getAttribute('normal');
+  // Rewritten in place when the tile changes: three frees an attribute's GPU buffer only with its geometry, so a
+  // replaced attribute would stay on the graphics card.
+  const attribute = (name: string, size: number) => {
+    const existing = geometry.getAttribute(name);
+    if (existing instanceof THREE.BufferAttribute && existing.array.length === position.count * size) {
+      existing.needsUpdate = true;
+      return existing.array;
+    }
+    const array = new Float32Array(position.count * size);
+    geometry.setAttribute(name, new THREE.BufferAttribute(array, size));
+    return array;
+  };
+  const uv = attribute('uv', 2),
+    tangents = attribute('tangent', 4);
   // Reused vectors: dense plates have hundreds of thousands of vertices.
   const face = geometry.hasAttribute('faceSign'),
     n = new THREE.Vector3(),
@@ -413,12 +468,10 @@ export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THR
     tangents[i * 4 + 2] = tangent.z;
     tangents[i * 4 + 3] = sign || 1;
   }
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geometry.setAttribute('tangent', new THREE.BufferAttribute(tangents, 4));
   return geometry;
 }
-/** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Garden
- * scenes restore `scene.userData.studioEnvironment` when they leave, whichever of the two it is by then. */
+/** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Photographed
+ * places restore `scene.userData.studioEnvironment` when they leave, whichever of the two it is by then. */
 export function createStudioEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, onChange?: () => void) {
   const room = new RoomEnvironment(),
     generator = new THREE.PMREMGenerator(renderer),

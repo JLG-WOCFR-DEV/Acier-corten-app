@@ -32,8 +32,9 @@ export const months = [
 ] as const;
 /** Month 1–12 (the 21st), local apparent solar hour, panel facing and latitude in degrees north. */
 export type SunSetting = { month: number; hour: number; facing: Facing; latitude: number };
-// Late afternoon in June, south-facing, at the latitude of Brittany: the shadow falls in front and to the side.
-export const defaultSun: SunSetting = { month: 6, hour: 16, facing: 'S', latitude: 48 };
+// Morning in June, south-east-facing, at the latitude of Brittany: the face is lit, the motif's shadow falls behind on
+// the left, and the sun stands on the same side as in the photographed garden, whose trees keep their own shadows.
+export const defaultSun: SunSetting = { month: 6, hour: 8, facing: 'SE', latitude: 48 };
 export const HOURS = { min: 4, max: 20, step: 0.5 };
 export const LATITUDES = { min: 35, max: 60 };
 
@@ -88,6 +89,14 @@ export function sunDirection(position: { elevation: number; azimuth: number }, f
     relative = (position.azimuth - front) * RAD;
   return new THREE.Vector3(-Math.cos(h) * Math.sin(relative), Math.sin(h), Math.cos(h) * Math.cos(relative));
 }
+/** The front face's side of the light: lit from the front, along the face (within 15°), or from behind. */
+export function sunSide(position: { elevation: number; azimuth: number }, facing: Facing) {
+  const toFace = sunDirection(position, facing).z;
+  return Math.abs(toFace) < Math.sin(15 * RAD) ? 'along' : toFace > 0 ? 'front' : 'behind';
+}
+/** The facing that puts the sun behind the panel, against the light. */
+export const backlitFacing = (azimuth: number): Facing => facings[(Math.round(azimuth / 45) + 4) % 8].id;
+const sides = { front: 'face avant éclairée', along: 'lumière rasante sur la face', behind: 'contre-jour' };
 /** Warmer and dimmer near the horizon, as the light crosses more atmosphere. Indicative. */
 export function sunlight(elevation: number) {
   const low = THREE.MathUtils.smoothstep(elevation, 2, 18);
@@ -95,6 +104,13 @@ export function sunlight(elevation: number) {
     color: new THREE.Color('#ffb070').lerp(new THREE.Color('#fff0d8'), low),
     scale: elevation <= 0 ? 0 : 0.35 + 0.65 * low,
   };
+}
+/** What is left of a photographed place's daylight at this height of the sun, per channel: all of it by day, warm
+ * and dimmer near the horizon, blue once the sun has set. Never dark: the panel stays readable. Indicative. */
+export function skylight(elevation: number) {
+  return new THREE.Color(0.13, 0.17, 0.27)
+    .lerp(new THREE.Color(0.62, 0.5, 0.44), THREE.MathUtils.smoothstep(elevation, -8, 4))
+    .lerp(new THREE.Color(1, 1, 1), THREE.MathUtils.smoothstep(elevation, 0, 20));
 }
 /** Longest shadow drawn, in spans of the scene: near the horizon the shadow runs off towards infinity. */
 const MAX_REACH = 8;
@@ -136,13 +152,15 @@ export function shadowFrame(direction: THREE.Vector3, box: THREE.Box3, floorY: n
 }
 
 export const hourLabel = (hour: number) => `${Math.floor(hour)} h${hour % 1 ? ' 30' : ''}`;
-/** One line for captures and the panel: the setting, then where the sun stands. */
+/** Where the sun stands, and which way it lights the panel. */
+export function sunState(setting: SunSetting) {
+  const position = sunPosition(setting);
+  return position.elevation > 0
+    ? `hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°, ${sides[sunSide(position, setting.facing)]}`
+    : 'sous l’horizon, ciel seul';
+}
+/** One line for captures: the setting, then the sun's state. */
 export function sunCaption(setting: SunSetting) {
-  const position = sunPosition(setting),
-    facing = facings.find((f) => f.id === setting.facing)!.label.toLowerCase();
-  const where =
-    position.elevation > 0
-      ? `hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°`
-      : 'sous l’horizon, ciel seul';
-  return `Soleil indicatif : 21 ${months[setting.month - 1]}, ${hourLabel(setting.hour)} solaire, face avant vers ${facing}, latitude ${setting.latitude}° N · ${where}`;
+  const facing = facings.find((f) => f.id === setting.facing)!.label.toLowerCase();
+  return `Soleil indicatif : 21 ${months[setting.month - 1]}, ${hourLabel(setting.hour)} solaire, face avant vers ${facing}, latitude ${setting.latitude}° N · ${sunState(setting)}`;
 }

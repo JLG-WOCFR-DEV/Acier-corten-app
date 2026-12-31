@@ -15,6 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 import reportlab
 from shapely import wkt, affinity
 from . import frozen_pieces as frozen
+from .dossier_findings import EDITION
 from .geometry import polygons
 from .model import InputError
 from .mechanical_case import file_digest
@@ -117,7 +118,7 @@ def _view(c, geometry, settings, x0, reverse, denominator):
     _dimension(c, x - 5.5, y, x - 5.5, y + h, number(height) + " mm", True)
 
 
-def render(stream, files, manifest):
+def render(stream, files, manifest, edition=EDITION):
     inputs = json.loads(files["inputs.json"])
     reviews = json.loads(files["reviews.json"])
     settings = inputs["settings"]
@@ -128,7 +129,8 @@ def render(stream, files, manifest):
     c = canvas.Canvas(stream, pagesize=PAGE_SIZE, invariant=1, pageCompression=1)
     c.setTitle("Plans cotés - " + revision)
     c.setAuthor("Acier Corten")
-    c.setSubject("Pièces gelées - " + hashlib.sha256(frozen.encoded(manifest)).hexdigest())
+    approved = "approuvées" if edition >= 3 else "gelées"
+    c.setSubject(f"Pièces {approved} - " + hashlib.sha256(frozen.encoded(manifest)).hexdigest())
     denominators = []
     for piece in pieces:
         index = piece["panel"]
@@ -162,7 +164,7 @@ def render(stream, files, manifest):
             18,
             "Pliage prévu : voir la fiche dédiée. Une vue 3D ne constitue pas un développé."
             if bending
-            else "Vues à plat des pièces gelées. Une vue 3D ne constitue pas un développé de pliage.",
+            else f"Vues à plat des pièces {approved}. Une vue 3D ne constitue pas un développé de pliage.",
             9,
         )
         _text(c, 15, 10, "Plan pour revue - autorisation de fabrication à obtenir.", 9)
@@ -174,12 +176,12 @@ def render(stream, files, manifest):
 
 def export(directory, expected_manifest, destination):
     if not isinstance(expected_manifest, str) or len(expected_manifest) != 64:
-        raise InputError("Empreinte de pièces gelées requise.", code="review_context")
+        raise InputError("Empreinte de pièces approuvées requise.", code="review_context")
     inspected = frozen.inspect(directory, expected_manifest)
     directory = Path(directory).resolve()
     raw = frozen._read(frozen._path(directory, "manifest.json"))
     if hashlib.sha256(raw).hexdigest() != expected_manifest:
-        raise InputError("Les pièces gelées ont changé.", code="review_context_conflict")
+        raise InputError("Les pièces approuvées ont changé.", code="review_context_conflict")
     manifest = json.loads(raw)
     files = {}
     for name in ["inputs.json", "reviews.json"] + [
@@ -199,7 +201,7 @@ def export(directory, expected_manifest, destination):
     if target.suffix.lower() != ".pdf":
         raise InputError("Destination PDF requise.")
     if target.is_relative_to(directory):
-        raise InputError("Enregistrez le plan hors des pièces gelées.")
+        raise InputError("Enregistrez le plan hors des pièces approuvées.")
     if target.exists():
         raise InputError("Destination déjà présente ; aucun fichier remplacé.")
     if not target.parent.is_dir():

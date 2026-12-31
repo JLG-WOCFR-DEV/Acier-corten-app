@@ -1,0 +1,467 @@
+{
+  "date": "2026-12-02",
+  "provider": "ChatGPT Image · outil intégré",
+  "python": "3.14.8",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "assets": {
+    "annotated.png": {
+      "pixels": [
+        533,
+        533
+      ],
+      "sha256": "286d1186cf6ac4f7aa6a360b6b5b1df1da49b6582c26f1397c8303f149ad9341"
+    },
+    "avec-gabarit.png": {
+      "pixels": [
+        1254,
+        1254
+      ],
+      "sha256": "757343a1fd76d4e8501e1c8e25768bd3a9239761f6d759d04325dba2825e2fad"
+    },
+    "drawing.png": {
+      "pixels": [
+        533,
+        533
+      ],
+      "sha256": "3daf4c36a6e88c4887ed2fd061c9847c9ea76312c2e0b2bb859413f76fedd3f8"
+    },
+    "gabarit.png": {
+      "pixels": [
+        533,
+        533
+      ],
+      "sha256": "a984a53d05977df992d7513db88a91d41c5a8712ae5ccb07722da0dd1cb30ad6"
+    },
+    "mask.png": {
+      "pixels": [
+        533,
+        533
+      ],
+      "sha256": "23807e353959d8193bcbc6e441a2d19557a9efdb3c96a261ffa3490b554d7adc"
+    },
+    "retouche-cotee.png": {
+      "pixels": [
+        1254,
+        1254
+      ],
+      "sha256": "77daf79ea8b92d8e17538d40db31d87d051b30335d0dd5fdfe1d593a595e8928"
+    },
+    "retouche.png": {
+      "pixels": [
+        1254,
+        1254
+      ],
+      "sha256": "0fa4427e64cf4bc68b890b92687a0c82f648e7327833d224d39566a48ad356a8"
+    },
+    "sans-gabarit.png": {
+      "pixels": [
+        1254,
+        1254
+      ],
+      "sha256": "cb170603b4056686cd3cd44d44238b5986b769f7b9acf2b45822e29b4595ac66"
+    }
+  },
+  "target_finding": {
+    "number": 64,
+    "finding": {
+      "code": "PROTECTED_ZONE_CUT",
+      "severity": "error",
+      "message": "Une zone de métal réservée est entamée.",
+      "evidence": {
+        "required_zone_mm": [
+          356,
+          340,
+          32,
+          28
+        ],
+        "missing_metal_mm2": 98.59674559415052
+      },
+      "position_mm": [
+        356.470494418,
+        355.452950558
+      ]
+    },
+    "bounds": [
+      356,
+      340,
+      388,
+      368
+    ],
+    "x": 356.470494418,
+    "y": 355.452950558,
+    "restoreReserved": true
+  },
+  "drawings": {
+    "sans-gabarit": {
+      "svg_sha256": "d5375ad00dc5872b40163648370cc5201857f715fb97c64ca1d9f0575d02b915",
+      "image_mask": {
+        "black_is_metal": true,
+        "local_attachments": false,
+        "local_attachments_requested": false,
+        "original_sha256": "cb170603b4056686cd3cd44d44238b5986b769f7b9acf2b45822e29b4595ac66",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "placement": {
+          "aspect_mismatch_percent": 0.0,
+          "mode": "exact",
+          "scale_mm_per_px": [
+            0.3189792663476874,
+            0.3189792663476874
+          ]
+        },
+        "target_percent": 50,
+        "threshold": 129,
+        "tolerance_points": 5,
+        "traced_pixels": [
+          1254,
+          1254
+        ],
+        "vectorization": {
+          "changed_area_percent_of_mask": 0.325,
+          "inset_px": 0.01,
+          "method": "pixel_runs",
+          "simplification_px": 0.85,
+          "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+        }
+      },
+      "status": "rejected",
+      "findings_by_code": {
+        "BORDER_INTERRUPTED": 1,
+        "CLOSE_CUTS": 11,
+        "CUTOUT_NECK": 3,
+        "CUTOUT_TIP": 19,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 6,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "PROTECTED_ZONE_CUT": 2,
+        "THIN_METAL": 26
+      },
+      "findings_by_severity": {
+        "error": 8,
+        "warning": 65
+      },
+      "findings_count": 73,
+      "metal_components": 7,
+      "open_area_percent": 59.90904523741361,
+      "mass_kg": 1.5106271754542553,
+      "total_cut_mm": 10872.218570312409,
+      "peak_cut_density_m_per_m2": 96.36447597291956,
+      "cut_density_threshold_m_per_m2": 60.0,
+      "missing_frame_mm2": 5910.8725153373525,
+      "missing_protected_zones_mm2": [
+        4.454695528724727,
+        245.05111201353662
+      ]
+    },
+    "avec-gabarit": {
+      "svg_sha256": "4d0edf7a96a81c87038f259b9f1ef2ecfc32de1fd3a4c4cc5a399b6c115494bb",
+      "image_mask": {
+        "black_is_metal": true,
+        "local_attachments": false,
+        "local_attachments_requested": false,
+        "original_sha256": "757343a1fd76d4e8501e1c8e25768bd3a9239761f6d759d04325dba2825e2fad",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "placement": {
+          "aspect_mismatch_percent": 0.0,
+          "mode": "exact",
+          "scale_mm_per_px": [
+            0.3189792663476874,
+            0.3189792663476874
+          ]
+        },
+        "target_percent": 50,
+        "threshold": 128,
+        "tolerance_points": 5,
+        "traced_pixels": [
+          1254,
+          1254
+        ],
+        "vectorization": {
+          "changed_area_percent_of_mask": 0.336,
+          "inset_px": 0.01,
+          "method": "pixel_runs",
+          "simplification_px": 0.85,
+          "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+        }
+      },
+      "status": "rejected",
+      "findings_by_code": {
+        "BORDER_INTERRUPTED": 1,
+        "CLOSE_CUTS": 5,
+        "CUTOUT_NECK": 3,
+        "CUTOUT_TIP": 13,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 7,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "PROTECTED_ZONE_CUT": 2,
+        "THIN_METAL": 29
+      },
+      "findings_by_severity": {
+        "error": 9,
+        "warning": 56
+      },
+      "findings_count": 65,
+      "metal_components": 8,
+      "open_area_percent": 62.19245082446767,
+      "mass_kg": 1.424588452934058,
+      "total_cut_mm": 10756.627017482397,
+      "peak_cut_density_m_per_m2": 83.85933714358808,
+      "cut_density_threshold_m_per_m2": 60.0,
+      "missing_frame_mm2": 2357.361593591054,
+      "missing_protected_zones_mm2": [
+        11.238546555424392,
+        98.59674559415052
+      ]
+    },
+    "drawing": {
+      "svg_sha256": "04ffbdfb49b250c082f2205bc9dceffc3e211247523f289ec701d75f2c50e308",
+      "image_mask": {
+        "black_is_metal": true,
+        "local_attachments": false,
+        "local_attachments_requested": false,
+        "original_sha256": "3daf4c36a6e88c4887ed2fd061c9847c9ea76312c2e0b2bb859413f76fedd3f8",
+        "pixels": [
+          533,
+          533
+        ],
+        "placement": {
+          "aspect_mismatch_percent": 0.0,
+          "mode": "exact",
+          "scale_mm_per_px": [
+            0.7504690431519699,
+            0.7504690431519699
+          ]
+        },
+        "target_percent": 50,
+        "threshold": 128,
+        "tolerance_points": 5,
+        "traced_pixels": [
+          533,
+          533
+        ],
+        "vectorization": {
+          "changed_area_percent_of_mask": 0.772,
+          "inset_px": 0.01,
+          "method": "pixel_runs",
+          "simplification_px": 0.85,
+          "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+        }
+      },
+      "status": "rejected",
+      "findings_by_code": {
+        "BORDER_INTERRUPTED": 1,
+        "CLOSE_CUTS": 5,
+        "CUTOUT_NECK": 2,
+        "CUTOUT_TIP": 7,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 17,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "PROTECTED_ZONE_CUT": 2,
+        "THIN_METAL": 25
+      },
+      "findings_by_severity": {
+        "error": 19,
+        "warning": 45
+      },
+      "findings_count": 64,
+      "metal_components": 18,
+      "open_area_percent": 62.2951846074852,
+      "mass_kg": 1.420717443989958,
+      "total_cut_mm": 10659.001912563785,
+      "peak_cut_density_m_per_m2": 82.55886114473931,
+      "cut_density_threshold_m_per_m2": 60.0,
+      "missing_frame_mm2": 2492.314100517515,
+      "missing_protected_zones_mm2": [
+        8.662524779285707,
+        108.06100905932459
+      ]
+    },
+    "retouche": {
+      "svg_sha256": "423c5891f924eb83245b2654bad5c0250505124316f93933124acf7381a8c82c",
+      "image_mask": {
+        "black_is_metal": true,
+        "local_attachments": false,
+        "local_attachments_requested": false,
+        "original_sha256": "0fa4427e64cf4bc68b890b92687a0c82f648e7327833d224d39566a48ad356a8",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "placement": {
+          "aspect_mismatch_percent": 0.0,
+          "mode": "exact",
+          "scale_mm_per_px": [
+            0.3189792663476874,
+            0.3189792663476874
+          ]
+        },
+        "target_percent": 50,
+        "threshold": 127,
+        "tolerance_points": 5,
+        "traced_pixels": [
+          1254,
+          1254
+        ],
+        "vectorization": {
+          "changed_area_percent_of_mask": 0.324,
+          "inset_px": 0.01,
+          "method": "pixel_runs",
+          "simplification_px": 0.85,
+          "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+        }
+      },
+      "status": "rejected",
+      "findings_by_code": {
+        "BORDER_INTERRUPTED": 1,
+        "CLOSE_CUTS": 5,
+        "CUTOUT_NECK": 5,
+        "CUTOUT_TIP": 16,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 5,
+        "EROSION_DISCONNECTION": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "PROTECTED_ZONE_CUT": 2,
+        "THIN_METAL": 28
+      },
+      "findings_by_severity": {
+        "error": 7,
+        "warning": 59
+      },
+      "findings_count": 66,
+      "metal_components": 6,
+      "open_area_percent": 62.280226109357905,
+      "mass_kg": 1.4212810801993943,
+      "total_cut_mm": 10681.263628349068,
+      "peak_cut_density_m_per_m2": 83.71616462665891,
+      "cut_density_threshold_m_per_m2": 60.0,
+      "missing_frame_mm2": 2364.926238227864,
+      "missing_protected_zones_mm2": [
+        11.17831550793608,
+        722.9984051080005
+      ]
+    },
+    "retouche-cotee": {
+      "svg_sha256": "5f004ae46d5078ca1102c722382ac7cdaa5cc016a3822a4423b1a08c75d81dd5",
+      "image_mask": {
+        "black_is_metal": true,
+        "local_attachments": false,
+        "local_attachments_requested": false,
+        "original_sha256": "77daf79ea8b92d8e17538d40db31d87d051b30335d0dd5fdfe1d593a595e8928",
+        "pixels": [
+          1254,
+          1254
+        ],
+        "placement": {
+          "aspect_mismatch_percent": 0.0,
+          "mode": "exact",
+          "scale_mm_per_px": [
+            0.3189792663476874,
+            0.3189792663476874
+          ]
+        },
+        "target_percent": 50,
+        "threshold": 127,
+        "tolerance_points": 5,
+        "traced_pixels": [
+          1254,
+          1254
+        ],
+        "vectorization": {
+          "changed_area_percent_of_mask": 0.327,
+          "inset_px": 0.01,
+          "method": "pixel_runs",
+          "simplification_px": 0.85,
+          "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+        }
+      },
+      "status": "rejected",
+      "findings_by_code": {
+        "BORDER_INTERRUPTED": 1,
+        "CLOSE_CUTS": 5,
+        "CUTOUT_NECK": 7,
+        "CUTOUT_TIP": 12,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 6,
+        "EROSION_DISCONNECTION": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "PROTECTED_ZONE_CUT": 2,
+        "THIN_METAL": 26
+      },
+      "findings_by_severity": {
+        "error": 8,
+        "warning": 55
+      },
+      "findings_count": 63,
+      "metal_components": 7,
+      "open_area_percent": 62.61684270321637,
+      "mass_kg": 1.4085973669428076,
+      "total_cut_mm": 10716.85875201456,
+      "peak_cut_density_m_per_m2": 83.67463685032504,
+      "cut_density_threshold_m_per_m2": 60.0,
+      "missing_frame_mm2": 2270.069367229584,
+      "missing_protected_zones_mm2": [
+        5.461380724074145,
+        714.0669856319996
+      ]
+    }
+  },
+  "deltas": [
+    {
+      "before": "avec-gabarit",
+      "after": "drawing",
+      "changed_mm2": 1811.0027174151135,
+      "added_inside_mm2": 0.0,
+      "removed_inside_mm2": 9.464263465174188,
+      "changed_outside_percent_of_panel": 1.1259615337187092
+    },
+    {
+      "before": "avec-gabarit",
+      "after": "retouche",
+      "changed_mm2": 2225.347011902289,
+      "added_inside_mm2": 0.0,
+      "removed_inside_mm2": 624.40165951385,
+      "changed_outside_percent_of_panel": 1.000590845242772
+    },
+    {
+      "before": "avec-gabarit",
+      "after": "retouche-cotee",
+      "changed_mm2": 2278.8919972978183,
+      "added_inside_mm2": 0.8760483217278104,
+      "removed_inside_mm2": 616.3462883595769,
+      "changed_outside_percent_of_panel": 1.0385435378853194
+    },
+    {
+      "before": "drawing",
+      "after": "retouche",
+      "changed_mm2": 2855.6421715955,
+      "added_inside_mm2": 0.5197066673676767,
+      "removed_inside_mm2": 615.4571027160436,
+      "changed_outside_percent_of_panel": 1.3997908513825557
+    },
+    {
+      "before": "drawing",
+      "after": "retouche-cotee",
+      "changed_mm2": 2928.589001204682,
+      "added_inside_mm2": 1.4676675659570597,
+      "removed_inside_mm2": 607.473644138632,
+      "changed_outside_percent_of_panel": 1.449779805937557
+    }
+  ]
+}

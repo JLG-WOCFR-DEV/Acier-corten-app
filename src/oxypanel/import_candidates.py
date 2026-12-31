@@ -44,19 +44,24 @@ def _read(root, identifier, sha):
 def recheck(folder, candidate, root):
     """Recompute each panel's findings and verify both interchange formats."""
     from shapely import wkt
+    from .cli import panel_rules
     from .cutting_workflow import project_rules
     from .geometry import analyze
     from .svg import read_svg
-    from .dxf import read_dxf, compare
+    from .dxf import compare
+    from .dxf_check import proof
     settings = Settings(**candidate['settings'])
     rules = project_rules(root, settings)
-    raster = read_json(folder / "report.json").get("raster")
+    report = read_json(folder / "report.json")
+    raster = report.get("raster")
     if raster and any("source_mm_per_pixel" in panel["rules"] for panel in candidate["after_panels"]):
-        rules["source_mm_per_pixel"] = raster["mm_per_pixel"]
+        rules["source_mm_per_pixel"] = raster.get("photo_mm_per_pixel", raster["mm_per_pixel"])
+    if raster and "reading_doubt" in raster:
+        rules["image_reading"] = raster["reading_doubt"]
     for panel in candidate['after_panels']:
         base = folder / f'panel-{panel["index"]:02d}'
         geometry = wkt.loads(base.with_suffix('.wkt').read_text())
-        analysis = analyze(geometry, settings, rules)
+        analysis = analyze(geometry, settings, panel_rules(rules, report, panel["index"]))
         # A candidate prepared before the per-criterion verdict has none to compare.
         if any(analysis[key] != panel.get(key) for key in analysis if key in panel or key != 'verdict'):
             raise InputError('Les contrôles du candidat ont changé.', code='import_candidate_changed')
@@ -64,8 +69,9 @@ def recheck(folder, candidate, root):
         if not compare(geometry, reread, settings.tolerance_mm)['passed']:
             raise InputError('Contours du candidat différents.', code='import_candidate_changed')
         if panel['geometry_status'] != 'rejected':
-            reread = read_dxf(base.with_suffix('.dxf'), settings.panel_height_mm, settings.tolerance_mm)
-            if not compare(geometry, reread, settings.tolerance_mm)['passed']:
+            reread = proof(base.with_suffix('.dxf'), geometry, settings, f'Panneau {panel["index"]}',
+                           panel.get('dxf_roundtrip'))
+            if not reread['passed']:
                 raise InputError('DXF du candidat différent.', code='import_candidate_changed')
 
 
@@ -227,7 +233,7 @@ def history_state(root, project):
     return {'can_undo': current == candidate['after_sha256'], 'can_redo': current == candidate['before_sha256']}
 
 
-def restore_history(root, project, direction):
+def restore_history(root, project, direction, check=None):
     available = history_state(root, project)
     if not available['can_undo' if direction == -1 else 'can_redo']:
         return None
@@ -237,5 +243,8 @@ def restore_history(root, project, direction):
     projects._validate_project(root, project)
     if not project['dirty'] and project['active_revision']:
         projects.active(root, project)
+    if check is not None:
+        # Protected zones: the caller refuses here, before the restored state is written.
+        check(project)
     projects.save(root, project)
     return projects.snapshot(root)

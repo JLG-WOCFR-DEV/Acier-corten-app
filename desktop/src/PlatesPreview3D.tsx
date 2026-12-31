@@ -27,6 +27,7 @@ import {
   type PlatesMotif,
   type OverviewView,
 } from './platesPreview';
+import { listenOrbitKeys } from './view3d/orbitKeys';
 import './platesPreview.css';
 
 const MM = 1 / 1000;
@@ -96,14 +97,18 @@ function clearPlates(group: THREE.Group) {
         for (const material of [node.material, (node as THREE.Mesh).customDepthMaterial].flat()) {
           if (!material) continue;
           materials.add(material);
-          const alphaMap = (material as THREE.Material & { alphaMap?: THREE.Texture | null }).alphaMap;
+          const { alphaMap } = material as THREE.Material & { alphaMap?: THREE.Texture | null };
           if (alphaMap) textures.add(alphaMap);
         }
       }
     });
   }
   for (const geometry of geometries) geometry.dispose();
-  for (const texture of textures) texture.dispose();
+  for (const texture of textures) {
+    texture.dispose();
+    // Drawn for these plates alone: emptied now rather than when the garbage collector passes.
+    if (texture.image instanceof HTMLCanvasElement) texture.image.width = texture.image.height = 0;
+  }
   for (const material of materials) material.dispose();
 }
 
@@ -267,6 +272,7 @@ export default function PlatesPreview3D({
       setAimed(null);
     };
     controls.addEventListener('start', aimManually);
+    const stopKeys = listenOrbitKeys(renderer.domElement, current, 'Plaques en 3D', { turned: aimManually });
     const stopSizing = observeCanvasSize(
       element,
       (width, height, ratio) => {
@@ -284,12 +290,14 @@ export default function PlatesPreview3D({
       stopSizing();
       controls.removeEventListener('change', render);
       controls.removeEventListener('start', aimManually);
+      stopKeys();
       controls.dispose();
       clearPlates(plates);
       ground.geometry.dispose();
       (ground.material as THREE.Material).dispose();
       sun.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
       stage.current = null;
     };

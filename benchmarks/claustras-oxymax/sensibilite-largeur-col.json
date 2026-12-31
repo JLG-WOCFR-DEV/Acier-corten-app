@@ -1,0 +1,165 @@
+{
+  "width_source": "hypothetical",
+  "fillet_radius_mm": 1.0,
+  "segments_per_quarter": 48,
+  "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+  "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "cases": [
+    {
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 373.20452351597476,
+            "element": 8568,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.88757331843834,
+              200.87743132814035
+            ]
+          },
+          "mesh_sha256": "7951b924a86dbbf79a52c606b705212263a4ebb6f8ed434eb446c4457157ecea",
+          "dat_sha256": "09e8b15783ddd0dda7d18f04e71356d571c63129f462f3d4044b91b75c135f94"
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 378.03313467890007,
+            "element": 24953,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.864979564367392,
+              200.8819064045632
+            ]
+          },
+          "mesh_sha256": "762c0943b082afe17eac7b485182aada330928391975ff5c2662338f8813e74c",
+          "dat_sha256": "e278050fc67068fc93bc9963d38e54db72d0bb46e5fc97f6332b0fdaa10e9fd2"
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.828611162925313,
+          "field_rms_error_MPa": 3.6544637043131454,
+          "peak_limit_MPa": 18.901656733945003,
+          "field_limit_MPa": 4.993190769397881,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 3.3268581016983454e-08,
+          "field_rms_error_MPa": 2.637237120875222e-08,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      },
+      "neck_width_mm": 1.75,
+      "change_vs_nominal_percent": 26.97544691397209
+    },
+    {
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 293.52189630270294,
+            "element": 12554,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.860485320954833,
+              201.0052576705003
+            ]
+          },
+          "mesh_sha256": "57a59fed9c8d5defdc77ed7b76b546536a352821cf4f24e2e107d1396e73aab3",
+          "dat_sha256": "885f6f5e9fee2c7eb65a4b8110949ab7595f552ca9cddc52b3c4c1cc64c3fdfa"
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 297.7214444734529,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.83272350855691,
+              201.01232205387896
+            ]
+          },
+          "mesh_sha256": "87725ac9ffd5865081ee35e55301dad47f6ca16a34c94e75c61ff47b4db95ee2",
+          "dat_sha256": "acf890551d3266fc7ab6a05aef2159a3408b67dd1c1f3bcc99736fc5a7cafd58"
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.199548170749949,
+          "field_rms_error_MPa": 2.961857836126721,
+          "peak_limit_MPa": 14.886072223672645,
+          "field_limit_MPa": 4.09094073995202,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 1.2915132037275467e-09,
+          "field_rms_error_MPa": 8.845532935999404e-10,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      },
+      "neck_width_mm": 2.0,
+      "change_vs_nominal_percent": 0.0
+    },
+    {
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 237.9897785772521,
+            "element": 12558,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.828243801190435,
+              201.13576136334873
+            ]
+          },
+          "mesh_sha256": "ec6da34c1665068a504404e75d2e94b10690a405a5539dd4de34793c615bdf9a",
+          "dat_sha256": "2a500a1444b51c18a5cf064b8d1dc6b2f716be0e0cd1f39dcb7b029ce722916e"
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 241.64486990447676,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.83272350855691,
+              201.13732205387896
+            ]
+          },
+          "mesh_sha256": "2b090cb69e4756c87f34e84b3c9bc7a24df6cc12eabee8e427ae640ec9f4fc63",
+          "dat_sha256": "70bf67d2d67b50059dc12d1461078d48dc2f7eecca2680b8b24942556e70ab11"
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 3.6550913272246532,
+          "field_rms_error_MPa": 2.453115442324301,
+          "peak_limit_MPa": 12.082243495223839,
+          "field_limit_MPa": 3.4202037171599464,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 6.354137813115861e-11,
+          "field_rms_error_MPa": 5.7944152753688467e-11,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      },
+      "neck_width_mm": 2.25,
+      "change_vs_nominal_percent": -18.835248723232745
+    }
+  ]
+}

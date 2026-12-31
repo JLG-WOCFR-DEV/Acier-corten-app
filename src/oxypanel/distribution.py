@@ -94,6 +94,13 @@ if [ ! -x "$root/bin/acier-corten-desktop.bin" ]; then
 fi
 export ACIER_CORTEN_PYTHON="$root/lib/acier-corten/bin/python"
 unset PYTHONPATH PYTHONHOME
+if [ "$(uname -s)" = Linux ]; then
+  # Same defaults as scripts/start-desktop.sh, kept when the session already sets them. With DMA-BUF,
+  # WebKitGTK crashed at start under Wayland and showed an empty surface under XWayland (GTX 1070).
+  : "${GDK_BACKEND:=x11}"
+  : "${WEBKIT_DISABLE_DMABUF_RENDERER:=1}"
+  export GDK_BACKEND WEBKIT_DISABLE_DMABUF_RENDERER
+fi
 exec "$root/bin/acier-corten-desktop.bin" "$@"
 """
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {cortenExposures,defaultAppearance,materialPreset,materialPresets} from '../src/materialAppearance.ts';
 import {composeScanned,createScanComposer,createScanQueue,prepareLayer,scanLayersFor} from '../src/view3d/scans.ts';
+import {rustClouds} from '../src/view3d/weathering.ts';
 import {normaliseLuminance} from '../src/view3d/environments.ts';
 import {createMetalMaterials} from '../src/metalRendering.ts';
 
@@ -41,16 +42,27 @@ test('Corten stages spread rust over the mill scale and age it towards the patin
  const reddish=maps=>{let n=0;for(let i=0;i<maps.color.length;i+=4)n+=maps.color[i]>maps.color[i+2]*1.5;return n/(maps.color.length/4);};
  for(const {stage,maps} of out.slice(1))assert.ok(maps.oxideRgb,stage.id);
  const twoWeeks=reddish(out[1].maps);assert.ok(twoWeeks>0.3&&twoWeeks<0.6,`2w : ${twoWeeks}`);
- for(const {maps} of out.filter(o=>o.stage.rust>=1))assert.equal(reddish(maps),1);
+ // Covered from six months on, but for the last flecks of mill scale.
+ for(const {stage,maps} of out.filter(o=>o.stage.rust>=1)){const share=reddish(maps);assert.ok(share>0.93,`${stage.id} : ${share}`);}
  // Metalness falls while rust spreads; once covered, the face is a dielectric oxide.
  for(let i=1;i<out.length&&out[i-1].stage.rust<1;i++)assert.ok(mean(out[i].maps.orm,2)<mean(out[i-1].maps.orm,2),out[i].stage.id);
  for(const {maps} of out.filter(o=>o.stage.rust>=1))assert.ok(mean(maps.orm,2)<10);
  // Diffuse roughness (ORM.R): smooth mill scale at delivery, rough oxide once covered.
- assert.ok(Math.abs(mean(delivery.orm,0)-0.3*255)<1);assert.ok(mean(out.at(-1).maps.orm,0)>254);
+ assert.ok(Math.abs(mean(delivery.orm,0)-0.3*255)<1);assert.ok(mean(out.at(-1).maps.orm,0)>248);
  // Three years: the patina's dark brown, matte.
  const old=out.at(-1).maps;assert.ok(mean(old.color,0)<110&&mean(old.color,0)>60);assert.ok(mean(old.orm,1)>200);
  // Normals stay unit length.
  for(let i=0;i<old.normal.length;i+=4*97){const n=[0,1,2].map(c=>old.normal[i+c]/127.5-1);assert.ok(Math.abs(Math.hypot(...n)-1)<0.02);}
+});
+test('the year evolves in place: clouds darken where they are, and the tile still joins its edges',()=>{
+ const red=exposure=>{const {color}=composeScanned({...defaultAppearance,exposure},layers);return Float64Array.from({length:color.length/4},(_,i)=>color[i*4]);};
+ const [m3,m6,y1,y3]=['3m','6m','1y','3y'].map(red),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ assert.ok(avg(m3)>avg(m6)&&avg(m6)>avg(y1)&&avg(y1)>avg(y3));
+ // What is already dark at six months stays darker than the rest at one year.
+ const m=avg(m6),dark=[],light=[];m6.forEach((v,i)=>(v<m?dark:light).push(y1[i]));
+ assert.ok(avg(dark)<avg(light)-15,`${avg(dark)} / ${avg(light)}`);
+ for(const t of [0,.23,.5,.91])for(const [p,q] of [[rustClouds(0,t),rustClouds(1,t)],[rustClouds(t,0),rustClouds(t,1)]])
+  for(const key of ['cloud','deposit','scar'])assert.ok(Math.abs(p[key]-q[key])<1e-9);
 });
 test('zinc is faceted when new and fades into a matt grey as it exposes',()=>{
  const stage=(exposure)=>composeScanned({...defaultAppearance,preset:'steel-zinc',exposure},{millscale:layers.millscale}),
@@ -132,4 +144,20 @@ test('without a worker, or after it fails, the page composes the same maps',asyn
  let failing;const dying=createScanQueue(()=>(failing={onmessage:null,onerror:null,terminate(){failing.dead=true;},postMessage(){queueMicrotask(()=>failing.onerror({message:'boom',preventDefault(){}}));}}),loadRaw);
  const recovered=await dying(defaultAppearance,()=>false);
  assert.ok(failing.dead);assert.deepEqual(recovered.color,reference.color);
+});
+test('raw layers are moved to the worker, decoded once and kept when their request is cancelled first',async()=>{
+ const compose=createScanComposer(),asked=[],moved=[];let crash=false;
+ const decode=async names=>{asked.push([...names].sort());const raw=await loadRaw(names);for(const one of Object.values(raw))for(const key of ['color','normal','data'])one[key]=one[key].slice();return raw;};
+ const start=()=>{const worker={onmessage:null,onerror:null,terminate(){},postMessage(request,transfer){moved.push(transfer.length);
+  const received=structuredClone(request,{transfer});
+  queueMicrotask(()=>crash?worker.onerror({message:'boom',preventDefault(){}}):worker.onmessage({data:compose(received)}));}};return worker;};
+ const queue=createScanQueue(start,decode),four=['flashrust','millscale','patina','rust'];
+ let gone=false;const first=queue(defaultAppearance,()=>gone);gone=true;
+ assert.equal(await first,null);assert.deepEqual(asked,[four]);assert.deepEqual(moved,[]);
+ // The next request uses the layers already decoded, and later ones send none.
+ assert.ok(await queue(defaultAppearance,()=>false));assert.ok(await queue({...defaultAppearance,exposure:'2w'},()=>false));
+ assert.deepEqual(asked.filter(names=>names.length),[four]);assert.deepEqual(moved,[12,0]);
+ // The layers die with the worker: the page decodes them again.
+ crash=true;const recovered=await queue(defaultAppearance,()=>false);
+ assert.ok(recovered);assert.deepEqual(asked.filter(names=>names.length),[four,four]);
 });

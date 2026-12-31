@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from .mechanical_case import digest, file_digest, write_json
-from .model import InputError
+from .model import IMAGE_SUFFIXES, InputError
 
 
 def uniform_mapping(viewport, width_mm, height_mm):
@@ -53,7 +53,7 @@ def metadata(source):
     """Unknown dimensions are explicit. Importing bytes is not a geometry check."""
     source = Path(source)
     try:
-        if source.suffix.lower() in (".png", ".jpg", ".jpeg"):
+        if source.suffix.lower() in IMAGE_SUFFIXES:
             from .raster import image_metadata
 
             image = image_metadata(source)

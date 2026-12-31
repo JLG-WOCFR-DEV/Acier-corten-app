@@ -15,7 +15,7 @@ from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Res
                               read_json, write_json, file_digest, digest, strict, number,
                               copy_atomic as copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
 from .mechanical import run_case, run_study, manifest
-from .model import Settings, InputError, FutureSchema
+from .model import IMAGE_SUFFIXES, Settings, InputError, FutureSchema
 
 _writers = threading.local()
 MAX_SVG_PREVIEW_BYTES = 2 * 1024 * 1024
@@ -72,6 +72,21 @@ def _validate_project(root, project):
     if 'review_people' in project:
         from .review_people import validate as validate_review_people
         validate_review_people(project['review_people'])
+    if 'supplier_responses' in project:
+        from .supplier_response import validate as validate_responses
+        validate_responses(project)
+    if 'privacy' in project:
+        from .privacy_record import validate as validate_privacy
+        validate_privacy(project['privacy'])
+    if 'coupons' in project:
+        from .coupon_record import validate as validate_coupons
+        validate_coupons(project)
+    if 'coupon_photos' in project:
+        from .coupon_photos import validate as validate_photos
+        validate_photos(project)
+    if 'supplier_quotes' in project:
+        from .supplier_quotes import validate as validate_quotes
+        validate_quotes(project)
     if 'site' in project:
         from .site_conditions import validate as validate_site
         validate_site(project['site'])
@@ -132,7 +147,7 @@ def _validate_project(root, project):
         from .import_framing import validate
         validate(project['import_framing'])
         bound = [item for item in project.get('source_versions',[source]) if item.get('sha256') == project['import_framing']['source_sha256']]
-        if not bound or any(Path(item['path']).suffix.lower() not in ('.png','.jpg','.jpeg','.svg') for item in bound):
+        if not bound or any(Path(item['path']).suffix.lower() not in (*IMAGE_SUFFIXES,'.svg') for item in bound):
             raise InputError('Le cadrage doit rester lié à une image ou un SVG conservé.', code='schema')
     versions = project.get('source_versions')
     last_candidate = project.get('last_import_candidate')
@@ -149,6 +164,8 @@ def _validate_project(root, project):
                 not 0 <= cursor < len(versions) or versions[cursor] != source):
             raise InputError('Historique de sources incohérent', code='schema')
         original = versions[0]
+        from .straighten import validate as validate_straightening
+        validate_straightening(versions)
         if 'import_origin' in project and any(original[key] != project['import_origin']['original'][key] for key in ('path','sha256')):
             raise InputError('Historique incompatible avec la source originale', code='schema')
         original_file = local_file(root, original['path'])
@@ -333,8 +350,8 @@ def default_material(thickness_mm, density_kg_m3):
 def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None, site=None):
     root=Path(folder).resolve()
     source=Path(source).resolve()
-    if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
-        raise InputError('Source SVG, DXF, PNG ou JPEG requise')
+    if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf',*IMAGE_SUFFIXES):
+        raise InputError('Source SVG, DXF, PNG, JPEG ou WebP requise')
     config=strict(Settings,settings or {})
     if site is not None:
         from .site_conditions import check_embedment, validate as validate_site
@@ -364,12 +381,15 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
     return snapshot(root)
 
 
-def configure(root, settings, mechanical, raster, site=None):
+def configure(root, settings, mechanical, raster, site=None, draft=None):
+    """`draft` : la copie de saisie de la session qui enregistre."""
+    from .settings_drafts import _identifier
+    draft = draft if draft is None else _identifier(draft)
     with project_writer(root) as root:
-        return _configure(root, settings, mechanical, raster, site)
+        return _configure(root, settings, mechanical, raster, site, draft)
 
 
-def _configure(root, settings, mechanical, raster, site=None):
+def _configure(root, settings, mechanical, raster, site=None, draft=None):
     """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire,
     comme changer ce que l'analyse lit de la matière."""
     root,project=load(root)
@@ -382,12 +402,15 @@ def _configure(root, settings, mechanical, raster, site=None):
     changed_site=site is not None and project.get('site')!=site
     changed_material=(_analysed_material(project['mechanical']['material'])
                       !=_analysed_material(mechanical['material']))
+    before=dict(project)
     project['dirty']=(project['dirty'] or project['settings']!=settings or project['raster']!=raster
                       or changed_site or changed_material)
     project.update(settings=settings,mechanical=mechanical,raster=raster)
     if site is not None:
         project['site']=site
     save(root,project)
+    from .settings_drafts import close_applied
+    close_applied(root,before,project,draft)
     return snapshot(root)
 
 
@@ -421,11 +444,8 @@ def analyze_project(root):
         return _analyze_project(root)
 
 
-def _analyze_project(root):
-    root,project=load(root)
-    identifier='revision-'+uuid.uuid4().hex[:12]
-    from .review_journal import _safe
-    target=_safe(root,'revisions/'+identifier)
+def _process_revision(root, project, target):
+    """Analyse the source of the project as it stands in memory into `target`."""
     from .source_import import import_origin
     from .import_framing import active as active_framing
     origin = project.get('import_origin')
@@ -433,11 +453,32 @@ def _analyze_project(root):
         original = project.get('source_versions', [project['source']])[0]
         origin = import_origin(root, local_file(root, original['path']),
                                {'kind':'unknown','reference':'Ancien projet sans provenance déclarée'})
+    process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
+            threshold=project['raster']['threshold'],invert=project['raster']['invert'],
+            import_origin=origin, source_root=root,
+            input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+
+
+def analysed_panel(root, project, panel):
+    """The panel this project in memory shows once analysed. Nothing is written to the project."""
+    from shapely import wkt
+    if not project['dirty'] and project['active_revision']:
+        _, folder, _ = active(root, project)
+        return wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
+    import tempfile
+    with tempfile.TemporaryDirectory() as temporary:
+        target = Path(temporary)/'revision'
+        _process_revision(root, project, target)
+        return wkt.loads((target/f'panel-{panel:02d}.wkt').read_text())
+
+
+def _analyze_project(root):
+    root,project=load(root)
+    identifier='revision-'+uuid.uuid4().hex[:12]
+    from .review_journal import _safe
+    target=_safe(root,'revisions/'+identifier)
     try:
-        process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-                threshold=project['raster']['threshold'],invert=project['raster']['invert'],
-                import_origin=origin, source_root=root,
-                input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+        _process_revision(root, project, target)
         from .cutting_workflow import apply_project_brief
         apply_project_brief(root, target, project)
     except BaseException:
@@ -613,6 +654,16 @@ def _present_run(root, project, run, configuration):
     return shown
 
 
+def _thumbnail(path):
+    from .raster import normalized_image
+    with normalized_image(path) as picture:
+        picture.thumbnail((800,800))
+        buffer=io.BytesIO()
+        # Chaque réponse porte cet aperçu : le niveau 3 l'encode deux fois plus vite pour 7 % d'octets en plus.
+        picture.save(buffer,format='PNG',compress_level=3)
+    return 'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+
+
 def snapshot(root):
     lease = project_writer(root)
     try:
@@ -672,20 +723,40 @@ def _snapshot(root, review_unavailable=False):
         result['workshop_exports'] = describe_workshop_exports(root, project)
         from .workshop_delivery import describe as describe_delivery
         result['workshop_delivery'] = describe_delivery(project, result['workshop_exports'])
+        if project.get('supplier_responses'):
+            from .supplier_response import describe as describe_responses
+            from . import workshop_profile
+            try:
+                profile = workshop_profile.load(root)['profile']
+            except InputError:
+                profile = None  # an unreadable profile holds no copied rule
+            result['supplier_responses'] = describe_responses(project, result['workshop_delivery'], profile)
+    from .cutting_workflow import solid_reserves
+    reserves = solid_reserves(root)
+    if reserves:
+        result['solid_reserves'] = reserves
+    from .mask_trace import offer
+    retrace = offer(root, project)
+    if retrace is not None:
+        result['image_retrace'] = retrace
     from .source_import import metadata
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state
     result['import_history_state'] = history_state(root, project)
-    original=project.get('source_versions',[project['source']])[0]
+    from .ai_retouch import verify_archives as verify_ai_retouch_archives
+    ai_archives = verify_ai_retouch_archives(root, project)
+    if ai_archives:
+        result['ai_retouch_archives'] = ai_archives
+    versions=project.get('source_versions',[project['source']])
+    original=versions[0]
     original_path=local_file(root,original['path'])
+    # The picture the drawing is read from, when a straightening has replaced the imported photograph.
+    drawn=[item for item in versions[:project.get('source_cursor',len(versions)-1)+1] if item.get('straightening')]
+    if drawn and local_file(root,drawn[-1]['path']).is_file():
+        result['source_image']=_thumbnail(local_file(root,drawn[-1]['path']))
     origin_metadata=project.get('import_origin',{}).get('metadata',{})
-    if original_path.suffix.lower() in ('.png','.jpg','.jpeg') and origin_metadata.get('status','known')=='known':
-        from .raster import normalized_image
-        with normalized_image(original_path) as picture:
-            picture.thumbnail((800,800))
-            buffer=io.BytesIO()
-            picture.save(buffer,format='PNG')
-        result['original_image']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+    if original_path.suffix.lower() in IMAGE_SUFFIXES and origin_metadata.get('status','known')=='known':
+        result['original_image']=_thumbnail(original_path)
     elif original_path.suffix.lower()=='.svg' and result['input_metadata'].get('status')=='known' and original_path.stat().st_size<=MAX_SVG_PREVIEW_BYTES:
         result['original_image']='data:image/svg+xml;base64,'+base64.b64encode(original_path.read_bytes()).decode()
     if project['active_revision']:
@@ -706,10 +777,20 @@ def _snapshot(root, review_unavailable=False):
         for panel in report['panels']:
             index=panel['index']
             preview=folder/f'panel-{index:02d}.svg'
-            result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})
+            panel_report = {**panel, 'preview_svg': preview.read_text(), 'report_path': str(folder/'report.html')}
+            geometry_hash = report.get('artifacts', {}).get(f'panel-{index:02d}.wkt')
+            if geometry_hash:
+                panel_report['geometry_sha256'] = geometry_hash
+            result['panels'].append(panel_report)
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
         result['runs'].append(_present_run(root, project, run, configuration))
+    from .privacy_record import status as privacy_status
+    privacy = privacy_status(root, project, *((folder, report) if project['active_revision'] else ()))
+    if privacy is not None:
+        result['privacy_measurement'] = privacy
+    from .decision_sheet import build_decision_sheet
+    result['decision_sheet'] = build_decision_sheet(result, root=root, privacy_measurement=privacy)
     return result
 
 

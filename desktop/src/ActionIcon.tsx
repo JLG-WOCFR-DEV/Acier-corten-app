@@ -9,6 +9,7 @@ import {
   FileInput,
   Focus,
   FolderOpen,
+  Layers,
   Library,
   MoveRight,
   Move,
@@ -27,6 +28,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  VectorSquare,
   ScanLine,
   Search,
   Sparkles,
@@ -46,6 +48,7 @@ const icons = {
   next: ChevronRight,
   copy: Copy,
   crop: Crop,
+  straighten: VectorSquare,
   border: SquareDashed,
   format: RectangleHorizontal,
   download: Download,
@@ -53,6 +56,7 @@ const icons = {
   frame: Focus,
   open: FolderOpen,
   library: Library,
+  layers: Layers,
   tools: Wrench,
   pause: Pause,
   pin: Pin,
@@ -123,7 +127,12 @@ export function IconButton({ label, icon, disabledReason, ...props }: IconButton
         >
           <ActionIcon name={icon} />
         </TooltipTrigger>
-        <TooltipContent role="tooltip" container={container ?? undefined} side="bottom">
+        {/* Opening a dialog focuses its close button: a tooltip below would hide the control under it. */}
+        <TooltipContent
+          role="tooltip"
+          container={container ?? undefined}
+          side={icon === 'close' ? 'inline-start' : 'bottom'}
+        >
           {disabledReason && props.disabled ? `${label} — ${disabledReason}` : label}
         </TooltipContent>
       </Tooltip>

@@ -12,6 +12,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Les conditions du profil et du brief divergent.',
     next: 'Alignez le fournisseur et le procédé avant le devis.',
   },
+  IMAGE_READING: {
+    title: 'Lecture de l’image incertaine',
+    explanation: 'Le métal et le fond se distinguent mal sur cette photo : le dessin lu peut être faux.',
+    next: 'Ouvrez « Inspecter le motif », comparez les contours à l’image et essayez une autre lecture.',
+  },
+  STEPPED_CONTOUR: {
+    title: 'Contour en marches d’escalier',
+    explanation: 'Le tracé suit les pixels d’une image : la découpe suivrait chaque petite marche.',
+    next: 'Retracez ou réimportez l’image d’origine, ou lissez le contour dans votre logiciel de dessin.',
+  },
   EMPTY: {
     title: 'Aucun métal',
     explanation: 'Le motif ne conserve aucune pièce.',
@@ -87,10 +97,35 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Une zone est trop fine pour le contrôle actuel.',
     next: 'Épaississez le métal ou adaptez le motif.',
   },
+  STIFFENER_UNVERIFIED: {
+    title: 'Traverse non vérifiée',
+    explanation: 'La traverse n’a pas de section déclarée : elle n’est pas comptée comme appui.',
+    next: 'Renseignez sa section dans Site et pose.',
+  },
+  STIFFENER_INSUFFICIENT: {
+    title: 'Traverse insuffisante',
+    explanation: 'Sous le vent de calcul, la traverse fléchit ou travaille trop pour servir d’appui.',
+    next: 'Choisissez une section plus forte ou rapprochez ses fixations.',
+  },
   WIND_YIELD: {
     title: 'Pliage au vent',
     explanation: 'Entre deux poteaux, le vent de référence plierait durablement le panneau.',
     next: 'Réduisez l’ajour de la bande signalée, épaississez ou ajoutez des appuis.',
+  },
+  NO_LOAD_PATH: {
+    title: 'Panneau non porté',
+    explanation: 'Une bande sans métal continu coupe le chemin vers les appuis.',
+    next: 'Reliez le métal à cet endroit. Au bord d’une image, recadrez-la au ras du métal.',
+  },
+  EDGE_GAP: {
+    title: 'Métal absent au bord d’appui',
+    explanation: 'Le métal s’arrête à quelques millimètres du bord : rien n’atteint l’appui à cet endroit.',
+    next: 'Fermez le bord du motif, ou recadrez l’image au ras du métal.',
+  },
+  CORNER_PLACEMENT: {
+    title: 'Tenue au vent incertaine',
+    explanation: 'Selon le placement des coins de la photo, à 0,1 % près, le panneau tient ou plie sous le vent.',
+    next: 'Gardez une marge : tôle plus épaisse, motif plus plein ou appuis plus proches. Une photo plus grande aide aussi.',
   },
   CANTILEVER: {
     title: 'Porte-à-faux fragile',
@@ -107,6 +142,31 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Ce pont dépasse 100 mm : à la largeur minimale, il peut vibrer ou se voiler à la découpe.',
     next: 'Élargissez-le à 1,5 fois le pont minimal ou coupez-le par une liaison.',
   },
+  LEAD_IN_CLEARANCE: {
+    title: 'Ajour trop petit pour l’amorçage',
+    explanation: 'Le dégagement demandé par l’atelier ne tient pas dans cet ajour.',
+    next: 'Agrandissez l’ajour, supprimez-le ou demandez à l’atelier comment il l’amorce.',
+  },
+  NARROW_SLOT: {
+    title: 'Fente trop étroite',
+    explanation: 'Cette fente est plus étroite que la largeur déclarée par l’atelier.',
+    next: 'Élargissez la fente ou faites confirmer sa largeur par l’atelier.',
+  },
+  LASER_ZONE: {
+    title: 'Zone inspectée',
+    explanation: 'Position relevée par l’inspection laser.',
+    next: 'Examinez cette zone sur le dessin.',
+  },
+  CUT_DENSITY_OUTSIDE_DOMAIN: {
+    title: 'Limite de densité sans valeur pour cette tôle',
+    explanation: 'La limite de l’atelier ne couvre pas cette nuance, cette épaisseur ou ce procédé.',
+    next: 'Demandez à l’atelier la limite applicable à cette tôle.',
+  },
+  SHEET_FORMAT: {
+    title: 'Panneau plus grand que la tôle',
+    explanation: 'Le panneau ne tient dans aucun format de tôle connu, marges comprises.',
+    next: 'Réduisez le panneau, partagez-le en plusieurs, ou ajoutez le format disponible au profil de l’atelier.',
+  },
   OPEN_AREA: {
     title: 'Panneau très ajouré',
     explanation: 'Plus de la moitié de la tôle part en chutes : le risque de voilage à la découpe augmente nettement.',
@@ -116,6 +176,16 @@ const findingMessages: Record<string, FindingMessage> = {
     title: 'Bordure incomplète',
     explanation: 'La bordure demandée contient une interruption.',
     next: 'Rétablissez le métal sur la bordure.',
+  },
+  PROTECTED_ZONE_CUT: {
+    title: 'Zone réservée entamée',
+    explanation: 'Une découpe traverse un rectangle réservé au métal plein.',
+    next: 'Rétablissez le métal dans la zone réservée, puis réanalysez.',
+  },
+  MASK_OCCLUSION: {
+    title: 'Occultation hors cible',
+    explanation: 'La part de métal du masque sort de la tolérance du brief.',
+    next: 'Ajustez le motif ou la cible d’occultation, puis réanalysez.',
   },
   BRIEF_SETTINGS_CHANGED: {
     title: 'Brief à actualiser',
@@ -157,6 +227,13 @@ export function findingMessage(code: string): FindingMessage {
         next: 'Consultez Détails ou le rapport pour traiter cette observation.',
       };
 }
+/** Finding codes as the reader sees them: "Col d’ouverture étroit × 5 · Ouverture étroite", or "aucun". */
+export function findingCodesText(codes: readonly string[]): string {
+  if (!codes.length) return 'aucun';
+  const counts = new Map<string, number>();
+  for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
+  return [...counts].map(([code, count]) => findingMessage(code).title + (count > 1 ? ` × ${count}` : '')).join(' · ');
+}
 const operations: Record<string, string> = {
   analyze: 'Analyse en cours…',
   configure: 'Enregistrement…',
@@ -177,14 +254,36 @@ const operations: Record<string, string> = {
   inspect_workshop_exports: 'Vérification des préparations…',
   resume_workshop_export: 'Reprise du dossier…',
   declare_workshop_sent: 'Enregistrement de votre déclaration…',
+  record_supplier_response: 'Enregistrement de la réponse d’Oxymax…',
+  apply_supplier_rules: 'Report des règles au profil atelier…',
+  measure_privacy: 'Mesure du vis-à-vis…',
+  preview_format: 'Préparation du format…',
+  propose_privacy_variants: 'Recherche de la moindre densification…',
+  apply_privacy_variant: 'Densification, analyse et mesure…',
+  repair_finding: 'Recherche d’une correction…',
+  describe_sheet_lot: 'Compte des tôles…',
+  record_supplier_quote: 'Enregistrement du devis…',
+  prepare_trial_coupon: 'Préparation du coupon d’essai…',
+  export_trial_coupon: 'Enregistrement du coupon d’essai…',
+  record_coupon_reading: 'Enregistrement du relevé…',
+  add_coupon_photo: 'Copie de la photo…',
+  withdraw_coupon_photo: 'Retrait de la photo…',
+  view_coupon_photos: 'Vérification des photos…',
+  inspect_laser_zones: 'Mesure du métal par zone…',
+  threshold_origins: 'Lecture de l’origine des seuils…',
+  restore_workshop_rule: 'Rétablissement de la règle…',
+  supplier_questions: 'Préparation des questions…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',
   calculate: 'Calcul en cours…',
   doctor: 'Vérification de la machine…',
   open_project: 'Ouverture du projet…',
+  stability_cycle: 'Calcul du cycle de charge-décharge…',
+  stability_modes: 'Calcul des modes de flambement…',
   view_3d: 'Préparation de la vue…',
   preview_correction: 'Préparation de l’aperçu…',
   propose_correction: 'Préparation de la correction…',
+  propose_composition_variants: 'Génération des variantes de composition…',
   apply_correction: 'Application et analyse…',
   suggest_bridge: 'Préparation du pont…',
   suggest_bridges: 'Préparation des ponts…',
@@ -205,9 +304,17 @@ export function operationLabel(operation: string) {
   return 'Action en cours…';
 }
 export function journeyStatus(
-  context: JourneyContext & { step: JourneyStep; operation: string; observations: number; mode?: string },
+  context: JourneyContext & {
+    step: JourneyStep;
+    operation: string;
+    observations: number;
+    mode?: string;
+    refusal?: string | null;
+  },
 ) {
   if (context.busy) return { text: operationLabel(context.operation), tone: 'neutral' };
+  // A refused proposal or repair wrote nothing: saying the action was interrupted would contradict its notice.
+  if (context.error && context.refusal) return { text: `${context.refusal} · dessin inchangé`, tone: 'warning' };
   if (context.error) return { text: 'Action interrompue', tone: 'danger' };
   if (!context.hasProject) return { text: 'Choisissez un motif', tone: 'neutral' };
   if (context.unsaved) return { text: 'Saisie à enregistrer', tone: 'warning' };
@@ -228,7 +335,11 @@ export function journeyStatus(
   if (!context.canExport) return { text: 'Découpe à vérifier', tone: 'warning' };
   if (context.step === 'dossier') {
     if (!context.packagePanelsReady) return { text: 'Panneaux à vérifier', tone: 'warning' };
-    if (!context.packageQuantityReady) return { text: 'Quantité à corriger', tone: 'warning' };
+    if (!context.packageQuantityReady)
+      return {
+        text: context.packageQuantityInvalid ? 'Quantité à corriger' : 'Quantités à enregistrer',
+        tone: 'warning',
+      };
     return {
       text:
         'Dossier prêt pour revue' +
@@ -246,6 +357,7 @@ export function dossierReadiness(
   panelsReady: boolean,
   quantityReady: boolean,
   observations: number,
+  quantityInvalid = false,
 ) {
   if (!state.canExport) return state;
   if (!panelsReady)
@@ -258,8 +370,10 @@ export function dossierReadiness(
   if (!quantityReady)
     return {
       canExport: false,
-      title: 'Quantités à enregistrer',
-      next: 'Enregistrez les quantités de chaque panneau.',
+      title: quantityInvalid ? 'Quantité à corriger' : 'Quantités à enregistrer',
+      next: quantityInvalid
+        ? 'Saisissez un entier de 1 à 10 000 par panneau.'
+        : 'Enregistrez les quantités de chaque panneau.',
       tone: 'warning',
     };
   return {

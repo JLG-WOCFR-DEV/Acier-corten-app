@@ -8,12 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from shapely.errors import GEOSException
 from shapely.geometry import box
 from . import __version__
-from .model import Settings, InputError
+from .model import IMAGE_SUFFIXES, Settings, InputError
 from .svg import read_svg, write_svg
-from .dxf import read_dxf, write_dxf, compare
+from .dxf import read_dxf, write_dxf
+from .dxf_check import inspect, refusal
 from .geometry import split_panels, analyze, analysis_rules, polygons
 from .raster import vectorize
 from .report import write_html
@@ -24,10 +24,18 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def panel_rules(rules, report, index):
+    """Rules of one panel: the corners of a straightened photograph weigh on each panel differently."""
+    if "corner_placement" not in report:
+        return rules
+    return {**rules, "corner_placement": report["corner_placement"][index-1]}
+
+
 def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, invert=False,
             *, import_origin=None, source_root=None, input_version=None, import_framing=None, raster_options=None,
-            site=None):
-    """`site` : bloc « Site et pose » des indicateurs de tenue hors projet ; un projet (`source_root`) lit le sien."""
+            site=None, replay_corners=True):
+    """`site` : bloc « Site et pose » des indicateurs de tenue hors projet ; un projet (`source_root`) lit le sien.
+    `replay_corners` : mesurer ce que la contrainte doit au placement des coins d'une photo redressée."""
     from .raster_cleanup import validate as validate_raster, clean
     raster_options = validate_raster(raster_options if raster_options is not None else {'threshold':threshold,'invert':invert})
     if raster_options['threshold'] != threshold or raster_options['invert'] != invert:
@@ -45,24 +53,33 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         "supplier_profile_confirmed":False,"mechanical_status":"not_evaluated","panels":[],
         "versions":{p:importlib.metadata.version(p) for p in ("shapely","ezdxf","vtracer","svgpathtools")}}
     suffix = source.suffix.lower()
-    if suffix in (".png",".jpg",".jpeg"):
+    if suffix in IMAGE_SUFFIXES:
         from .source_import import metadata, uniform_mapping
         dimensions = metadata(source)
         if dimensions['status'] == 'known' and import_framing is None:
             uniform_mapping([0,0,dimensions['width'],dimensions['height']],settings.width_mm,settings.panel_height_mm)
         traced = out/"traced.svg"
-        report["raster"] = vectorize(source,traced,threshold,not invert)
+        report["raster"] = vectorize(source,traced,threshold,not invert,repair=True,
+                                     reading=raster_options.get("reading","light"))
         if import_framing is not None:
-            from .import_framing import mapping as framing_mapping, transform as framing_transform
-            framed = framing_mapping(dimensions, settings, import_framing)
-            pixel_geometry = read_svg(traced, dimensions['width'], dimensions['height'], .001)
-            geometry = framing_transform(pixel_geometry, framed, settings)
+            from .import_framing import read_framed
+            geometry, framed = read_framed(traced, dimensions, settings, import_framing)
             scale = framed['physical_mapping']['mm_per_unit']
         else:
             geometry = read_svg(traced,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
             scale = settings.width_mm/report["raster"]["width_px"]
         report["raster"]["mm_per_pixel_y"] = scale
         report["raster"]["mm_per_pixel"] = scale
+        if (input_version or {}).get("straightening"):
+            # Straightening enlarges the far side: the detail is that of the photograph there.
+            report["raster"]["photo_mm_per_pixel"] = scale/input_version["straightening"]["density"]
+        from .image_reading import assess
+        from .raster import normalized_image
+        with normalized_image(source) as picture:
+            doubt = assess(picture, raster_options,
+                           framed["framing"]["visible_input_box"] if import_framing is not None else None)
+        if doubt:
+            report["raster"]["reading_doubt"] = doubt
         geometry, report['raster_cleanup'] = clean(geometry, raster_options, settings)
         report['raster_cleanup']['source_sha256'] = report['source']['sha256']
     elif suffix == ".svg" and import_framing is not None:
@@ -82,7 +99,7 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         if not box(0,0,settings.width_mm,settings.panel_height_mm).buffer(settings.tolerance_mm).covers(geometry):
             raise InputError("Le DXF dépasse le format de panneau déclaré.")
     else:
-        raise InputError("Formats acceptés : SVG, DXF, PNG, JPEG.")
+        raise InputError("Formats acceptés : SVG, DXF, PNG, JPEG, WebP.")
     from .source_import import record_contract
     report['source_import'] = record_contract(source, out, settings, raster_options, geometry,
         origin=import_origin, source_root=source_root, input_version=input_version, vectorization=report.get('raster'),
@@ -101,9 +118,17 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
     elif site is not None:
         rules = analysis_rules(settings, site=site)
     if "raster" in report:
-        rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel": report["raster"]["mm_per_pixel"]}
+        rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel":
+                 report["raster"].get("photo_mm_per_pixel", report["raster"]["mm_per_pixel"])}
+        if "reading_doubt" in report["raster"]:
+            rules["image_reading"] = report["raster"]["reading_doubt"]
+    if replay_corners and source_root is not None and import_framing is not None and "raster" in report:
+        from .straighten import corner_spread
+        spread = corner_spread(source_root, input_version, settings, import_framing, raster_options, rules)
+        if spread:
+            report["corner_placement"] = spread
     for i,g in enumerate(pieces,1):
-        panel = analyze(g,settings,rules)
+        panel = analyze(g,settings,panel_rules(rules,report,i))
         panel["index"] = i
         base = out/f"panel-{i:02d}"
         preview = write_svg(base.with_suffix(".svg"),g,settings.panel_width_mm,settings.panel_height_mm)
@@ -115,18 +140,12 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             # is written again with finer arcs, then with plain vertices, which decide.
             for arcs in (settings.tolerance_mm/4, settings.tolerance_mm/8, None):
                 write_dxf(dxf,g,settings.panel_height_mm,arc_tolerance_mm=arcs)
-                try:
-                    reread, panel["dxf_arcs"] = read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm,return_arcs=True)
-                    panel["dxf_roundtrip"] = compare(g,reread,settings.tolerance_mm)
-                except (InputError, GEOSException):
-                    # An arc may leave a degenerate reread; the plain file has no such arc.
-                    if arcs is None:
-                        raise
-                    panel["dxf_roundtrip"] = {"passed": False}
+                panel["dxf_roundtrip"], panel["dxf_arcs"] = inspect(dxf, g, settings.panel_height_mm, settings.tolerance_mm,
+                                                                    return_arcs=True)
                 if panel["dxf_roundtrip"]["passed"]:
                     break
             if not panel["dxf_roundtrip"]["passed"]:
-                raise InputError("Échec de la comparaison DXF : export non validé.")
+                raise InputError(refusal(f"Panneau {i}", panel["dxf_roundtrip"]), code="dxf_check")
             panel["dxf_file"] = dxf.name
             panel["dxf_sha256"] = sha(dxf)
             panel["export_purpose"] = "review_only_not_approved_for_manufacturing"
@@ -169,6 +188,7 @@ def main(argv=None):
     p.add_argument("--hole-alert",type=float,default=3)
     p.add_argument("--threshold",type=int,default=128)
     p.add_argument("--invert",action="store_true")
+    p.add_argument("--reading",choices=("light","red_green","red_blue"))
     p.add_argument('--dust-area-mm2', type=float)
     p.add_argument('--smoothing-mm', type=float)
     p.add_argument('--simplify-mm', type=float)
@@ -209,7 +229,7 @@ def main(argv=None):
         mechanical.add_argument('--solver', choices=('aster','calculix'), required=True)
         mechanical.add_argument('--out', required=True)
     advanced = sub.add_parser("mechanical-stability", help="Modes de flambement et cycle élastique de poids propre")
-    advanced.add_argument("--run", required=True, help="Dossier de calcul linéaire vérifié")
+    advanced.add_argument("--run", required=True, help="Calcul linéaire vérifié ou étude de convergence statique")
     advanced.add_argument("--out", required=True)
     advanced.add_argument("--imperfection-mm", required=True, type=float)
     advanced.add_argument("--shape", choices=("global_quadratic_bow","mode_1"), default="global_quadratic_bow")
@@ -293,6 +313,8 @@ def main(argv=None):
             print(json.dumps(result,ensure_ascii=False,indent=2))
             if args.modes_only:
                 return 0 if result["buckling_status"] == "completed" else 3
+            if "levels" in result:
+                return 0 if result["convergence"] == result["stress_convergence"] == "converged" else 4
             return 0 if result["buckling_status"] in ("completed","not_applicable") and result["numerical_status"]=="force_balance_checked" else 4
         elif args.command == 'mechanical-compare':
             from .mechanical_study import compare_studies
@@ -323,7 +345,7 @@ def main(argv=None):
                 gap_mm=args.gap,thickness_mm=args.thickness,tolerance_mm=args.tolerance,
                 ligament_alert_mm=args.ligament_alert,hole_alert_mm=args.hole_alert)
             raster = {'threshold':args.threshold, 'invert':args.invert}
-            for key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+            for key in ('reading', 'dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
                 if getattr(args, key) is not None:
                     raster[key] = getattr(args, key)
             result = process(args.source,args.out,settings,args.mesh,args.mesh_size,args.threshold,args.invert,

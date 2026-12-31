@@ -72,10 +72,12 @@
   --drawing-background: oklch(1 0 0);
   --drawing-foreground: oklch(0.145 0 0);
   --drawing-muted-foreground: oklch(0.439 0 0);
+  /* The scales of the calculated fields are not tokens: they live with the fields (plateGeometry.ts), the same in
+     both themes, and always beside their numbers. A state is never told by one of their colours alone. */
   /* Technical drawing marks: weathered steel, plate frame, support line and located observation. */
   --drawing-corten: #8e5338;
   --drawing-frame: #cd7d38;
   --drawing-support: #346b8f;
-  --drawing-finding: #f5a623;
-  --drawing-finding-fill: #f4b04e88;
+  --drawing-finding: #ad3c12;
+  --drawing-finding-fill: #ffffffb3;
 }

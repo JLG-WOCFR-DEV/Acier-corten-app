@@ -1,11 +1,11 @@
-import type { StabilityResult } from './services/contracts/responses';
+import type { ProjectWeightPanel } from './selfWeight';
 import type { StudyName } from './services/demoResources';
 import type { ProjectContext } from './projectSession';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
+import { Activity, lazy, Suspense, useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
 
-import { isNativeDesktop as isTauri, initialProject, onDroppedPaths } from './services/desktopService';
+import { isNativeDesktop as isTauri, listenDroppedFiles, initialProject } from './services/desktopService';
 
 import { useProject } from './hooks/useProject';
 
@@ -16,6 +16,7 @@ import { useDossierQuantity } from './hooks/useDossierQuantity';
 import { useDisplayScale } from './hooks/useDisplayScale';
 
 import { usePanelLayout } from './hooks/usePanelLayout';
+import { useFocusKept } from './hooks/useFocusKept';
 
 import { useThemePreference } from './hooks/useThemePreference';
 
@@ -33,17 +34,18 @@ import './theme/atelier.css';
 import './style.css';
 import './view3d.css';
 import './workbench.css';
+import './workspace.css';
+import './theme/preferences.css';
 import type { ViewData } from './plateGeometry';
 
 import { journeyState, type JourneyStep } from './journeyContract';
 
 import { proposalMatches } from './correctionGesture';
 
+import { inSection } from './motifLibraryQuery';
 import LibraryView, { type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
-import { libraryOpenRequest } from './motifLibraryQuery';
-
-import { workbenchModel, type FindingSelection } from './shell/workbenchModel';
+import { workbenchModel, type LocateRequest } from './shell/workbenchModel';
 import { shellModel } from './shell/shellModel';
 import type { Workbench } from './shell/workbench';
 import { AppHeader } from './shell/AppHeader';
@@ -52,12 +54,18 @@ import { IssueBlock } from './shell/IssueBlock';
 import { ShellNotices } from './shell/ShellNotices';
 import { ProjectDialogs } from './shell/ProjectDialogs';
 import { ParametersPanel } from './shell/ParametersPanel';
+import { type ProtectedZone, type ProtectedZones, protectedZonesKey, zonesFor } from './protectedZones';
+import { issueInParametersColumn } from './configurationForm';
 import { Workspace } from './shell/Workspace';
+import ScreenBoundary from './ScreenBoundary';
+import { INITIAL_PANES, openPanes, paneContext, withPane } from './workspacePanes';
+import { createWorkspaceMemory } from './workspaceMemory';
 import { DialogHost } from './shell/DialogHost';
 import { StatusBar } from './shell/StatusBar';
 import { startDesktop } from './shell/startup';
 
-import type { Data } from './workbench/types';
+import type { Data, VariantDialog } from './workbench/types';
+const ComparisonDialog = lazy(() => import('./ComparisonDialog'));
 const BrowserMechanics = lazy(() => import('./BrowserMechanics'));
 export default function App({
   onStudy,
@@ -68,7 +76,11 @@ export default function App({
   onGuide: () => void;
   active: boolean;
 }) {
-  const [browserMotif, setBrowserMotif] = useState<{ motif: Motif; options: MotifOptions } | null>(null);
+  const [browserMotif, setBrowserMotif] = useState<{
+    motif: Motif;
+    options: MotifOptions;
+    projectPanel?: ProjectWeightPanel;
+  } | null>(null);
   const projectState = useProject();
   const { data, config, unsaved, setConfig, setUnsaved } = projectState;
   const { scale: displayScale, chooseScale, issue: displayScaleIssue } = useDisplayScale();
@@ -88,49 +100,63 @@ export default function App({
   const [dossierBending, setDossierBending] = useState<{ path: string; view: ViewData } | null>(null);
   const [cuttingOpen, setCuttingOpen] = useState(false);
   const [librarySession, setLibrarySession] = useState<LibrarySession>(initialLibrarySession);
+  const [projectsRequest, setProjectsRequest] = useState(0);
   const [error, setError] = useState(''),
     [messages, setMessages] = useState<string[]>([]),
     [unconfirmedProject, setUnconfirmedProject] = useState(false),
     [solver, setSolver] = useState('aster'),
     [study, setStudy] = useState(true),
     [recoveryPath, setRecoveryPath] = useState('');
-  const [findingSelection, setFindingSelection] = useState<FindingSelection | null>(null),
+  const [findingSelections, setFindingSelections] = useState<Record<string, Data>>({}),
+    [locateRequest, setLocateRequest] = useState<LocateRequest | null>(null),
     [capOpen, setCapOpen] = useState(false);
   const [proposal, setProposal] = useState<Data | null>(null),
     [showProposal, setShowProposal] = useState(true),
     [livePreview, setLivePreview] = useState<Data | null>(null);
-  const [showDifferences, setShowDifferences] = useState(false);
+  const [showDifferences, setShowDifferences] = useState(true);
   const {
     quantity: packageQuantity,
     setQuantity: setPackageQuantity,
     issue: packageQuantityIssue,
   } = useDossierQuantity(data?.path);
-  const [quantityDraft, setQuantityDraft] = useState<{ path: string; dirty: boolean } | null>(null);
+  const [quantityDraft, setQuantityDraft] = useState<{ path: string; dirty: boolean; invalid?: boolean } | null>(null);
   const onQuantityDraftChange = useCallback(
-    (dirty: boolean) => {
-      if (data?.path) setQuantityDraft({ path: data.path, dirty });
+    (dirty: boolean, invalid: boolean) => {
+      if (data?.path) setQuantityDraft({ path: data.path, dirty, invalid });
     },
     [data?.path],
   );
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
   const [contourTolerance, setContourTolerance] = useState(0.05);
+  // One list for the three tools that protect drawing zones: switching tool keeps what was drawn.
+  const [zoneState, setZoneState] = useState<ProtectedZones>({ key: '', zones: [] });
+  const zonesKey = protectedZonesKey(data?.path, panel);
+  const protectedZones = zonesFor(zoneState, zonesKey);
+  const setProtectedZones = useCallback((zones: ProtectedZone[]) => setZoneState({ key: zonesKey, zones }), [zonesKey]);
   const [correction, setCorrection] = useState('bridge'),
     [points, setPoints] = useState({ x: 40, y: 80, x2: 70, y2: 80, width: 8, radius: 30, amount: 3 });
   const [view, setView] = useState('3d'),
     [runChoice, setRunChoice] = useState(''),
     [debugOpen, setDebugOpen] = useState(false),
     [motifsOpen, setMotifsOpen] = useState(true);
-  const [variantDialog, setVariantDialog] = useState(false);
+  const [variantDialog, setVariantDialog] = useState<VariantDialog>(false);
   const [framingOpen, setFramingOpen] = useState(false);
   const [importPreviewOpen, setImportPreviewOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false),
-    [historyOpen, setHistoryOpen] = useState(true);
-  const { panelWidths, wideLayout, stackedLayout, shortWindow, resizeWithKey, beginDrag } = usePanelLayout(
-    displayScale,
-    () => setSettingsOpen(false),
-  );
-  const resizablePanels =
-    wideLayout && !shortWindow && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
+  const [historyOpen, setHistoryOpen] = useState(true);
+  const {
+    panelWidths,
+    panes: paneLayout,
+    stackedLayout,
+    shortWindow,
+    resizeWithKey,
+    beginDrag,
+  } = usePanelLayout(displayScale);
+  const [memory] = useState(createWorkspaceMemory);
+  const [paneState, setPaneState] = useState(INITIAL_PANES);
+  const panesOf = paneContext(mode, journeyStep);
+  const openedPanes = openPanes(paneState, paneLayout, panesOf);
+  // Settings, drawing and findings; the dossier and the thickness study fill the window instead.
+  const hasCanvas = mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
   const native = isTauri();
   function adopt(value: Data, context?: ProjectContext) {
     if (!projectState.adopt(value, context)) return false;
@@ -144,13 +170,16 @@ export default function App({
   }
   const {
     busy,
+    saving,
     calculating,
     calculationProgress,
     cancelCalculation,
     perform,
     background,
+    settled,
     cancel,
     currentOperation,
+    progressLine,
     managedCreationInterrupted,
   } = useProjectWorker({
     native,
@@ -171,6 +200,7 @@ export default function App({
     data,
     background,
   });
+  useFocusKept(busy);
   const { capabilities, diagnosing, refreshCapabilities } = useMachineDiagnostic(perform);
   const model = workbenchModel({
     data,
@@ -179,7 +209,6 @@ export default function App({
     native,
     busy,
     error,
-    motifsOpen,
     unconfirmedProject,
     quantityDraft,
     mode,
@@ -190,30 +219,30 @@ export default function App({
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     showProposal,
     livePreview,
-    findingSelection,
+    findingSelections,
   });
-  const [modal, setModal] = useState<{ path: string; result: StabilityResult } | null>(null);
-  const stability =
-    data &&
-    model.usable &&
-    model.chosen?.current &&
-    modal &&
-    modal.path === data.path &&
-    modal.result.run_id === model.chosen.id
-      ? modal.result
-      : undefined;
-  const activeView = view === 'modal' && (!stability || mode !== 'results') ? '2d' : view;
   function setFinding(value: SetStateAction<Data | null>) {
     const next = typeof value === 'function' ? value(model.finding) : value;
-    setFindingSelection(next ? { context: model.findingContext, value: next } : null);
+    selectFinding(model.findingContext, next);
   }
-  function locateFinding(finding: Data) {
-    setFindingSelection({ context: model.findingContext, value: finding, reveal: true });
+  function selectFinding(context: string, value: Data | null) {
+    setFindingSelections((current) => {
+      const next = { ...current };
+      if (value) next[context] = value;
+      else delete next[context];
+      return next;
+    });
+  }
+  function locateFinding(finding: Data | null, context = model.findingContext) {
+    selectFinding(context, finding);
+    setLocateRequest(finding && { value: finding });
     setView('2d');
   }
+  const [abandoned, setAbandoned] = useState(0);
   const actions = useProjectActions({
     native,
     busy,
@@ -222,12 +251,13 @@ export default function App({
     unsaved,
     unconfirmedProject,
     perform,
+    settled,
     beginSelection: projectState.beginSelection,
     selectionMatches: projectState.matches,
     adopt,
     goStep,
     mode,
-    view: activeView,
+    view,
     runChoice,
     panel,
     panelRuns: model.panelRuns,
@@ -236,6 +266,7 @@ export default function App({
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     livePreview,
     quantityDraft,
@@ -243,6 +274,7 @@ export default function App({
     parsedIssue: model.parsedIssue,
     setConfig,
     setUnsaved,
+    onAbandon: () => setAbandoned((current) => current + 1),
     setError,
     setMessages,
     setRecoveryPath,
@@ -257,6 +289,10 @@ export default function App({
     setFinding,
     setCorrectionsOpen,
     setMotifsOpen,
+    showProjectsSection: () => {
+      setLibrarySession((current) => ({ ...current, query: inSection(current.query, 'projects') }));
+      setProjectsRequest((current) => current + 1);
+    },
     setFramingOpen,
     setImportPreviewOpen,
     setVariantDialog,
@@ -266,7 +302,7 @@ export default function App({
     if (native) {
       startDesktop({
         perform,
-        libraryRequest: libraryOpenRequest,
+        libraryRequest: actions.libraryRequest,
         adoptLibrary: actions.adoptLibrary,
         initialProject,
         refreshCapabilities,
@@ -280,11 +316,54 @@ export default function App({
     };
   }, []);
   useEffect(() => {
-    setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
-  }, [points, correction, panel, contourTolerance]);
+    setProposal((current) =>
+      proposalMatches(current, panel, correction, points, contourTolerance, protectedZones) ? current : null,
+    );
+  }, [points, correction, panel, contourTolerance, protectedZones]);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const importing = useRef(false);
+  const dropHandler = useRef<(paths: string[]) => Promise<void>>(async () => {});
+  dropHandler.current = async (paths) => {
+    if (
+      !active ||
+      busy ||
+      calculating ||
+      importing.current ||
+      comparisonOpen ||
+      browserMotif ||
+      document.querySelector('dialog[open], [aria-modal="true"]')
+    )
+      return;
+    if (paths.length !== 1 || !/\.(svg|dxf|png|jpe?g|webp)$/i.test(paths[0])) {
+      setError('Déposez un seul fichier SVG, DXF, PNG, JPEG ou WebP.');
+      return;
+    }
+    importing.current = true;
+    try {
+      await actions.create(undefined, paths[0]);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      importing.current = false;
+    }
+  };
+  useEffect(() => {
+    if (!native) return;
+    let active = true;
+    const subscription = listenDroppedFiles((paths) => {
+      if (active) void dropHandler.current(paths);
+    }).catch((e) => {
+      if (active) setError(String(e));
+    });
+    return () => {
+      active = false;
+      void subscription.then((dispose) => dispose?.());
+    };
+  }, [native]);
   const { palette, closePalette, runCommand } = useShellCommands({
-    active,
-    dialogOpen: variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
+    active: active && !browserMotif,
+    dialogOpen:
+      comparisonOpen || !!variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
     data,
     native,
     busy,
@@ -311,9 +390,11 @@ export default function App({
     mechanical(section, { ...config!.mechanical[section], [key]: value });
   const { findingContext, selected } = model;
   useEffect(() => {
-    setFindingSelection((current) =>
-      current?.context === findingContext && selected?.findings?.includes(current.value) ? current : null,
-    );
+    // Left on another panel or step, a selection waits there. Gone from this report, it is dropped.
+    setFindingSelections((current) => {
+      const { [findingContext]: kept, ...others } = current;
+      return !kept || kept.code === 'LASER_ZONE' || selected?.findings?.includes(kept) ? current : others;
+    });
   }, [findingContext, selected?.findings]);
   const {
     sceneKey,
@@ -325,7 +406,7 @@ export default function App({
     native,
     data,
     mode,
-    view: activeView,
+    view,
     panel,
     sceneRun: model.sceneRun,
     busy,
@@ -341,6 +422,7 @@ export default function App({
     native,
     busy,
     calculating,
+    saving,
     unsaved,
     error,
     unconfirmedProject,
@@ -368,6 +450,7 @@ export default function App({
         recoveryPath={recoveryPath}
         perform={perform}
         onShowLibrary={actions.showLibrary}
+        onChooseProjectsFolder={() => actions.chooseProjectsFolder(true)}
         onDebug={() => setDebugOpen(true)}
         onDismiss={() => setError('')}
       />
@@ -379,6 +462,7 @@ export default function App({
           config,
           native,
           busy,
+          saving,
           unsaved,
           unconfirmedProject,
           perform,
@@ -391,7 +475,7 @@ export default function App({
           goStep,
           panel,
           setPanel,
-          view: activeView,
+          view,
           setView,
           setRunChoice,
           solver,
@@ -404,6 +488,8 @@ export default function App({
           setPoints,
           contourTolerance,
           setContourTolerance,
+          protectedZones,
+          setProtectedZones,
           proposal,
           setProposal,
           showProposal,
@@ -415,9 +501,10 @@ export default function App({
           correctionsOpen,
           setCorrectionsOpen,
           setFinding,
-          findingSelection,
-          setFindingSelection,
           locateFinding,
+          locateRequest,
+          memory,
+          openedPanes,
           setError,
           historyOpen,
           setHistoryOpen,
@@ -426,79 +513,42 @@ export default function App({
           nested,
         }
       : null;
-  const modalSource =
-    mode === 'mechanics' && model.usable && model.chosen?.current
-      ? JSON.stringify([data?.path, panel, model.chosen.id])
-      : null;
-  const currentModalSource = useRef(modalSource);
-  useEffect(() => {
-    currentModalSource.current = modalSource;
-  }, [modalSource]);
-  async function launchStability() {
-    const chosen = model.chosen;
-    if (!data || !chosen || !modalSource) return;
-    const response = await perform({ operation: 'stability_modes', path: data.path, panel, run_id: chosen.id });
-    if (response && response.run_id === chosen.id && currentModalSource.current === modalSource) {
-      setModal({ path: data.path, result: response as StabilityResult });
-      setRunChoice(chosen.id);
-      setMode('results');
-      setView('modal');
-      setSettingsOpen(false);
-    }
-  }
-  const dropHandler = useRef<(paths: string[]) => void>(() => {});
-  dropHandler.current = (paths) => {
-    if (!active || busy || browserMotif || document.querySelector('dialog[open], [role="dialog"]')) return;
-    if (paths.length !== 1 || !/\.(svg|dxf|png)$/i.test(paths[0])) {
-      setError('Déposez un seul fichier SVG, DXF ou PNG.');
-      return;
-    }
-    void actions.create(undefined, paths[0]).catch((e) => setError(String(e)));
+  const inWorkshop = !motifsOpen && !!workbench && hasCanvas;
+  const issueInParameters =
+    !!model.settings &&
+    issueInParametersColumn({
+      shown: inWorkshop && openedPanes.parameters,
+      operation: model.parsedIssue?.operation,
+    });
+  // Over the drawing, the pane gives way to what was asked to be seen.
+  const onLocated = () => {
+    if (paneLayout === 'cover')
+      setPaneState((state) =>
+        withPane(state, paneLayout, panesOf, openedPanes.parameters ? 'parameters' : 'inspection', false),
+      );
   };
-  useEffect(() => {
-    if (!native) return;
-    let live = true;
-    const listener = onDroppedPaths((paths) => {
-      if (live) dropHandler.current(paths);
-    }).catch(() => undefined);
-    return () => {
-      live = false;
-      void listener.then((stop) => stop?.());
-    };
-  }, [native]);
   const parametersColumn =
     workbench && model.settings ? (
       <ParametersPanel
-        onWeightPreview={() => {
-          if (model.catalogueSource)
-            setBrowserMotif({
-              motif: model.catalogueSource,
-              options: {
-                thickness_mm: model.settings!.thickness_mm,
-                density_kg_m3: model.mechanics!.material.density_kg_m3,
-              },
-            });
-          else {
-            setSolver('calculix');
-            setMode('mechanics');
-            setView('2d');
-            requestAnimationFrame(() => document.getElementById('weight-preset-flat')?.focus());
-          }
-        }}
-        launchStability={launchStability}
-        stability={stability}
+        onWeightPreview={(motif, options, projectPanel) => setBrowserMotif({ motif, options, projectPanel })}
         calculating={calculating}
         workbench={workbench}
-        issue={model.issueInParameters && issueBlock}
+        issue={issueInParameters && issueBlock}
+        onLocated={onLocated}
+        onSite={native && !busy ? () => setSiteOpen(true) : undefined}
+        issueKey={issueInParameters ? error : ''}
       />
     ) : null;
   if (browserMotif)
     return (
       <Suspense fallback={<p role="status">Ouverture du motif 3D…</p>}>
         <BrowserMechanics
-          exitLabel={motifsOpen ? 'Retour à la bibliothèque' : 'Retour à l’atelier'}
           key={browserMotif.motif.id}
           {...browserMotif}
+          onPrepareFEM={() => {
+            setSolver('calculix');
+            setBrowserMotif(null);
+          }}
           onClose={() => setBrowserMotif(null)}
         />
       </Suspense>
@@ -508,8 +558,8 @@ export default function App({
       className={
         'app ' +
         (!motifsOpen && data ? 'is-workbench' : 'is-library') +
-        (stackedLayout ? ' layout-stacked' : '') +
-        (shortWindow ? ' layout-short' : '')
+        (inWorkshop ? ' is-workshop panes-' + paneLayout : '') +
+        (stackedLayout ? ' layout-stacked' : '')
       }
       data-scene-key={sceneKey}
       data-thickness={config?.settings?.thickness_mm ?? ''}
@@ -519,6 +569,7 @@ export default function App({
       <AppHeader
         projectName={data?.project.name}
         hasProject={!!data}
+        heading={!motifsOpen && !!workbench}
         unsaved={unsaved}
         primary={primary}
         onCommand={runCommand}
@@ -529,7 +580,18 @@ export default function App({
         displayScaleIssue={displayScaleIssue}
         previewBanner={!native && !motifsOpen}
       />
+      {comparisonOpen && (
+        <Suspense fallback={<p role="status">Ouverture du comparateur…</p>}>
+          <ComparisonDialog
+            initial={motifsOpen ? undefined : data?.path}
+            busy={busy}
+            perform={perform}
+            onClose={() => setComparisonOpen(false)}
+          />
+        </Suspense>
+      )}
       <StepBar
+        onCompare={() => setComparisonOpen(true)}
         hasProject={!!data}
         motifsOpen={motifsOpen}
         native={native}
@@ -541,16 +603,6 @@ export default function App({
         onCommand={runCommand}
         onProjects={actions.showProjects}
         onLibrary={actions.showLibrary}
-        settingsSheet={
-          shortWindow &&
-          !motifsOpen &&
-          !!data &&
-          mode !== 'variants' &&
-          !(mode === 'geometry' && journeyStep === 'dossier')
-        }
-        settingsOpen={settingsOpen}
-        onSettingsOpenChange={setSettingsOpen}
-        parameters={parametersColumn}
         tools={tools}
         projectsFolder={actions.projectsFolder}
         onChooseProjectsFolder={actions.chooseProjectsFolder}
@@ -563,7 +615,7 @@ export default function App({
         capabilities={capabilities}
         diagnosing={diagnosing}
         refreshCapabilities={refreshCapabilities}
-        issue={!model.issueInParameters && issueBlock}
+        issue={!issueInParameters && issueBlock}
         data={data}
         native={native}
         busy={busy}
@@ -577,6 +629,7 @@ export default function App({
         native={native}
         busy={busy}
         unsaved={unsaved}
+        abandoned={abandoned}
         error={error}
         perform={perform}
         background={background}
@@ -600,54 +653,64 @@ export default function App({
           setMotifsOpen(false);
         }}
       />
-      {motifsOpen || !workbench ? (
-        <LibraryView
-          session={librarySession}
-          onSessionChange={setLibrarySession}
-          native={native}
-          busy={busy}
-          onPick={(id, options) => void actions.startMotif(id, options)}
-          onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
-          onImport={() => void actions.create()}
-          onPrompt={() => runCommand('cutting-prompt')}
-          onClose={data ? () => setMotifsOpen(false) : undefined}
-          drafts={actions.drafts}
-          preparations={actions.preparations}
-          unreadableCreations={actions.unreadableCreations}
-          unsaved={unsaved}
-          perform={perform}
-          onRefreshDrafts={() => void actions.showLibrary()}
-          onOpenDraft={(path) => void actions.resumeDraft(path)}
-          onDemo={() => void actions.demo()}
-          onVariantDemo={() => void actions.demo('variants')}
-          onLimitsDemo={() => void actions.demo('limits')}
-          onStudy={onStudy}
-        />
-      ) : (
-        <Workspace
-          stability={stability}
-          workbench={workbench}
-          parameters={parametersColumn}
-          resizablePanels={resizablePanels}
-          panelWidths={panelWidths}
-          displayScale={displayScale}
-          wideLayout={wideLayout}
-          shortWindow={shortWindow}
-          resizeWithKey={resizeWithKey}
-          beginDrag={beginDrag}
-          scene={{ sceneKey, visibleScene, sceneError, retrySceneButton }}
-          dossier={{
-            onQuantityDraftChange,
-            packageQuantity,
-            packageQuantityIssue,
-            setPackageQuantity,
-            onWorkshop: (field = 'workshop') => {
-              setWorkshopField(field);
-              setWorkshopOpen(true);
-            },
-            onBending: (path, view) => setDossierBending({ path, view }),
-          }}
-        />
+      {(motifsOpen || !workbench) && (
+        <ScreenBoundary shows={String(projectsRequest)}>
+          <LibraryView
+            session={librarySession}
+            onSessionChange={setLibrarySession}
+            projectsRequest={projectsRequest}
+            native={native}
+            busy={busy}
+            onPick={(id, options) => void actions.startMotif(id, options)}
+            onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
+            onImport={() => void actions.create()}
+            onPrompt={() => runCommand('cutting-prompt')}
+            onClose={data ? () => setMotifsOpen(false) : undefined}
+            drafts={actions.drafts}
+            preparations={actions.preparations}
+            unreadableCreations={actions.unreadableCreations}
+            unsaved={unsaved}
+            perform={perform}
+            onRefreshDrafts={() => void actions.showLibrary()}
+            onOpenDraft={(path) => void actions.resumeDraft(path)}
+            onDemo={() => void actions.demo()}
+            onVariantDemo={() => void actions.demo('variants')}
+            onLimitsDemo={() => void actions.demo('limits')}
+            onStudy={onStudy}
+          />
+        </ScreenBoundary>
+      )}
+      {workbench && (
+        // Behind the library, the workshop keeps what is typed in its forms.
+        <Activity mode={motifsOpen ? 'hidden' : 'visible'}>
+          <ScreenBoundary shows={[data?.path, mode, journeyStep, view, panel].join()}>
+            <Workspace
+              workbench={workbench}
+              parameters={parametersColumn}
+              shown={!motifsOpen}
+              hasCanvas={hasCanvas}
+              paneLayout={paneLayout}
+              onLocated={onLocated}
+              onPane={(pane, open) => setPaneState((state) => withPane(state, paneLayout, panesOf, pane, open))}
+              panelWidths={panelWidths}
+              displayScale={displayScale}
+              resizeWithKey={resizeWithKey}
+              beginDrag={beginDrag}
+              scene={{ sceneKey, visibleScene, sceneError, retrySceneButton }}
+              dossier={{
+                onQuantityDraftChange,
+                packageQuantity,
+                packageQuantityIssue,
+                setPackageQuantity,
+                onWorkshop: (field = 'workshop') => {
+                  setWorkshopField(field);
+                  setWorkshopOpen(true);
+                },
+                onBending: (path, view) => setDossierBending({ path, view }),
+              }}
+            />
+          </ScreenBoundary>
+        </Activity>
       )}
       <DialogHost
         data={data}
@@ -678,12 +741,13 @@ export default function App({
         setDebugOpen={setDebugOpen}
       />
       <StatusBar
-        calculationProgress={calculationProgress}
+        progress={calculationProgress}
         status={calculating && !busy ? { tone: 'busy', text: 'Calcul mécanique en cours' } : footerStatus}
         busy={busy}
         cancelCalculation={calculating ? cancelCalculation : undefined}
         cancel={cancel}
         messages={messages}
+        step={progressLine}
         setMessages={setMessages}
         setError={setError}
         onDebug={() => setDebugOpen(true)}

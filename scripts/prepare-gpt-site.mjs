@@ -56,7 +56,7 @@ for (const [filename, original, relocated] of [
   const file = resolve(destination, 'src', filename);
   await writeFile(file, (await readFile(file, 'utf8')).replaceAll(original, relocated));
 }
-for (const filename of ['index.html', 'tsconfig.json', 'vite.config.ts', 'package-lock.json']) {
+for (const filename of ['index.html', 'tsconfig.json', 'vite.config.ts', 'bundlePlugins.ts', 'package-lock.json']) {
   await cp(resolve(source, filename), resolve(destination, filename));
 }
 const manifest = JSON.parse(await readFile(resolve(source, 'package.json'), 'utf8'));

@@ -5,6 +5,8 @@ import { saveStatusLabel, type ShellAction } from '../shellFrame';
 type AppHeaderProps = {
   projectName: string | undefined;
   hasProject: boolean;
+  /** The library has its own title: the name of the project is then only a reminder. */
+  heading: boolean;
   unsaved: boolean;
   primary: ShellAction;
   onCommand: (id: string) => void;
@@ -20,6 +22,7 @@ type AppHeaderProps = {
 export function AppHeader({
   projectName,
   hasProject,
+  heading,
   unsaved,
   primary,
   onCommand,
@@ -30,6 +33,7 @@ export function AppHeader({
   displayScaleIssue,
   previewBanner,
 }: AppHeaderProps) {
+  const ProjectName = heading ? 'h1' : 'span';
   return (
     <>
       <header
@@ -39,13 +43,15 @@ export function AppHeader({
         data-primary={primary.id}
       >
         <div className="brand">
-          <span className="brand-mark">AC</span>
+          <span className="brand-mark" aria-hidden="true">
+            AC
+          </span>
           <div>
             ACIER CORTEN<small>ATELIER</small>
           </div>
         </div>
         <div className="project-title">
-          {projectName ?? 'Votre prochain panneau'}
+          <ProjectName>{projectName ?? 'Votre prochain panneau'}</ProjectName>
           <small className="project-save">{saveStatusLabel(hasProject, unsaved)}</small>
         </div>
         <button
@@ -73,11 +79,6 @@ export function AppHeader({
           />
           {primary.label}
         </button>
-        {primary.reason && (
-          <span id="shell-primary-reason" className="shell-reason" role="note">
-            {primary.reason}
-          </span>
-        )}
         <label className="theme-choice">
           Thème
           <select aria-label="Thème" value={themePreference} onChange={(event) => chooseTheme(event.target.value)}>
@@ -101,16 +102,25 @@ export function AppHeader({
           </select>
         </label>
       </header>
-      {displayScaleIssue && (
-        <p className="display-scale-notice" role="status">
-          {displayScaleIssue}
-        </p>
-      )}
-      {previewBanner && (
-        <div className="preview-banner">
-          Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent
-          l’application installée.
-        </div>
+      {(primary.reason || displayScaleIssue || previewBanner) && (
+        <section className="window-notices" aria-label="Messages de la fenêtre">
+          {primary.reason && (
+            <p id="shell-primary-reason" className="shell-reason-bar" role="note">
+              {primary.reason}
+            </p>
+          )}
+          {displayScaleIssue && (
+            <p className="display-scale-notice" role="status">
+              {displayScaleIssue}
+            </p>
+          )}
+          {previewBanner && (
+            <div className="preview-banner">
+              Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement
+              nécessitent l’application installée.
+            </div>
+          )}
+        </section>
       )}
     </>
   );

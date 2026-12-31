@@ -1,0 +1,13 @@
+[package]
+name = "acier-worker"
+version = "0.1.0"
+edition = "2021"
+publish = false
+# Built and locked with the Tauri shell until the native shell joins (docs/architecture/NHS_MIGRATION_PLAN.md).
+workspace = "../../desktop/src-tauri"
+description = "Native side of the Acier Corten Python worker: process pool, NDJSON exchange, cancellation, native services"
+
+[dependencies]
+# float_roundtrip: one ULP of drift on a coordinate invalidates the worker's correction previews.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"

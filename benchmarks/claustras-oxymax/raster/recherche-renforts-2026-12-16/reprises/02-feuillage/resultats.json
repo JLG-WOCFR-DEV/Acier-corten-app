@@ -1,0 +1,384 @@
+{
+  "panneau": "02-feuillage",
+  "source_sha256": "6ee599853f26457eeac0433a9039c40b8b36088d7f25fd73d181c3f18b254c6a",
+  "cible_mm": 0.1573136,
+  "manuel_mm": null,
+  "etapes": [
+    {
+      "kind": "bridge",
+      "points": [
+        [
+          252.052,
+          211.662
+        ],
+        [
+          265.66,
+          201.279
+        ]
+      ],
+      "width_mm": 12.0,
+      "fillet_radius_mm": 5.0
+    }
+  ],
+  "recherche": {
+    "schema_version": 1,
+    "screen_mesh_mm": 6.0,
+    "verify_meshes_mm": [
+      3.0,
+      2.0
+    ],
+    "target_mm": 0.1573136,
+    "baseline_screen_mm": 0.4507259,
+    "baseline_peak_svg_mm": [
+      236.83,
+      198.77
+    ],
+    "final_screen_mm": 0.1511202,
+    "rounds": [
+      {
+        "round": 1,
+        "start_mm": 0.4507259,
+        "candidates": [
+          {
+            "label": "tour-1-candidat-1",
+            "description": "Pont 12 mm (275, 220) → (279, 213)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  275.208,
+                  220.398
+                ],
+                [
+                  278.524,
+                  212.517
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1582353,
+            "added_area_mm2": 143.537
+          },
+          {
+            "label": "tour-1-candidat-2",
+            "description": "Pont 12 mm (240, 200) → (244, 188)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  239.724,
+                  200.034
+                ],
+                [
+                  244.315,
+                  188.322
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "rejected",
+            "reason": "Nouveaux constats de découpe : CUTOUT_TIP",
+            "max_displacement_mm": null,
+            "added_area_mm2": 281.171
+          },
+          {
+            "label": "tour-1-candidat-3",
+            "description": "Pont 12 mm (199, 198) → (194, 185)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  198.945,
+                  198.042
+                ],
+                [
+                  194.38,
+                  185.325
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1644274,
+            "added_area_mm2": 191.744
+          },
+          {
+            "label": "tour-1-candidat-4",
+            "description": "Congés R 6 mm autour de (237, 199)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                236.833,
+                198.771
+              ],
+              "radius_mm": 30.0,
+              "fillet_radius_mm": 6.0
+            },
+            "status": "rejected",
+            "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+            "max_displacement_mm": null,
+            "added_area_mm2": 163.539
+          },
+          {
+            "label": "tour-1-candidat-5",
+            "description": "Congés R 6 mm autour de (196, 199)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                195.905,
+                198.725
+              ],
+              "radius_mm": 30.0,
+              "fillet_radius_mm": 6.0
+            },
+            "status": "rejected",
+            "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
+            "max_displacement_mm": null,
+            "added_area_mm2": 48.266
+          },
+          {
+            "label": "tour-1-candidat-6",
+            "description": "Épaississement 2 mm autour de (237, 199)",
+            "step": {
+              "kind": "thicken",
+              "center": [
+                236.833,
+                198.771
+              ],
+              "radius_mm": 30.0,
+              "amount_mm": 2.0
+            },
+            "status": "rejected",
+            "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+            "max_displacement_mm": null,
+            "added_area_mm2": 437.25
+          },
+          {
+            "label": "tour-1-candidat-7",
+            "description": "Pont 12 mm (252, 212) → (266, 201)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  252.052,
+                  211.662
+                ],
+                [
+                  265.66,
+                  201.279
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1511202,
+            "added_area_mm2": 265.592
+          },
+          {
+            "label": "tour-1-candidat-8",
+            "description": "Pont 12 mm (294, 234) → (305, 217)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  293.758,
+                  234.408
+                ],
+                [
+                  304.951,
+                  216.891
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1627344,
+            "added_area_mm2": 366.553
+          },
+          {
+            "label": "tour-1-candidat-9",
+            "description": "Pont 12 mm (183, 206) → (174, 195)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  183.25,
+                  206.317
+                ],
+                [
+                  173.507,
+                  195.414
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1770226,
+            "added_area_mm2": 207.3
+          },
+          {
+            "label": "tour-1-candidat-10",
+            "description": "Pont 12 mm (217, 197) → (217, 177)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  216.845,
+                  197.249
+                ],
+                [
+                  216.817,
+                  176.835
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "rejected",
+            "reason": "Nouveaux constats de découpe : CUTOUT_TIP",
+            "max_displacement_mm": null,
+            "added_area_mm2": 275.632
+          },
+          {
+            "label": "tour-1-candidat-11",
+            "description": "Congés R 6 mm autour de (272, 219)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                272.274,
+                218.835
+              ],
+              "radius_mm": 30.0,
+              "fillet_radius_mm": 6.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1575784,
+            "added_area_mm2": 183.07
+          }
+        ],
+        "accepted": "tour-1-candidat-7"
+      }
+    ],
+    "verification": [
+      {
+        "mesh_mm": 3.0,
+        "baseline_mm": 0.4512776,
+        "final_mm": 0.1513016,
+        "improvement_percent": 66.47261020710977,
+        "baseline_peak_svg_mm": [
+          236.83,
+          198.77
+        ],
+        "final_peak_svg_mm": [
+          192.29,
+          200.16
+        ],
+        "baseline_run": {
+          "label": "verification-3-reference",
+          "mesh_mm": 3.0,
+          "max_displacement_mm": 0.4512776,
+          "mass_kg": 2.5274629566473736,
+          "run_sha256": "c43486e57e8c11e47f7080608fa4c72729b52cee2a8b284eccb0bc72e99f0897",
+          "directory": "calculations/reinforcement-search-81d10811e200/verification-3-reference"
+        },
+        "final_run": {
+          "label": "verification-3-renforce",
+          "mesh_mm": 3.0,
+          "max_displacement_mm": 0.1513016,
+          "mass_kg": 2.5337176508088066,
+          "run_sha256": "34bdca4e1889385321679ef592ddc8ca2876faf52d86cb6952dca1d27fe090f4",
+          "directory": "calculations/reinforcement-search-81d10811e200/verification-3-renforce"
+        }
+      },
+      {
+        "mesh_mm": 2.0,
+        "baseline_mm": 0.4515286,
+        "final_mm": 0.1513316,
+        "improvement_percent": 66.48460363308104,
+        "baseline_peak_svg_mm": [
+          236.83,
+          198.77
+        ],
+        "final_peak_svg_mm": [
+          192.69,
+          200.0
+        ],
+        "baseline_run": {
+          "label": "verification-2-reference",
+          "mesh_mm": 2.0,
+          "max_displacement_mm": 0.4515286,
+          "mass_kg": 2.5274629566473736,
+          "run_sha256": "0d2ab3573aa0a72cb6eebe11f424015aa3e42d18fe2823f7c98cacdd8c9dfcac",
+          "directory": "calculations/reinforcement-search-81d10811e200/verification-2-reference"
+        },
+        "final_run": {
+          "label": "verification-2-renforce",
+          "mesh_mm": 2.0,
+          "max_displacement_mm": 0.1513316,
+          "mass_kg": 2.5337176508088066,
+          "run_sha256": "5e6efc2ce3df75038001fcaf129b0741b40476037fa6cc76f3cc34a96f590985",
+          "directory": "calculations/reinforcement-search-81d10811e200/verification-2-renforce"
+        }
+      }
+    ],
+    "meets_target": true,
+    "stop_reason": "target_reached",
+    "repair": {
+      "allowed_mm": 0.1573136,
+      "findings_source": [],
+      "findings_before": [],
+      "findings_after": [],
+      "rounds": [],
+      "stop_reason": "resolved"
+    },
+    "added_area_mm2": 265.592,
+    "added_mass_g": 6.255,
+    "elapsed_seconds": 342.3,
+    "notice": "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. Règles Oxymax non confirmées.",
+    "solver": "calculix",
+    "work_directory": "calculations/reinforcement-search-81d10811e200"
+  },
+  "ajout_mm2": 265.5921087657532,
+  "retrait_mm2": 2.5992341086911317e-15,
+  "ecart_relu_mm2": 1.180856595164599e-08,
+  "controle_svg_source": {
+    "constats": [],
+    "ajour_pct": 32.92295762613124,
+    "densite_max_m_par_m2": 57.487507425701274
+  },
+  "controle_svg": {
+    "constats": [],
+    "ajour_pct": 32.75696255815467,
+    "densite_max_m_par_m2": 57.487507425701274
+  },
+  "relecture_dxf": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.9635921549503222e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      32
+    ],
+    "topology_after": [
+      1,
+      32
+    ]
+  },
+  "svg_sha256": "1e8a7b30f2e25d6561db83924af5c2fad0cef3b8d4c5d290ef3bf822bb4c902d",
+  "dxf_sha256": "a62b3abbb993326fc5ae0239b34fa929fffaf116da51b1cc9b6c40e41dba3436",
+  "duree_s": 342.3
+}

@@ -1,0 +1,827 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-22",
+ "poste": "Linux omarchy, 12 fils, 32 Go, CalculiX 2.20",
+ "temoin": "49fcbb6",
+ "repetitions": 1,
+ "cas": [
+  {
+   "panneau": "bambou",
+   "code": "avant C4",
+   "taches": 3,
+   "duree_s": 164.5,
+   "pic_processus_mo": 1056,
+   "pic_conteneurs_mo": 4721,
+   "pic_cumule_mo": 5297,
+   "libre_minimum_mo": 12393,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       327.872,
+       257.792
+      ],
+      [
+       380.0,
+       257.667
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    }
+   ],
+   "svg_sha256": "61ab29af96cd92102a01f804eb4b711f0f192bd866d7c8f81de888ff270ab728",
+   "dxf_sha256": "d0b5b36f6d3a54d053d8f22769075f0dbcf88bfc9be8b11c9d34ceb3281dfb56",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.4044063,
+     "final_mm": 0.1733453
+    }
+   ]
+  },
+  {
+   "panneau": "bambou",
+   "code": "C4",
+   "taches": 3,
+   "duree_s": 162.0,
+   "pic_processus_mo": 1024,
+   "pic_conteneurs_mo": 4710,
+   "pic_cumule_mo": 5206,
+   "libre_minimum_mo": 12093,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       327.872,
+       257.792
+      ],
+      [
+       380.0,
+       257.667
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    }
+   ],
+   "svg_sha256": "61ab29af96cd92102a01f804eb4b711f0f192bd866d7c8f81de888ff270ab728",
+   "dxf_sha256": "4b35609ddceb7a12c6437788a9ac33d5338f9261fd56f7332d98edb1ba922524",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.4044063,
+     "final_mm": 0.1733453
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 3.013,
+     "reference": 18.216,
+     "screening": 73.929,
+     "verification": 66.579,
+     "mesh_planning": 3.583
+    },
+    "run_seconds": {
+     "meshing": 20.697,
+     "solving": 153.048,
+     "reading": 93.808,
+     "files": 103.485
+    },
+    "runs": 9,
+    "writing_seconds": 1.084,
+    "total_seconds": 166.699
+   },
+   "capacity": {
+    "requested": 3,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 16227
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 3,
+      "slots": 3,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 16571
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 3078,
+      "available_mb": 16139
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  },
+  {
+   "panneau": "bambou",
+   "code": "C4",
+   "taches": 2,
+   "duree_s": 172.0,
+   "pic_processus_mo": 1006,
+   "pic_conteneurs_mo": 4706,
+   "pic_cumule_mo": 5202,
+   "libre_minimum_mo": 12364,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       327.872,
+       257.792
+      ],
+      [
+       380.0,
+       257.667
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    }
+   ],
+   "svg_sha256": "61ab29af96cd92102a01f804eb4b711f0f192bd866d7c8f81de888ff270ab728",
+   "dxf_sha256": "61247dbbce010a8f3242b1b45323eae3daeb3fa11f8c762191c266f3f15d77a6",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.4044063,
+     "final_mm": 0.1733453
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 2.99,
+     "reference": 19.233,
+     "screening": 88.761,
+     "verification": 60.841,
+     "mesh_planning": 4.02
+    },
+    "run_seconds": {
+     "meshing": 16.525,
+     "solving": 144.633,
+     "reading": 75.828,
+     "files": 80.45
+    },
+    "runs": 9,
+    "writing_seconds": 0.957,
+    "total_seconds": 176.997
+   },
+   "capacity": {
+    "requested": 2,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 15219
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 15417
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 3078,
+      "available_mb": 15687
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  },
+  {
+   "panneau": "bambou",
+   "code": "C4",
+   "taches": 1,
+   "duree_s": 262.8,
+   "pic_processus_mo": 659,
+   "pic_conteneurs_mo": 2365,
+   "pic_cumule_mo": 2725,
+   "libre_minimum_mo": 14687,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       327.872,
+       257.792
+      ],
+      [
+       380.0,
+       257.667
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    }
+   ],
+   "svg_sha256": "61ab29af96cd92102a01f804eb4b711f0f192bd866d7c8f81de888ff270ab728",
+   "dxf_sha256": "9a7791a8024a06f9b38277831cff4f1db8205b9580ab1564237e28949207187e",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.4044063,
+     "final_mm": 0.1733453
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 3.058,
+     "reference": 20.708,
+     "screening": 150.365,
+     "verification": 88.5,
+     "mesh_planning": 4.156
+    },
+    "run_seconds": {
+     "meshing": 20.616,
+     "solving": 146.504,
+     "reading": 46.494,
+     "files": 45.518
+    },
+    "runs": 9,
+    "writing_seconds": 0.963,
+    "total_seconds": 267.957
+   },
+   "capacity": {
+    "requested": 1,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 16458
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1681,
+      "available_mb": 16585
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 3078,
+      "available_mb": 16465
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  },
+  {
+   "panneau": "ramures",
+   "code": "avant C4",
+   "taches": 3,
+   "duree_s": 216.7,
+   "pic_processus_mo": 887,
+   "pic_conteneurs_mo": 3587,
+   "pic_cumule_mo": 4060,
+   "libre_minimum_mo": 12869,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       244.623,
+       122.673
+      ],
+      [
+       246.479,
+       104.234
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    },
+    {
+     "kind": "thicken",
+     "center": [
+      312.589,
+      57.729
+     ],
+     "radius_mm": 12.0,
+     "amount_mm": 0.769
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      304.265,
+      242.338
+     ],
+     "radius_mm": 37.441,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      242.338,
+      74.882
+     ],
+     "radius_mm": 74.882,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "offset",
+     "amount_mm": 0.231
+    }
+   ],
+   "svg_sha256": "202564ffdb2b0732326d6a4c2cb84c756475d7b286a1d48b2ce8f8d577ebedbb",
+   "dxf_sha256": "b738ca7c95f6ad1f7179092d4d0b43cb29f463f6895d1979219bfeef9deea855",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.1898102,
+     "final_mm": 0.1268798
+    }
+   ]
+  },
+  {
+   "panneau": "ramures",
+   "code": "C4",
+   "taches": 3,
+   "duree_s": 219.6,
+   "pic_processus_mo": 972,
+   "pic_conteneurs_mo": 3706,
+   "pic_cumule_mo": 4355,
+   "libre_minimum_mo": 12622,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       244.623,
+       122.673
+      ],
+      [
+       246.479,
+       104.234
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    },
+    {
+     "kind": "thicken",
+     "center": [
+      312.589,
+      57.729
+     ],
+     "radius_mm": 12.0,
+     "amount_mm": 0.769
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      304.265,
+      242.338
+     ],
+     "radius_mm": 37.441,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      242.338,
+      74.882
+     ],
+     "radius_mm": 74.882,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "offset",
+     "amount_mm": 0.231
+    }
+   ],
+   "svg_sha256": "202564ffdb2b0732326d6a4c2cb84c756475d7b286a1d48b2ce8f8d577ebedbb",
+   "dxf_sha256": "db6b24752ff6e549745a84abdbdf246e3e86ef863e5ca1ef2789b91676066b0a",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.1898102,
+     "final_mm": 0.1268798
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 23.61,
+     "reference": 16.373,
+     "screening": 51.942,
+     "repair_screening": 76.19,
+     "verification": 50.865,
+     "mesh_planning": 2.443
+    },
+    "run_seconds": {
+     "meshing": 21.521,
+     "solving": 184.887,
+     "reading": 118.172,
+     "files": 98.955
+    },
+    "runs": 17,
+    "writing_seconds": 0.685,
+    "total_seconds": 222.714
+   },
+   "capacity": {
+    "requested": 3,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16295
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 3,
+      "slots": 3,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15784
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15945
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15777
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15242
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15778
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 2526,
+      "available_mb": 15740
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  },
+  {
+   "panneau": "ramures",
+   "code": "C4",
+   "taches": 2,
+   "duree_s": 234.1,
+   "pic_processus_mo": 967,
+   "pic_conteneurs_mo": 3716,
+   "pic_cumule_mo": 4369,
+   "libre_minimum_mo": 13219,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       244.623,
+       122.673
+      ],
+      [
+       246.479,
+       104.234
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    },
+    {
+     "kind": "thicken",
+     "center": [
+      312.589,
+      57.729
+     ],
+     "radius_mm": 12.0,
+     "amount_mm": 0.769
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      304.265,
+      242.338
+     ],
+     "radius_mm": 37.441,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      242.338,
+      74.882
+     ],
+     "radius_mm": 74.882,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "offset",
+     "amount_mm": 0.231
+    }
+   ],
+   "svg_sha256": "202564ffdb2b0732326d6a4c2cb84c756475d7b286a1d48b2ce8f8d577ebedbb",
+   "dxf_sha256": "d0bbc89e5db3d5019dc62d53b8dfd650be328098007ca7c5ec11f931fee13701",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.1898102,
+     "final_mm": 0.1268798
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 24.919,
+     "reference": 13.44,
+     "screening": 57.301,
+     "repair_screening": 89.71,
+     "verification": 48.117,
+     "mesh_planning": 2.45
+    },
+    "run_seconds": {
+     "meshing": 24.939,
+     "solving": 180.142,
+     "reading": 102.291,
+     "files": 94.234
+    },
+    "runs": 17,
+    "writing_seconds": 0.601,
+    "total_seconds": 237.135
+   },
+   "capacity": {
+    "requested": 2,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 17002
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16750
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15909
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15749
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16147
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 15510
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 2,
+      "slots": 2,
+      "reduced_by": null,
+      "run_mb": 2526,
+      "available_mb": 15823
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  },
+  {
+   "panneau": "ramures",
+   "code": "C4",
+   "taches": 1,
+   "duree_s": 315.0,
+   "pic_processus_mo": 656,
+   "pic_conteneurs_mo": 1882,
+   "pic_cumule_mo": 2359,
+   "libre_minimum_mo": 14996,
+   "etapes": [
+    {
+     "kind": "bridge",
+     "points": [
+      [
+       244.623,
+       122.673
+      ],
+      [
+       246.479,
+       104.234
+      ]
+     ],
+     "width_mm": 12.0,
+     "fillet_radius_mm": 5.0
+    },
+    {
+     "kind": "thicken",
+     "center": [
+      312.589,
+      57.729
+     ],
+     "radius_mm": 12.0,
+     "amount_mm": 0.769
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      304.265,
+      242.338
+     ],
+     "radius_mm": 37.441,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "fillet",
+     "center": [
+      242.338,
+      74.882
+     ],
+     "radius_mm": 74.882,
+     "fillet_radius_mm": 4.8
+    },
+    {
+     "kind": "offset",
+     "amount_mm": 0.231
+    }
+   ],
+   "svg_sha256": "202564ffdb2b0732326d6a4c2cb84c756475d7b286a1d48b2ce8f8d577ebedbb",
+   "dxf_sha256": "6f8a9ab01f438b2590230ccbb2d43ca98c89e86977ca392600e5e45b6868cb79",
+   "verification": [
+    {
+     "mesh_mm": 3.0,
+     "baseline_mm": 0.1898102,
+     "final_mm": 0.1268798
+    }
+   ],
+   "timings": {
+    "schema_version": 1,
+    "wall_seconds": {
+     "generation": 23.099,
+     "reference": 14.793,
+     "screening": 86.078,
+     "repair_screening": 118.504,
+     "verification": 72.104,
+     "mesh_planning": 2.504
+    },
+    "run_seconds": {
+     "meshing": 18.935,
+     "solving": 172.781,
+     "reading": 52.714,
+     "files": 46.544
+    },
+    "runs": 17,
+    "writing_seconds": 0.615,
+    "total_seconds": 318.167
+   },
+   "capacity": {
+    "requested": 1,
+    "reserve_mb": 1024,
+    "batches": [
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16810
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16202
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16411
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16411
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16327
+     },
+     {
+      "mesh_mm": 6.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 1326,
+      "available_mb": 16112
+     },
+     {
+      "mesh_mm": 3.0,
+      "wanted": 1,
+      "slots": 1,
+      "reduced_by": null,
+      "run_mb": 2526,
+      "available_mb": 16337
+     }
+    ],
+    "reduced": false,
+    "repeated_alone": []
+   }
+  }
+ ],
+ "note_dxf": "Les empreintes DXF diffèrent par la date et l’identifiant du fichier ; les entités de contour sont identiques dans tous les cas d’un même panneau."
+}

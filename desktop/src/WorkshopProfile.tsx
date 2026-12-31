@@ -10,20 +10,29 @@ import {
   changeWorkshopRule,
   changeWorkshopMeasurement,
   enableNumericWorkshop,
-  enableReferenceWorkshop,
+  enableScopedWorkshop,
+  confirmForScope,
+  scopeText,
+  toReconfirm,
   numericWorkshopKeys,
   workshopFields,
   workshopInputsValid,
   workshopConfirmationMissing,
   readWorkshopDraft,
+  reopenedRules,
   workshopDraftKey,
   type WorkshopState,
   type WorkshopProfile as Profile,
   type WorkshopRule,
 } from './workshopForm';
-import WorkshopMeasurementInput, { v4MeasurementKeys, v6MeasurementKeys } from './WorkshopMeasurementInput';
+import WorkshopMeasurementInput, {
+  v4MeasurementKeys,
+  v6MeasurementKeys,
+  v7MeasurementKeys,
+} from './WorkshopMeasurementInput';
 import './workshopProfile.css';
 import { ActionIcon, IconButton } from './ActionIcon';
+import { LiveNotice } from './LiveNotice';
 type Data = Record<string, any>;
 export default function WorkshopProfile({
   path,
@@ -136,10 +145,13 @@ export default function WorkshopProfile({
       setSaved(response);
       setProfile(response.profile);
       const downgraded = response.downgraded_stock_references;
+      const reopened = reopenedRules(saved.profile, response.profile);
       setNotice(
         downgraded?.length
           ? `Profil enregistré, mais la confirmation de stock a été ramenée à « Sur devis » pour : ${downgraded.join(', ')} (réanalysez le motif courant avant de confirmer la disponibilité pour cette commande).`
-          : 'Profil enregistré dans le projet. Il sera joint au prochain export de revue.',
+          : reopened > 0
+            ? `Profil enregistré. Cet atelier n’a pas donné les confirmations du précédent : ${reopened} à refaire.`
+            : 'Profil enregistré dans le projet. Il sera joint au prochain export de revue.',
       );
       try {
         clearCopy();
@@ -150,6 +162,7 @@ export default function WorkshopProfile({
     setBusy(false);
   }
   const locked = busy || !!pending || unreadable;
+  const reopening = saved && profile ? reopenedRules(saved.profile, profile) : 0;
   const fields = saved && profile ? workshopFields(saved.fields, profile.schema_version) : {};
   return (
     <dialog
@@ -195,7 +208,7 @@ export default function WorkshopProfile({
           }
         />
       )}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
       {!saved && (
         <button type="button" disabled={busy} onClick={() => void load()}>
           Recharger le profil
@@ -264,11 +277,20 @@ export default function WorkshopProfile({
                 {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
                 {Object.keys(fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}
               </p>
+              {reopening > 0 && (
+                <p role="status">
+                  Un autre atelier donne ses propres confirmations : {reopening} à refaire après l’enregistrement.
+                </p>
+              )}
               <WorkshopStock
                 rows={profile.stock ?? []}
                 onChange={(stock) => {
                   const upgraded = enableNumericWorkshop(profile);
-                  edit({ ...upgraded, schema_version: upgraded.schema_version >= 6 ? 6 : 5, stock });
+                  edit({
+                    ...upgraded,
+                    schema_version: upgraded.schema_version >= 6 ? upgraded.schema_version : 5,
+                    stock,
+                  });
                 }}
               />
               {profile.schema_version < 4 && (
@@ -309,35 +331,45 @@ export default function WorkshopProfile({
                 l’étude brise-vue du 26 octobre 2026, provisoires jusqu’à la confirmation de l’atelier. Les règles
                 confirmées ne changent pas.
               </p>
-              {profile.schema_version < 6 && (
+              {profile.schema_version < 7 && (
                 <>
                   <button
                     type="button"
                     disabled={locked}
                     onClick={() => {
-                      const next = enableReferenceWorkshop(profile);
+                      const next = enableScopedWorkshop(profile);
                       edit(next);
                       setNotice(
-                        'Rubriques Ponts longs et Ajour global ajoutées, et mesure de manutention ouverte : à renseigner puis enregistrer.' +
+                        'Rubriques du verdict et du placement ajoutées : à renseigner puis enregistrer.' +
                           (profile.rules.handling.status === 'confirmed' && next.rules.handling.status !== 'confirmed'
                             ? ' La manutention confirmée repasse provisoire tant que sa masse par personne n’est pas saisie.'
+                            : '') +
+                          (Object.values(next.rules).some((r) => r.status === 'confirmed')
+                            ? ' Les confirmations déjà données sont à redonner pour cette tôle : leur portée n’était pas enregistrée.'
                             : ''),
                       );
                     }}
                   >
                     <ActionIcon name="fill" />
-                    Déclarer les repères du verdict
+                    Ajouter les repères du verdict et le placement
                   </button>
                   <p className="helper">
-                    Ponts longs, ajour global et masse de manutention par personne deviennent des règles atelier, que
-                    l’atelier peut confirmer. Sans elles, le verdict garde ses repères provisoires.
+                    Ponts longs, ajour global, masse de manutention, fentes, trait de coupe, voile et placement
+                    deviennent des règles que l’atelier peut confirmer. Chaque confirmation retient la nuance,
+                    l’épaisseur et le procédé pour lesquels elle est donnée. Sans ces règles, le verdict garde ses
+                    repères provisoires.
                   </p>
                 </>
               )}
               {Object.entries(fields).map(([key, label]) => {
                 const row = profile.rules[key];
                 const change = (field: keyof WorkshopRule, value: string) =>
-                  edit(changeWorkshopRule(profile, key, field, value));
+                  edit(
+                    field === 'status' && value === 'confirmed'
+                      ? confirmForScope(profile, key, saved.scope)
+                      : changeWorkshopRule(profile, key, field, value),
+                  );
+                const again = toReconfirm(saved, profile, key);
                 const missing = workshopConfirmationMissing(profile, key);
                 return (
                   <details
@@ -348,14 +380,17 @@ export default function WorkshopProfile({
                     <summary>
                       {label}
                       <span>
-                        {row.status === 'confirmed'
-                          ? 'Confirmation déclarée'
-                          : row.value || row.measurement
-                            ? 'Provisoire'
-                            : 'À renseigner'}
+                        {again
+                          ? 'À reconfirmer'
+                          : row.status === 'confirmed'
+                            ? 'Confirmation déclarée'
+                            : row.value || row.measurement
+                              ? 'Provisoire'
+                              : 'À renseigner'}
                       </span>
                     </summary>
-                    {profile.schema_version >= 6 && v6MeasurementKeys.includes(key) && (
+                    {((profile.schema_version >= 6 && v6MeasurementKeys.includes(key)) ||
+                      (profile.schema_version >= 7 && v7MeasurementKeys.includes(key))) && (
                       <WorkshopMeasurementInput
                         field={key}
                         label={label}
@@ -465,6 +500,22 @@ export default function WorkshopProfile({
                         </option>
                       </select>
                     </label>
+                    {row.status === 'confirmed' && row.domain && (
+                      <p className="helper">Confirmée pour : {scopeText(row.domain)}.</p>
+                    )}
+                    {again && saved.scope && (
+                      <>
+                        <p className="helper">
+                          {row.domain ? '' : 'La tôle de cette confirmation n’a pas été enregistrée. '}
+                          Ce projet demande {scopeText(saved.scope)}. La valeur reste appliquée, comme repère
+                          provisoire.
+                        </p>
+                        <button type="button" onClick={() => edit(confirmForScope(profile, key, saved.scope))}>
+                          <ActionIcon name="check" />
+                          L’atelier la confirme pour ce projet
+                        </button>
+                      </>
+                    )}
                     {row.status !== 'confirmed' && missing.length > 0 && (
                       <p className="helper">Pour la confirmer, renseignez : {missing.join(', ')}.</p>
                     )}

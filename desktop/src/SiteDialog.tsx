@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import {
   DEFAULT_STIFFENER_PROFILE,
+  DEFAULT_STIFFENER_SECTION,
+  STIFFENER_PRESETS,
+  stiffenerPresetIndex,
   designPressure,
   LATTICE_NOTE,
   fr,
@@ -11,16 +14,124 @@ import {
   SITE_SUPPORTS,
   siteIssue,
   withHorizontalStiffeners,
+  withStiffenerSection,
   withSupports,
   siteOf,
   type Site,
   type SiteSupports,
+  type StiffenerSection,
 } from './siteForm';
 import './workshopProfile.css';
+import { LiveNotice } from './LiveNotice';
 
 type Data = Record<string, any>;
 
 /** « Site et pose » : wind, pressure coefficient, load factor, supports and deflection of the open project. */
+const sectionLabels = {
+  depth_mm: 'Profondeur, dans le sens du vent (mm)',
+  breadth_mm: 'Largeur, dans le plan de la tôle (mm)',
+  wall_mm: 'Épaisseur de paroi (mm)',
+} as const;
+
+/** Section of the traverse: a common profile, custom dimensions, or a label the app cannot check. */
+function StiffenerFields({ site, setSite }: { site: Site; setSite: (site: Site) => void }) {
+  const stiffeners = site.horizontal_stiffeners!;
+  const section = stiffeners.section;
+  const preset = stiffenerPresetIndex(section);
+  const [custom, setCustom] = useState(!!section && preset < 0);
+  const choice = !section ? 'none' : custom || preset < 0 ? 'custom' : String(preset);
+  const sizes = (section ?? {}) as Partial<Record<keyof typeof sectionLabels, number>>;
+  const dimensions = (Object.keys(sectionLabels) as (keyof typeof sectionLabels)[]).filter((key) => key in sizes);
+  return (
+    <>
+      <label className="field">
+        <span>Section de la traverse</span>
+        <select
+          value={choice}
+          onChange={(e) => {
+            const value = e.target.value;
+            setCustom(value === 'custom');
+            if (value === 'none') setSite(withHorizontalStiffeners(site, stiffeners.count, stiffeners.profile, null));
+            else if (value === 'custom')
+              setSite(
+                withHorizontalStiffeners(
+                  site,
+                  stiffeners.count,
+                  stiffeners.profile,
+                  section ?? DEFAULT_STIFFENER_SECTION,
+                ),
+              );
+            else {
+              const chosen = STIFFENER_PRESETS[Number(value)];
+              setSite(withHorizontalStiffeners(site, stiffeners.count, chosen.profile, chosen.section));
+            }
+          }}
+        >
+          {STIFFENER_PRESETS.map((item, index) => (
+            <option key={item.profile} value={index}>
+              {item.profile}
+            </option>
+          ))}
+          <option value="custom">Autres dimensions</option>
+          <option value="none">Sans section (non vérifiée, non comptée)</option>
+        </select>
+      </label>
+      {section && choice === 'custom' && (
+        <>
+          <label className="field">
+            <span>Forme</span>
+            <select
+              value={section.shape}
+              onChange={(e) =>
+                setSite(
+                  withStiffenerSection(
+                    site,
+                    e.target.value === 'tube'
+                      ? { shape: 'tube', depth_mm: section.depth_mm, breadth_mm: section.breadth_mm, wall_mm: 3 }
+                      : { shape: 'flat', depth_mm: section.depth_mm, breadth_mm: section.breadth_mm },
+                  ),
+                )
+              }
+            >
+              <option value="tube">Tube</option>
+              <option value="flat">Plat</option>
+            </select>
+          </label>
+          {dimensions.map((key) => (
+            <label className="field" key={key}>
+              <span>{sectionLabels[key]}</span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={Number.isFinite(sizes[key]) ? sizes[key] : ''}
+                onChange={(e) =>
+                  setSite(
+                    withStiffenerSection(site, {
+                      ...section,
+                      [key]: e.target.value === '' ? Number.NaN : e.target.valueAsNumber,
+                    } as StiffenerSection),
+                  )
+                }
+              />
+            </label>
+          ))}
+        </>
+      )}
+      <label className="field">
+        <span>Désignation de la traverse</span>
+        <input
+          type="text"
+          maxLength={120}
+          placeholder={DEFAULT_STIFFENER_PROFILE}
+          value={stiffeners.profile}
+          onChange={(e) => setSite(withHorizontalStiffeners(site, stiffeners.count, e.target.value))}
+        />
+      </label>
+    </>
+  );
+}
+
 export default function SiteDialog({
   data,
   native,
@@ -78,6 +189,7 @@ export default function SiteDialog({
               horizontal_stiffeners: {
                 count: site.horizontal_stiffeners.count,
                 profile: site.horizontal_stiffeners.profile.trim(),
+                ...(site.horizontal_stiffeners.section ? { section: site.horizontal_stiffeners.section } : {}),
               },
             }
           : {}),
@@ -109,7 +221,7 @@ export default function SiteDialog({
         Le vent de calcul vaut vent × cp_net × γ ; il juge la contrainte entre les appuis déclarés. Ces valeurs ne
         remplacent pas une étude du site.
       </p>
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -198,23 +310,11 @@ export default function SiteDialog({
                 </select>
                 <small className="helper">
                   Divise la portée verticale en sous-panneaux égaux (liaison sans jeu supposée ; indicateur poutre
-                  provisoire, à confirmer par calcul coque et serrurerie).
+                  provisoire, à confirmer par calcul coque et serrurerie). La traverse est d’abord vérifiée comme une
+                  poutre entre ses fixations : trop souple ou sans section, elle n’est pas comptée comme appui.
                 </small>
               </label>
-              {site.horizontal_stiffeners && (
-                <label className="field">
-                  <span>Profil de traverse</span>
-                  <input
-                    type="text"
-                    maxLength={120}
-                    placeholder={DEFAULT_STIFFENER_PROFILE}
-                    value={site.horizontal_stiffeners.profile}
-                    onChange={(e) =>
-                      setSite(withHorizontalStiffeners(site, site.horizontal_stiffeners!.count, e.target.value))
-                    }
-                  />
-                </label>
-              )}
+              {site.horizontal_stiffeners && <StiffenerFields site={site} setSite={setSite} />}
             </>
           )}
           <label className="field">

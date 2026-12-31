@@ -1,4 +1,6 @@
 import { hasControlChars } from '../../textGuards.ts';
+import { SupplierQuote } from './sheetLot.ts';
+import { CouponChoices, CouponPhotoNote, CouponReading } from './trialCoupon.ts';
 import { DossierChoices } from './dossierReview.ts';
 import { ReviewPeopleChange } from './reviewPeople.ts';
 import { Schema } from 'effect';
@@ -24,18 +26,29 @@ import {
   text,
 } from './primitives.ts';
 import {
+  aiRetouchProviders,
   Bridge,
   BridgeGroup,
+  BriefArbitration,
+  compositionFamilies,
+  CompositionParameters,
   LocalDesignArchive,
   CuttingSpec,
   PatternParameters,
+  PreservedZones,
+  RectTuple,
+  ReinforceJunction,
   RemoveHole,
   Simplify,
   SvgText,
   Thicken,
+  FormatAdaptation,
+  PrivacyNeed,
+  PrivacyVariantKind,
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
-import { FramingOptions, FrameDimensions } from './framing.ts';
+import { ConfirmedRules, supplierDecisions } from './workshopDelivery.ts';
+import { FramingOptions, FrameDimensions, StraightenCorners } from './framing.ts';
 import { candidateId } from './importCandidate.ts';
 import { DossierInputs } from './dossierInputs.ts';
 
@@ -46,6 +59,7 @@ const study = { ...path, study: text };
 const step = { ...path, step: text };
 const direction = Schema.Literals([-1, 1]);
 const selection = Schema.Struct({ path: text, run_id: text, signature: sha256 });
+const cutting = Schema.Struct({ path: text, panel, revision: text });
 const draftId = text.check(Schema.makeFilter((value) => /^[a-f0-9-]{36}$/.test(value)));
 const label = text.check(
   Schema.isMaxLength(120),
@@ -59,15 +73,60 @@ const thicknesses = Schema.Array(positive).check(
     values.every((value, i) => values.slice(0, i).every((prior) => Math.abs(value - prior) > 1e-9)),
   ),
 );
+const preservedZones = optional(PreservedZones);
 const correctionRequest = <O extends string>(operation: O) =>
   Schema.Union([
-    request(operation, { ...path, panel, correction: Schema.Literal('bridge'), parameters: Bridge }),
-    request(operation, { ...path, panel, correction: Schema.Literal('thicken'), parameters: Thicken }),
-    request(operation, { ...path, panel, correction: Schema.Literal('remove_hole'), parameters: RemoveHole }),
-    request(operation, { ...path, panel, correction: Schema.Literal('simplify_contours'), parameters: Simplify }),
-    request(operation, { ...path, panel, correction: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('bridge'),
+      parameters: Bridge,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('retrace'),
+      parameters: Schema.Struct({}),
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('thicken'),
+      parameters: Thicken,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('remove_hole'),
+      parameters: RemoveHole,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('simplify_contours'),
+      parameters: Simplify,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('bridge_group'),
+      parameters: BridgeGroup,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('reinforce_junction'),
+      parameters: ReinforceJunction,
+      preserved_zones: preservedZones,
+    }),
   ]);
-const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters]);
+const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters, CompositionParameters]);
 const recipeAdd = Schema.Union([
   request('add_recipe_step', {
     ...path,
@@ -95,6 +154,13 @@ const recipeAdd = Schema.Union([
     panel,
     correction: Schema.Literal('pattern'),
     parameters: PatternParameters,
+    after: optional(nullable(text)),
+  }),
+  request('add_recipe_step', {
+    ...path,
+    panel,
+    correction: Schema.Literal('composition'),
+    parameters: CompositionParameters,
     after: optional(nullable(text)),
   }),
 ]);
@@ -188,12 +254,17 @@ export const RequestContracts = {
     ),
   }),
   inspect_cutting_review: request('inspect_cutting_review', path),
+  // One point, or several of the same kind read together: each is still named.
   examine_cutting_item: request('examine_cutting_item', {
     ...path,
     review_context_sha256: sha256,
     review_epoch: natural,
     journal_id: text,
-    item_id: text,
+    item_ids: Schema.Array(text).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(10000),
+      Schema.makeFilter((items) => new Set(items).size === items.length),
+    ),
     examined: Schema.Boolean,
   }),
   accept_cutting_review: request('accept_cutting_review', {
@@ -204,7 +275,11 @@ export const RequestContracts = {
     journal_id: text,
   }),
   doctor: request('doctor', {}),
-  list_drafts: request('list_drafts', {}),
+  list_drafts: request('list_drafts', {
+    // The user's projects folder: imports are saved there, outside the managed library.
+    folders: optional(Schema.Array(text).check(Schema.isMaxLength(4))),
+  }),
+  project_drawing: request('project_drawing', { ...path }),
   motif_catalog: request('motif_catalog', {}),
   generate_local_svg: request('generate_local_svg', {
     mode: optional(Schema.Literals(['svg', 'parametric'])),
@@ -221,6 +296,7 @@ export const RequestContracts = {
   }),
   create_generated_svg_draft: request('create_generated_svg_draft', {
     generation: optional(LocalDesignArchive),
+    arbitration: optional(BriefArbitration),
     svg: SvgText,
     spec: CuttingSpec,
     prompt: text,
@@ -240,11 +316,26 @@ export const RequestContracts = {
     right: selection,
     with_views: optional(Schema.Boolean),
   }),
+  compare_cuttings: request('compare_cuttings', { left: cutting, right: cutting }),
   duplicate_project: request('duplicate_project', {
     ...path,
     expected_updated_utc: text,
     name: optional(nullable(label)),
+    adaptation: optional(FormatAdaptation),
   }),
+  propose_privacy_variants: request('propose_privacy_variants', {
+    ...path,
+    panel: optional(panel),
+    preserved_zones: preservedZones,
+  }),
+  apply_privacy_variant: request('apply_privacy_variant', {
+    ...path,
+    kind: PrivacyVariantKind,
+    expected_revision: text,
+    panel: optional(panel),
+    preserved_zones: preservedZones,
+  }),
+  preview_format: request('preview_format', { ...path, adaptation: FormatAdaptation }),
   backup_project: request('backup_project', { ...path, destination: text }),
   restore_project: request('restore_project', { archive: text, destination: text }),
   inspect_project_creation: request('inspect_project_creation', path),
@@ -282,6 +373,7 @@ export const RequestContracts = {
         target: positive,
         tolerance: positive,
         workshop: optional(WorkshopProfile),
+        arbitration: optional(BriefArbitration),
       }),
     ),
   }),
@@ -309,6 +401,14 @@ export const RequestContracts = {
     values: EditingValues,
   }),
   dismiss_settings_draft: request('dismiss_settings_draft', { ...path, id: draftId }),
+  stability_cycle: request('stability_cycle', {
+    ...path,
+    panel,
+    run_id: text,
+    imperfection_mm: finite.check(Schema.makeFilter((n) => n !== 0)),
+    shape: Schema.Literals(['global_quadratic_bow', 'mode_1']),
+  }),
+  stability_modes: request('stability_modes', { ...path, panel, run_id: text }),
   view_3d: request('view_3d', { ...path, panel, run_id: optional(nullable(text)) }),
   configure: request('configure', {
     ...path,
@@ -316,12 +416,20 @@ export const RequestContracts = {
     mechanical: MechanicalInput,
     raster: Raster,
     site: optional(Site),
+    draft: optional(draftId),
   }),
   set_import_framing: request('set_import_framing', {
     ...path,
     expected_updated_utc: text,
     expected_source_sha256: sha256,
     options: FramingOptions,
+    dimensions: FrameDimensions,
+  }),
+  straighten_photo: request('straighten_photo', {
+    ...path,
+    expected_updated_utc: text,
+    expected_source_sha256: sha256,
+    corners: StraightenCorners,
     dimensions: FrameDimensions,
   }),
   motif_gaps: request('motif_gaps', { ...path, motif: Schema.Literals(['metal', 'cut']), reach: positive }),
@@ -346,6 +454,7 @@ export const RequestContracts = {
     expected_source_sha256: sha256,
     expected_revision: nullable(text),
   }),
+  suggest_readings: request('suggest_readings', { ...path, expected_source_sha256: sha256, settings: Settings }),
   preview_import: request('preview_import', {
     ...path,
     expected_updated_utc: text,
@@ -355,7 +464,6 @@ export const RequestContracts = {
     raster: Raster,
     panel,
   }),
-  stability_modes: request('stability_modes', { ...path, panel, run_id: text }),
   calculate: request('calculate', {
     ...path,
     panel,
@@ -413,6 +521,74 @@ export const RequestContracts = {
     recipient: text,
     channel: Schema.Literals(['email', 'manual']),
   }),
+  record_supplier_response: request('record_supplier_response', {
+    path: text,
+    transmission_id: text,
+    expected_archive_sha256: sha256,
+    response_date: text,
+    reference: text,
+    quantity: integer,
+    decision: Schema.Literals(supplierDecisions),
+    reservations: Schema.String,
+    confirmed_rules: ConfirmedRules,
+  }),
+  apply_supplier_rules: request('apply_supplier_rules', {
+    ...path,
+    response_id: text,
+    expected_profile_sha256: sha256,
+    confirmed_by: text,
+  }),
+  threshold_origins: request('threshold_origins', { path: text }),
+  restore_workshop_rule: request('restore_workshop_rule', { ...path, expected: sha256, rule: text, history: text }),
+  inspect_laser_zones: request('inspect_laser_zones', { path: text, panel, expected_revision: optional(text) }),
+  inspect_metal_width_map: request('inspect_metal_width_map', { path: text, panel, expected_revision: optional(text) }),
+  supplier_questions: request('supplier_questions', { path: text }),
+  describe_sheet_lot: request('describe_sheet_lot', { path: text, coupon_id: optional(nullable(text)) }),
+  record_supplier_quote: request('record_supplier_quote', {
+    ...path,
+    coupon_id: nullable(text),
+    expected_lot_sha256: sha256,
+    quote: SupplierQuote,
+  }),
+  prepare_trial_coupon: request('prepare_trial_coupon', {
+    path: text,
+    choices: CouponChoices,
+    expected_revision: optional(text),
+  }),
+  export_trial_coupon: request('export_trial_coupon', {
+    ...path,
+    destination: text,
+    choices: CouponChoices,
+    expected_revision: text,
+  }),
+  record_coupon_reading: request('record_coupon_reading', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    reading: CouponReading,
+  }),
+  propose_coupon_profile_update: request('propose_coupon_profile_update', {
+    path: text,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+  }),
+  apply_coupon_profile_update: request('apply_coupon_profile_update', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    expected_profile_etag: text,
+    rule_keys: Schema.NonEmptyArray(text),
+    confirmed_by: text,
+  }),
+  add_coupon_photo: request('add_coupon_photo', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    source: text,
+    photo: CouponPhotoNote,
+  }),
+  withdraw_coupon_photo: request('withdraw_coupon_photo', { ...path, photo_id: text }),
+  view_coupon_photos: request('view_coupon_photos', { path: text, coupon_id: text, photo_id: optional(text) }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,
     export_id: text,
@@ -448,6 +624,7 @@ export const RequestContracts = {
     center: optional(nullable(point)),
     width_mm: optional(nullable(positive)),
     expected_revision: revision,
+    preserved_zones: preservedZones,
   }),
   suggest_bridges: request('suggest_bridges', {
     ...path,
@@ -455,6 +632,7 @@ export const RequestContracts = {
     center: optional(nullable(point)),
     width_mm: optional(nullable(positive)),
     expected_revision: revision,
+    preserved_zones: preservedZones,
   }),
   load_workshop_profile: request('load_workshop_profile', path),
   save_workshop_profile: request('save_workshop_profile', { ...path, expected: sha256, profile: WorkshopProfile }),
@@ -489,9 +667,153 @@ export const RequestContracts = {
   }).check(Schema.makeFilter((value) => value.index_a !== value.index_b)),
   propose_correction: correctionRequest('propose_correction'),
   preview_correction: correctionRequest('preview_correction'),
-  apply_correction: request('apply_correction', { ...path, proposal: text }),
-  undo: request('undo', path),
-  redo: request('redo', path),
+  measure_privacy: request('measure_privacy', { ...path, need: PrivacyNeed }),
+  compare_mechanical_solutions: request('compare_mechanical_solutions', {
+    ...path,
+    panel,
+    thicknesses_mm: optional(
+      nullable(
+        Schema.Array(positive.check(Schema.isBetween({ minimum: 0.5, maximum: 50 }))).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(6),
+        ),
+      ),
+    ),
+    benchmark_pressure_Pa: optional(nullable(finite.check(Schema.isBetween({ minimum: 50, maximum: 5000 })))),
+    stiffener_profile: optional(nullable(text)),
+    stiffener_section: optional(
+      nullable(
+        Schema.Union([
+          Schema.Struct({
+            shape: Schema.Literal('tube'),
+            depth_mm: positive,
+            breadth_mm: positive,
+            wall_mm: positive,
+          }),
+          Schema.Struct({ shape: Schema.Literal('flat'), depth_mm: positive, breadth_mm: positive }),
+        ]),
+      ),
+    ),
+  }),
+  propose_composition_variants: request('propose_composition_variants', {
+    ...path,
+    panel,
+    family: optional(Schema.Literals(compositionFamilies)),
+    base_seed: optional(natural),
+    dense_zones: optional(Schema.Literals(['none', 'bottom', 'center', 'top', 'left', 'right'])),
+    opening_zone: optional(nullable(RectTuple)),
+    opening_mode: optional(Schema.Literals(['leafless', 'clear'])),
+    locked_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
+    cane_count: optional(integer.check(Schema.isBetween({ minimum: 2, maximum: 8 }))),
+    border_mm: optional(nullable(positive)),
+    binding_heights_ratio: optional(
+      nullable(
+        Schema.Array(positive.check(Schema.isBetween({ minimum: 0.15, maximum: 0.85 }))).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(4),
+        ),
+      ),
+    ),
+  }),
+  derive_composition_variant: request('derive_composition_variant', {
+    ...path,
+    panel,
+    action: Schema.Literals(['vary_rhythm', 'combine_band']),
+    source_parameters: CompositionParameters,
+    partner_parameters: optional(nullable(CompositionParameters)),
+    keep_band: optional(Schema.Literals(['bottom', 'top'])),
+    split_y_ratio: optional(finite.check(Schema.isBetween({ minimum: 0.25, maximum: 0.75 }))),
+    rhythm_step: optional(integer.check(Schema.isBetween({ minimum: 1, maximum: 12 }))),
+    preserved_zones: preservedZones,
+  }),
+  save_composition_library_entry: request('save_composition_library_entry', {
+    ...path,
+    panel,
+    title: boundedText(120),
+    parameters: CompositionParameters,
+    provenance: Schema.Struct({
+      source: boundedText(200),
+      rights: optional(Schema.Literals(['internal_project', 'reusable_library', 'client_restricted'])),
+      client_asset_consent: optional(Schema.Boolean),
+      provider: optional(boundedText(120)),
+      duration_ms: optional(nonnegative),
+      known_cost_eur: optional(nullable(nonnegative)),
+      attempts: optional(integer),
+    }),
+    library_dir: optional(nullable(text)),
+  }),
+  list_composition_library: request('list_composition_library', {
+    library_dir: optional(nullable(text)),
+  }),
+  create_project_from_composition: request('create_project_from_composition', {
+    entry_id: text,
+    destination: text,
+    title: optional(nullable(boundedText(120))),
+    thickness_mm: optional(nullable(positive)),
+    library_dir: optional(nullable(text)),
+  }),
+  propose_junction_variants: request('propose_junction_variants', {
+    ...path,
+    panel,
+    zone_mm: RectTuple,
+    fill_mm: optional(nullable(RectTuple)),
+    radii_mm: optional(
+      Schema.Array(positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 }))).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(4),
+      ),
+    ),
+    preserved_zones: preservedZones,
+    reject_if_aggravated: optional(Schema.Boolean),
+  }),
+  prepare_ai_retouch_handoff: request('prepare_ai_retouch_handoff', {
+    ...path,
+    panel,
+    zone_mm: RectTuple,
+    provider: optional(Schema.Literals(aiRetouchProviders)),
+    prompt: optional(boundedText(16000)),
+    preserved_zones: preservedZones,
+    black_is_metal: optional(Schema.Boolean),
+  }),
+  reinsert_ai_retouch: request('reinsert_ai_retouch', {
+    ...path,
+    panel,
+    image_path: text,
+    zone_mm: RectTuple,
+    prompt: optional(boundedText(16000)),
+    provider: optional(Schema.Literals(aiRetouchProviders)),
+    threshold: optional(nullable(integer.check(Schema.isLessThanOrEqualTo(254)))),
+    black_is_metal: optional(Schema.Boolean),
+    preserved_zones: preservedZones,
+    enforce_nominal_metal: optional(Schema.Boolean),
+    reject_if_aggravated: optional(Schema.Boolean),
+  }),
+  repair_finding: request('repair_finding', {
+    ...path,
+    panel,
+    code: text,
+    position_mm: optional(Schema.Tuple([finite, finite])),
+    preserved_zones: preservedZones,
+  }),
+  search_reinforcements: request('search_reinforcements', {
+    ...path,
+    panel,
+    target_mm: optional(nullable(positive)),
+    max_rounds: optional(integer.check(Schema.isLessThanOrEqualTo(6))),
+    candidates_per_round: optional(integer.check(Schema.isLessThanOrEqualTo(12))),
+    screen_mesh_mm: optional(positive),
+    verify_mesh_mm: optional(positive),
+    confirm_mesh_mm: optional(nullable(positive)),
+    preserved_zones: preservedZones,
+    max_added_mass_g: optional(nullable(positive)),
+    max_bridge_length_mm: optional(nullable(positive)),
+    solver: optional(solver),
+    repair_findings: optional(Schema.Boolean),
+  }),
+  apply_correction: request('apply_correction', { ...path, proposal: text, preserved_zones: preservedZones }),
+  undo: request('undo', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
+  redo: request('redo', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
   adopt_recipe: request('adopt_recipe', path),
   recover_recipe: request('recover_recipe', path),
   evaluate_recipe: request('evaluate_recipe', path),
@@ -505,7 +827,7 @@ export const RequestContracts = {
   preview_recipe_step: request('preview_recipe_step', step),
   designate_output: request('designate_output', step),
   undo_recipe: request('undo_recipe', { ...path, direction }),
-  apply_recipe: request('apply_recipe', path),
+  apply_recipe: request('apply_recipe', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
 };
 export const WorkerRequest = Schema.Union(Object.values(RequestContracts));
 export type WorkerOperation = keyof typeof RequestContracts;

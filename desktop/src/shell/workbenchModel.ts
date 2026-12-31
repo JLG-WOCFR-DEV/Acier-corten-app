@@ -1,24 +1,20 @@
+import { findingContext } from '../cuttingReviewSelection';
 import { proposalMatches } from '../correctionGesture';
 import { motifCatalog, motifImage } from '../motifLibrary';
 import { parseError } from '../actionableError';
-import {
-  formIssuePlace,
-  isProportionRefusal,
-  launchSummary,
-  proportionNotice,
-  referencePanelSize,
-} from '../configurationForm';
-import { framingInput } from '../importFraming';
+import { isProportionRefusal, launchSummary, proportionNotice, referencePanelSize } from '../configurationForm';
+import { framingInput, photoInput, revisionsOfPicture } from '../importFraming';
 import { overviewMotif, type PlatesConfig } from '../platesPreview';
 import { svgImage } from '../workbench/display';
 import { configurationReady } from '../sessionState';
 import { cuttingReadiness } from '../cuttingReadiness';
 import { displayedCalculationChoice } from '../cancellationDisplay';
 import { presentCalculation } from '../resultPresentation';
+import type { ReadonlyZone } from '../protectedZones.ts';
 import type { CorrectionPoints, Data } from '../workbench/types';
 
-/** Chosen finding, a new object at each choice. `reveal`: asked from the list, so the drawing must come into view. */
-export type FindingSelection = { context: string; value: Data; reveal?: boolean };
+/** A finding asked for from a list, a new object at each request: the drawing must bring it into view. */
+export type LocateRequest = { value: Data };
 
 export type WorkbenchModelInput = {
   data: Data | null;
@@ -27,9 +23,8 @@ export type WorkbenchModelInput = {
   native: boolean;
   busy: boolean;
   error: string;
-  motifsOpen: boolean;
   unconfirmedProject: boolean;
-  quantityDraft: { path: string; dirty: boolean } | null;
+  quantityDraft: { path: string; dirty: boolean; invalid?: boolean } | null;
   mode: string;
   panel: number;
   runChoice: string;
@@ -38,10 +33,12 @@ export type WorkbenchModelInput = {
   correction: string;
   points: CorrectionPoints;
   contourTolerance: number;
+  protectedZones: readonly ReadonlyZone[];
   proposal: Data | null;
   showProposal: boolean;
   livePreview: Data | null;
-  findingSelection: FindingSelection | null;
+  /** The selected finding of each project revision and panel. */
+  findingSelections: Readonly<Record<string, Data>>;
 };
 
 /** Values the workbench displays, derived from the project copy and the selections. Display only: no worker operation. */
@@ -52,7 +49,6 @@ export function workbenchModel({
   native,
   busy,
   error,
-  motifsOpen,
   unconfirmedProject,
   quantityDraft,
   mode,
@@ -63,16 +59,20 @@ export function workbenchModel({
   correction,
   points,
   contourTolerance,
+  protectedZones,
   proposal,
   showProposal,
-  livePreview,
-  findingSelection,
+  livePreview: anyPreview,
+  findingSelections,
 }: WorkbenchModelInput) {
+  // A running search keeps sending previews of its own panel while another one is displayed.
+  const searching = anyPreview?.purpose === 'screening_not_verified';
+  const livePreview = searching && anyPreview?.panel !== panel ? null : anyPreview;
   const catalogueSource = motifCatalog.entries.find(
     (row) => row.id === data?.project.source.catalog?.id && row.sourceSha256 === data?.project.source.sha256,
   );
   const original = data?.panels.find((x: Data) => x.index === panel);
-  const proposalCurrent = proposalMatches(proposal, panel, correction, points, contourTolerance);
+  const proposalCurrent = proposalMatches(proposal, panel, correction, points, contourTolerance, protectedZones);
   const differences = mode === 'geometry' ? (livePreview ?? (proposalCurrent ? proposal : null)) : null;
   const selected =
     mode === 'geometry' && livePreview?.preview_svg
@@ -80,20 +80,18 @@ export function workbenchModel({
       : mode === 'geometry' && proposal && showProposal && proposalCurrent
         ? { ...original, ...proposal.after, preview_svg: proposal.preview_svg }
         : original;
-  const findingContext = JSON.stringify([data?.path, data?.project.active_revision, panel]);
+  const context = findingContext(data?.path, data?.project.active_revision, panel);
   // A selection belongs to an actual finding in this project's current report.
   // A new revision, preview or snapshot must not retain an old marker.
+  const kept = findingSelections[context];
+  // A place read by the laser inspection belongs to the analysed drawing, not to its findings.
   const finding =
-    findingSelection?.context === findingContext && selected?.findings?.includes(findingSelection.value)
-      ? findingSelection.value
-      : null;
+    kept && (selected?.findings?.includes(kept) || (kept.code === 'LASER_ZONE' && selected === original)) ? kept : null;
   const settings = config?.settings,
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
-  const issueInParameters =
-    !!parsedIssue && !!data && !motifsOpen && formIssuePlace(parsedIssue.operation) === 'parameters';
   const proportionReference = referencePanelSize(
-    data?.project.revisions,
+    data && revisionsOfPicture(data.project),
     catalogueSource ? { widthMm: catalogueSource.panelWidthMm, heightMm: catalogueSource.panelHeightMm } : null,
   );
   const framingSource = framingInput(data);
@@ -153,6 +151,8 @@ export function workbenchModel({
     data.panels.every((p: Data) => p.geometry_status !== 'rejected' && p.dxf_roundtrip?.passed);
   const packageQuantityReady =
     data?.dossier_inputs?.quantity_state === 'current' && !(quantityDraft?.path === data?.path && quantityDraft?.dirty);
+  // A quantity left at its proposed value is only waiting to be saved: it is not a mistake to correct.
+  const packageQuantityInvalid = quantityDraft?.path === data?.path && !!quantityDraft?.invalid;
   const exportState = cuttingReadiness({
     native,
     unconfirmed: unconfirmedProject,
@@ -160,7 +160,7 @@ export function workbenchModel({
     unsaved,
     dirty: !!data?.project.dirty,
     hasRevision: !!data?.project.active_revision,
-    pendingPreview: !!proposal || !!livePreview,
+    pendingPreview: !!proposal || !!anyPreview,
     panel: original,
   });
   const panelRuns: Data[] = data?.runs.filter((r: Data) => r.panel === panel) ?? [];
@@ -178,13 +178,13 @@ export function workbenchModel({
     proposalCurrent,
     differences,
     selected,
-    findingContext,
+    findingContext: context,
     finding,
     settings,
     mechanics,
     parsedIssue,
-    issueInParameters,
     framingSource,
+    photoSource: photoInput(data),
     framingAvailable,
     activeFraming,
     proportions,
@@ -195,6 +195,7 @@ export function workbenchModel({
     usable,
     packagePanelsReady,
     packageQuantityReady,
+    packageQuantityInvalid,
     exportState,
     panelRuns,
     chosen,

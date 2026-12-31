@@ -24,6 +24,7 @@ from .mechanical_case import MechanicalCase, MeshSettings, digest, file_digest, 
 from .mechanical_limits import assess_limits
 from .mechanical_study import verified_json
 from .model import InputError
+from .site_conditions import fr
 from .view3d import STANDARD_GRAVITY, result_payload
 
 SCHEMA = 1
@@ -535,7 +536,7 @@ def create_from_project(root, panel, solver, mode, thicknesses):
         context, context_sha = _context(stored_base, geometry_sha, solver, mode)
         variants = []
         for index, thickness in enumerate(thicknesses, 1):
-            variant_case = replace(stored_base, thickness_mm=thickness, name=f'{case.name} — {thickness:g} mm',
+            variant_case = replace(stored_base, thickness_mm=thickness, name=f'{case.name} — {fr(thickness)} mm',
                                     source='../geometry.wkt', source_sha256=geometry_sha)
             relative = f'cases/{index:02d}.json'
             write_json(directory/'inputs'/relative, variant_case.to_dict())
@@ -576,7 +577,7 @@ def create_from_project(root, panel, solver, mode, thicknesses):
 def _case_for_attempt(directory, variant):
     path = directory/'inputs'/variant['case']
     if file_digest(path) != variant['case_sha256']:
-        raise InputError(f'Cas figé modifié pour l’épaisseur {variant["thickness_mm"]:g} mm')
+        raise InputError(f'Cas figé modifié pour l’épaisseur {fr(variant["thickness_mm"])} mm')
     geometry = directory/'inputs'/'geometry.wkt'
     study = _load_stored(directory)
     if file_digest(geometry) != study['inputs']['geometry_sha256']:
@@ -797,7 +798,7 @@ def compare_summary(summary, index_a, index_b):
         differences.append(summary.get('reason') or 'Lot illisible')
     for row in (left, right):
         if row['status'] != 'completed' or row.get('missing_reason'):
-            differences.append(f'Variante {row["index"]} ({row["thickness_mm"]:g} mm) : {row.get("reason") or row.get("missing_reason") or row["status"]}')
+            differences.append(f'Variante {row["index"]} ({fr(row["thickness_mm"])} mm) : {row.get("reason") or row.get("missing_reason") or row["status"]}')
     if left.get('stress_method') and right.get('stress_method') and left['stress_method'] != right['stress_method']:
         differences.append('Méthodes d’extraction des contraintes différentes : pas de superposition d’échelles.')
     if summary.get('mode') == 'run':

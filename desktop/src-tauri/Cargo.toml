@@ -13,4 +13,17 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde_json = { version = "1", features = ["float_roundtrip"] }
-sha2 = "0.10"
+# Python worker transport and native services, shared with the native (NHS) shell.
+acier-worker = { path = "../../crates/acier-worker" }
+
+# The dev profile is the one delivered (scripts/build-desktop.sh). Debug information took 170 of its 384 MiB and
+# nothing in the application reads it; panics still name their file and line. For a debugger session:
+# CARGO_PROFILE_DEV_DEBUG=2 cargo build …
+[profile.dev]
+debug = false
+
+# Rooted here so that Cargo.lock and target/ stay where the build, release and packaging scripts
+# expect them. `cargo test --manifest-path desktop/src-tauri/Cargo.toml` runs every member.
+[workspace]
+members = [".", "../../crates/acier-worker", "../../crates/acier-contracts"]
+default-members = [".", "../../crates/acier-worker", "../../crates/acier-contracts"]

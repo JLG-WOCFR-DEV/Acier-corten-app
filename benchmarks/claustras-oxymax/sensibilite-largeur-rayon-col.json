@@ -1,0 +1,532 @@
+{
+  "geometry_source": "hypothetical",
+  "nominal_neck_width_mm": 2.0,
+  "nominal_fillet_radius_mm": 1.0,
+  "segments_per_quarter": 48,
+  "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+  "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "cases": [
+    {
+      "neck_width_mm": 1.75,
+      "fillet_radius_mm": 0.75,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 394.0646779453125,
+            "element": 12558,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.621182850892826,
+              200.88307102251156
+            ]
+          },
+          "mesh_sha256": "a00f586abefa9b6045f4048c84398d21193b6fb39c9deb9d3ea8223ca78b2fde",
+          "dat_sha256": "bce72904b076dbddaf0c090186b20aa5c5178665ba9ace01acb7e20ec3926540",
+          "change_vs_nominal_percent": 34.253928892215214,
+          "additive_peak_MPa": 391.1247761622374,
+          "interaction_MPa": 2.939901783075072
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 400.1306387159702,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.624542631417686,
+              200.88424154040922
+            ]
+          },
+          "mesh_sha256": "9db553af910aad2082cee018f2f77813e7f868e6da1a622d0e7a3cf655a34a7f",
+          "dat_sha256": "4250df114f7e07532395348f1480c21230d7c86c3e2951b0ebc268f95853d2fc",
+          "change_vs_nominal_percent": 34.3976546343973,
+          "additive_peak_MPa": 396.4691430678461,
+          "interaction_MPa": 3.6614956481240597
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 6.065960770657682,
+          "field_rms_error_MPa": 3.8806072157386096,
+          "peak_limit_MPa": 20.00653193579851,
+          "field_limit_MPa": 5.2361905149473715,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 4.6788685311271114e-08,
+          "field_rms_error_MPa": 2.9550933963321693e-08,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 1.75,
+      "fillet_radius_mm": 1.0,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 373.20452351597476,
+            "element": 8568,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.88757331843834,
+              200.87743132814035
+            ]
+          },
+          "mesh_sha256": "7951b924a86dbbf79a52c606b705212263a4ebb6f8ed434eb446c4457157ecea",
+          "dat_sha256": "09e8b15783ddd0dda7d18f04e71356d571c63129f462f3d4044b91b75c135f94",
+          "change_vs_nominal_percent": 27.14708109240913,
+          "additive_peak_MPa": 373.2045235159747,
+          "interaction_MPa": 5.684341886080802e-14
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 378.03313467890007,
+            "element": 24953,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.864979564367392,
+              200.8819064045632
+            ]
+          },
+          "mesh_sha256": "762c0943b082afe17eac7b485182aada330928391975ff5c2662338f8813e74c",
+          "dat_sha256": "e278050fc67068fc93bc9963d38e54db72d0bb46e5fc97f6332b0fdaa10e9fd2",
+          "change_vs_nominal_percent": 26.97544691397209,
+          "additive_peak_MPa": 378.0331346789001,
+          "interaction_MPa": -5.684341886080802e-14
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.828611162925313,
+          "field_rms_error_MPa": 3.6544637043131454,
+          "peak_limit_MPa": 18.901656733945003,
+          "field_limit_MPa": 4.993190769397881,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 3.3268581016983454e-08,
+          "field_rms_error_MPa": 2.637237120875222e-08,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 1.75,
+      "fillet_radius_mm": 1.25,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 360.6046731852529,
+            "element": 8565,
+            "gauss_point": 5,
+            "element_center_mm": [
+              21.129832192015613,
+              200.8767415324315
+            ]
+          },
+          "mesh_sha256": "1e0e2e2fe5449a18817fa7201c3e4261fa736240e8a838caef50d46020632f6f",
+          "dat_sha256": "bb8fc9ba5fc6eb8f68101f6e248d55e75cb2d2ce2316cd8479217bb38c09c5a1",
+          "change_vs_nominal_percent": 22.85443700369425,
+          "additive_peak_MPa": 362.3865984278927,
+          "interaction_MPa": -1.7819252426397725
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 364.9061892440673,
+            "element": 15317,
+            "gauss_point": 5,
+            "element_center_mm": [
+              21.128680903336107,
+              200.8788465695719
+            ]
+          },
+          "mesh_sha256": "c57e6805e1e98fefafb4f04a077575a388438574e900f95e0898154faa1ef42f",
+          "dat_sha256": "d1586acaf18d14ad7cf5bb22c3aad5c549ee540f1f7f6e37b94e19baeaeb8e59",
+          "change_vs_nominal_percent": 22.566310226472485,
+          "additive_peak_MPa": 366.4927917625865,
+          "interaction_MPa": -1.5866025185191575
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.3015160588144,
+          "field_rms_error_MPa": 3.447769349959017,
+          "peak_limit_MPa": 18.245309462203366,
+          "field_limit_MPa": 4.72688051879605,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 2.908941844074577e-08,
+          "field_rms_error_MPa": 2.3412148819260523e-08,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.0,
+      "fillet_radius_mm": 0.75,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 311.44214894896555,
+            "element": 12558,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.621182850892826,
+              201.00807102251156
+            ]
+          },
+          "mesh_sha256": "6f764b8899a32c72ef93c30705db58bd7ec2788ccfb25e5548ace8dc83ce05c4",
+          "dat_sha256": "bb5f8cd7fb30534cecbde8b19ebf8d8e26981983d1d6420e29f2a71810b547d3",
+          "change_vs_nominal_percent": 6.105252409442685,
+          "additive_peak_MPa": 311.44214894896555,
+          "interaction_MPa": 0.0
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 316.1574528623989,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.624542631417686,
+              201.00924154040922
+            ]
+          },
+          "mesh_sha256": "18bcbf86edc36c16d060430a8c5c939b4986cb4a46ce77e7f926d10d8b6a89b9",
+          "dat_sha256": "9b8266c5fd8ff8c5efa78e827f432e3a3045f6e0796f993167285ee14b2138d7",
+          "change_vs_nominal_percent": 6.192368313122931,
+          "additive_peak_MPa": 316.1574528623989,
+          "interaction_MPa": 0.0
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.715303913433331,
+          "field_rms_error_MPa": 3.1394459613402357,
+          "peak_limit_MPa": 15.807872643119945,
+          "field_limit_MPa": 4.280770133905364,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 1.4143246576107436e-09,
+          "field_rms_error_MPa": 1.0004266411215088e-09,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.0,
+      "fillet_radius_mm": 1.0,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 293.52189630270294,
+            "element": 12554,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.860485320954833,
+              201.0052576705003
+            ]
+          },
+          "mesh_sha256": "57a59fed9c8d5defdc77ed7b76b546536a352821cf4f24e2e107d1396e73aab3",
+          "dat_sha256": "885f6f5e9fee2c7eb65a4b8110949ab7595f552ca9cddc52b3c4c1cc64c3fdfa",
+          "change_vs_nominal_percent": 0.0,
+          "additive_peak_MPa": 293.52189630270294,
+          "interaction_MPa": 0.0
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 297.7214444734529,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.83272350855691,
+              201.01232205387896
+            ]
+          },
+          "mesh_sha256": "87725ac9ffd5865081ee35e55301dad47f6ca16a34c94e75c61ff47b4db95ee2",
+          "dat_sha256": "acf890551d3266fc7ab6a05aef2159a3408b67dd1c1f3bcc99736fc5a7cafd58",
+          "change_vs_nominal_percent": 0.0,
+          "additive_peak_MPa": 297.7214444734529,
+          "interaction_MPa": 0.0
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 4.199548170749949,
+          "field_rms_error_MPa": 2.961857836126721,
+          "peak_limit_MPa": 14.886072223672645,
+          "field_limit_MPa": 4.09094073995202,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 1.2915132037275467e-09,
+          "field_rms_error_MPa": 8.845532935999404e-10,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.0,
+      "fillet_radius_mm": 1.25,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 282.7039712146209,
+            "element": 8568,
+            "gauss_point": 4,
+            "element_center_mm": [
+              21.109466648047924,
+              201.00318939213557
+            ]
+          },
+          "mesh_sha256": "390895c2d0992d17a1e5a1ead929852b05ed59739d0bb23d4b39e8527a48cd2b",
+          "dat_sha256": "263722a16bd5534bcd360ae0052a7059f3c74e2271331696fc21e8588a52875c",
+          "change_vs_nominal_percent": -3.685559825126561,
+          "additive_peak_MPa": 282.70397121462094,
+          "interaction_MPa": -5.684341886080802e-14
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 286.18110155713924,
+            "element": 15317,
+            "gauss_point": 5,
+            "element_center_mm": [
+              21.128680903336107,
+              201.0038465695719
+            ]
+          },
+          "mesh_sha256": "32534e400f7d24be0208a5095e488ecae8dbd33b6131b14a1352afee4d6fd0ee",
+          "dat_sha256": "c771b569850f798675ddc1e2cdfb1938352a7c914892c755b0612502af9e0812",
+          "change_vs_nominal_percent": -3.876221592543927,
+          "additive_peak_MPa": 286.18110155713924,
+          "interaction_MPa": 0.0
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 3.4771303425183646,
+          "field_rms_error_MPa": 2.795616629131857,
+          "peak_limit_MPa": 14.309055077856963,
+          "field_limit_MPa": 3.8835363559797393,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 1.082638723512046e-09,
+          "field_rms_error_MPa": 7.933965269704072e-10,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.25,
+      "fillet_radius_mm": 0.75,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 253.24845484782685,
+            "element": 12558,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.621182850892826,
+              201.13307102251156
+            ]
+          },
+          "mesh_sha256": "0c4ffb29c3c64284cd18f8507b0446e42e6e8be77a6d9e1c9788d0b093ad6d8c",
+          "dat_sha256": "b40464f7a6205bc85a52147f5da3bb547ad82c0f71007f3dffe00f68329fac35",
+          "change_vs_nominal_percent": -13.72076221984575,
+          "additive_peak_MPa": 255.91003122351475,
+          "interaction_MPa": -2.6615763756879005
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 257.037172490418,
+            "element": 24974,
+            "gauss_point": 5,
+            "element_center_mm": [
+              20.60645583570574,
+              201.13763451455944
+            ]
+          },
+          "mesh_sha256": "ea5b3f95253986f68ffd682d68b00fcb474dff12b1e4a0372570b709c240ff8e",
+          "dat_sha256": "e1c4eda380852f585f662b037c3850dc6db89a1235939d4344acce2cabd1a636",
+          "change_vs_nominal_percent": -13.66521382260142,
+          "additive_peak_MPa": 260.0808782934228,
+          "interaction_MPa": -3.043705803004798
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 3.788717642591166,
+          "field_rms_error_MPa": 2.5930345888410304,
+          "peak_limit_MPa": 12.8518586245209,
+          "field_limit_MPa": 3.572266760171134,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 7.261587846509147e-11,
+          "field_rms_error_MPa": 6.347918950314931e-11,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.25,
+      "fillet_radius_mm": 1.0,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 237.9897785772521,
+            "element": 12558,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.828243801190435,
+              201.13576136334873
+            ]
+          },
+          "mesh_sha256": "ec6da34c1665068a504404e75d2e94b10690a405a5539dd4de34793c615bdf9a",
+          "dat_sha256": "2a500a1444b51c18a5cf064b8d1dc6b2f716be0e0cd1f39dcb7b029ce722916e",
+          "change_vs_nominal_percent": -18.919241945814402,
+          "additive_peak_MPa": 237.98977857725214,
+          "interaction_MPa": -2.842170943040401e-14
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 241.64486990447676,
+            "element": 24969,
+            "gauss_point": 4,
+            "element_center_mm": [
+              20.83272350855691,
+              201.13732205387896
+            ]
+          },
+          "mesh_sha256": "2b090cb69e4756c87f34e84b3c9bc7a24df6cc12eabee8e427ae640ec9f4fc63",
+          "dat_sha256": "70bf67d2d67b50059dc12d1461078d48dc2f7eecca2680b8b24942556e70ab11",
+          "change_vs_nominal_percent": -18.835248723232745,
+          "additive_peak_MPa": 241.64486990447682,
+          "interaction_MPa": -5.684341886080802e-14
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 3.6550913272246532,
+          "field_rms_error_MPa": 2.453115442324301,
+          "peak_limit_MPa": 12.082243495223839,
+          "field_limit_MPa": 3.4202037171599464,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 6.354137813115861e-11,
+          "field_rms_error_MPa": 5.7944152753688467e-11,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "neck_width_mm": 2.25,
+      "fillet_radius_mm": 1.25,
+      "meshes": [
+        {
+          "level": 3,
+          "triangles": 13484,
+          "loaded": {
+            "peak_MPa": 228.2910703047979,
+            "element": 8568,
+            "gauss_point": 4,
+            "element_center_mm": [
+              21.109466648047924,
+              201.12798908285538
+            ]
+          },
+          "mesh_sha256": "544d6470e0767d9f0c13b5ee1b6087aba6077232ae4bc4e3ac9557b706783ab2",
+          "dat_sha256": "918212fe1c8720c5b39d18430891fcde55db960953f3000cec148f578e942ad4",
+          "change_vs_nominal_percent": -22.223495698131444,
+          "additive_peak_MPa": 227.17185348917002,
+          "interaction_MPa": 1.1192168156278797
+        },
+        {
+          "level": 4,
+          "triangles": 27614,
+          "loaded": {
+            "peak_MPa": 231.24516445504432,
+            "element": 24953,
+            "gauss_point": 4,
+            "element_center_mm": [
+              21.08122445545924,
+              201.133633005704
+            ]
+          },
+          "mesh_sha256": "57794a906dca29b1e41f9ba87b17c1c5c70f7be58220dbb36b945a8a84eb9ef6",
+          "dat_sha256": "a171d288a6ed66a429d64b3b77202f31befdf2c93e3e44e40a3838ad708215a7",
+          "change_vs_nominal_percent": -22.328347941471883,
+          "additive_peak_MPa": 230.10452698816317,
+          "interaction_MPa": 1.1406374668811452
+        }
+      ],
+      "mesh_checks": {
+        "loaded": {
+          "peak_change_MPa": 2.9540941502464193,
+          "field_rms_error_MPa": 2.319566536293958,
+          "peak_limit_MPa": 11.562258222752217,
+          "field_limit_MPa": 3.255157404184698,
+          "passed": true
+        },
+        "unloaded": {
+          "peak_change_MPa": 2.3634438508695284e-11,
+          "field_rms_error_MPa": 5.526144029611389e-11,
+          "peak_limit_MPa": 0.1,
+          "field_limit_MPa": 0.1,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

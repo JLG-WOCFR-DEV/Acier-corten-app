@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {BufferGeometry} from 'three';
 import {solidGeometry,resultGeometry,deformationInfluences,ratioColor,stressColor,solidKey,cachedSolidGeometry} from '../src/plateGeometry.ts';
 import {createFieldMaterial,fieldSettings} from '../src/view3d/fieldMaterial.ts';
+import {inspectionRecord} from '../src/inspection.ts';
 
 const base={kind:'geometry',width_mm:10,height_mm:20,thickness_mm:2,mass_kg:.003,weight_N:.029,
  polygons:[{outer:[[0,0],[10,0],[10,20],[0,20]],holes:[[[4,5],[6,5],[6,15],[4,15]]]}]};
@@ -153,4 +154,48 @@ test('paired flexion maps share a millimetre maximum independent of the MPa maxi
   const scene = {peak_normal:{signed_mm:-0.131}, stress:{max_MPa:11}};
   assert.equal(fieldSettings(scene, 'deflection', 25, 0.41).maximum, 0.41);
   assert.equal(fieldSettings(scene, 'stress', 25, 0.41).maximum, 25);
+});
+
+test('sqrt stress scale and capped saturation marker preserve physical peak and match midpoint ticks', () => {
+  // sqrt(25 / 100) == 0.5 == 50 / 100
+  assert.deepEqual(stressColor(25, 100, true).toArray(), stressColor(50, 100, false).toArray());
+  const scene = {
+    kind: 'result',
+    panel: 1,
+    width_mm: 400,
+    height_mm: 400,
+    thickness_mm: 3,
+    mass_kg: 1.5,
+    weight_N: 14.7,
+    solver: 'calculix',
+    current: true,
+    stress: { max_MPa: 120 },
+  };
+  const settings = fieldSettings(scene, 'stress', 60, undefined, true);
+  assert.equal(settings.sqrt, true);
+  assert.equal(settings.maximum, 60);
+  const map = createFieldMaterial(new THREE.Plane());
+  map.apply(settings);
+  assert.equal(map.uniforms.fieldSqrtScale.value, true);
+  map.apply(fieldSettings(scene, 'deflection', 60, 0.5, true));
+  assert.equal(map.uniforms.fieldSqrtScale.value, false);
+  map.material.dispose();
+
+  const record = inspectionRecord(scene, {
+    projection: 'perspective',
+    scale: 0,
+    reference: false,
+    clipAxis: 'z',
+    clipPositionMm: 3,
+    field: 'stress',
+    shownMax: 60,
+    physicalMax: 120,
+    stressSqrt: true,
+  });
+  assert.equal(record.legend.title, 'von Mises · MPa (échelle √)');
+  // Midpoint of sqrt scale [0, 60] is 60 / 4 = 15, top tick carries '+' because physicalMax 120 > 60.
+  assert.equal(record.legend.labels[0], '0');
+  assert.match(record.legend.labels[1], /^15/);
+  assert.match(record.legend.labels[2], /^60.*\+$/);
+  assert.ok(record.lines.some((line) => line.includes('(racine carrée √)') && line.includes('60') && line.includes('120')));
 });

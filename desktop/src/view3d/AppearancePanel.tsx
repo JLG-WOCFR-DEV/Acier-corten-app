@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   cortenExposures,
   exposes,
@@ -10,7 +10,8 @@ import {
   type MaterialAppearance,
   type MaterialFamily,
 } from '../materialAppearance';
-import { facings, HOURS, hourLabel, LATITUDES, months, sunPosition, type Facing, type SunSetting } from './sun';
+import type { SunSetting } from './sun';
+import { SunFields } from './SunFields';
 
 type Props = {
   /** As shown: the project's material when it follows the project. */
@@ -21,12 +22,21 @@ type Props = {
   disabled: boolean;
   /** The metal is shown, rather than a field map: finishes can be compared. */
   metalVisible: boolean;
+  /** The stage asked for is not on the plate yet. */
+  composing?: boolean;
   /** Present for a geometry view, where the preview can be exported. */
   onCapture?: () => void;
   /** Sun of the garden scene; its controls show in that scene only. */
   sun?: SunSetting;
   setSun?: Dispatch<SetStateAction<SunSetting>>;
+  /** The panel is shown in its site, whose view has its own ground and light. */
+  situated?: boolean;
 };
+
+/** The year an evolution plays: from delivery to the stage called one year. */
+const YEAR = cortenExposures.findIndex((stage) => stage.id === '1y');
+/** Time each stage stays on screen, counted from when the plate shows it. */
+const STAGE_MS = 1300;
 
 /** Indicative material, finish, grain and ambience. The project's grade proposes the material; none of this reaches
  * the mass or the calculations. */
@@ -36,12 +46,13 @@ export function AppearancePanel({
   setAppearance,
   disabled,
   metalVisible,
+  composing = false,
   onCapture,
   sun,
   setSun,
+  situated = false,
 }: Props) {
-  const garden = metalVisible && appearance.scene === 'garden',
-    position = sun && sunPosition(sun);
+  const garden = metalVisible && !situated && appearance.scene === 'garden';
   const preset = materialPreset(appearance.preset),
     finishes = familyPresets(preset.family),
     proposed = presetForGrade(grade),
@@ -52,6 +63,15 @@ export function AppearancePanel({
       0,
       cortenExposures.findIndex((s) => s.id === appearance.exposure),
     );
+  const playable = weathers && metalVisible && !disabled,
+    [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (!playable || stage >= YEAR) return setPlaying(false);
+    if (composing) return;
+    const timer = setTimeout(() => setAppearance((a) => ({ ...a, exposure: cortenExposures[stage + 1].id })), STAGE_MS);
+    return () => clearTimeout(timer);
+  }, [playing, playable, composing, stage, setAppearance]);
   return (
     <details className="material-appearance">
       <summary>Apparence du matériau</summary>
@@ -115,9 +135,25 @@ export function AppearancePanel({
               aria-label={exposed}
               aria-valuetext={cortenExposures[stage].label}
               disabled={disabled || !metalVisible}
-              onChange={(e) => setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }))}
+              onChange={(e) => {
+                setPlaying(false);
+                setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }));
+              }}
             />
           </label>
+        )}
+        {weathers && (
+          <button
+            type="button"
+            disabled={!playable}
+            aria-pressed={playing}
+            onClick={() => {
+              if (!playing) setAppearance((a) => ({ ...a, exposure: cortenExposures[0].id }));
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? 'Arrêter l’évolution' : 'Voir un an d’évolution'}
+          </button>
         )}
         <label>
           Sens du grain
@@ -135,87 +171,17 @@ export function AppearancePanel({
           Ambiance
           <select
             aria-label="Ambiance 3D"
-            value={metalVisible ? appearance.scene : 'studio'}
-            disabled={disabled || !metalVisible}
+            value={situated ? 'site' : metalVisible ? appearance.scene : 'studio'}
+            disabled={disabled || !metalVisible || situated}
             onChange={(e) => setAppearance((a) => ({ ...a, scene: e.target.value as MaterialAppearance['scene'] }))}
           >
-            <option value="studio">Studio</option>
+            <option value="studio">Studio neutre</option>
+            <option value="raking">Studio, lumière rasante</option>
             <option value="garden">Jardin</option>
+            {situated && <option value="site">En situation</option>}
           </select>
         </label>
-        {garden && sun && setSun && position && (
-          <fieldset className="material-sun">
-            <legend>Soleil indicatif</legend>
-            <label>
-              Mois
-              <select
-                aria-label="Mois"
-                value={sun.month}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, month: Number(e.target.value) }))}
-              >
-                {months.map((name, index) => (
-                  <option key={name} value={index + 1}>
-                    21 {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="material-exposure">
-              <span>
-                Heure solaire : <output htmlFor="sun-hour">{hourLabel(sun.hour)}</output>
-              </span>
-              <input
-                id="sun-hour"
-                type="range"
-                min={HOURS.min}
-                max={HOURS.max}
-                step={HOURS.step}
-                value={sun.hour}
-                aria-label="Heure solaire"
-                aria-valuetext={hourLabel(sun.hour)}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, hour: Number(e.target.value) }))}
-              />
-            </label>
-            <label>
-              Face avant vers
-              <select
-                aria-label="Orientation de la face avant"
-                value={sun.facing}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, facing: e.target.value as Facing }))}
-              >
-                {facings.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Latitude (° N)
-              <input
-                type="number"
-                aria-label="Latitude"
-                min={LATITUDES.min}
-                max={LATITUDES.max}
-                step={0.5}
-                value={sun.latitude}
-                disabled={disabled}
-                onChange={(e) => {
-                  const latitude = Number(e.target.value);
-                  if (latitude >= LATITUDES.min && latitude <= LATITUDES.max) setSun((s) => ({ ...s, latitude }));
-                }}
-              />
-            </label>
-            <p role="status">
-              {position.elevation > 0
-                ? `Hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°.`
-                : 'Soleil sous l’horizon à cette heure : éclairage du ciel seul.'}
-            </p>
-          </fieldset>
-        )}
+        {garden && sun && setSun && <SunFields sun={sun} setSun={setSun} disabled={disabled} />}
         {onCapture && (
           <button type="button" disabled={disabled} onClick={onCapture}>
             Exporter l’aperçu PNG
@@ -223,16 +189,17 @@ export function AppearancePanel({
         )}
       </div>
       <p>
-        Apparence indicative : elle ne change ni la nuance, ni la masse, ni les calculs du projet. Les finitions sont à
-        confirmer avec l’atelier.{!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
+        Aspect indicatif : il ne change ni la nuance, ni la masse, ni le DXF, ni les calculs du projet. Le grain est à
+        l’échelle réelle, quels que soient le format et le zoom. Les finitions sont à confirmer avec l’atelier.
+        {!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
         {metalVisible && preset.finish === 'weathering'
           ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
           : ''}
         {metalVisible && preset.finish === 'zinc'
           ? ' Stades typiques en extérieur : les fleurs de zinc se ternissent en un gris mat, à un rythme qui dépend de l’ambiance.'
           : ''}
-        {metalVisible && appearance.scene === 'garden'
-          ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
+        {garden
+          ? ' Jardin photographié, sans rapport avec votre site. Pour l’échelle : une personne de 1,75 m et deux poteaux, ou un socle de 1 m sous une petite pièce ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
           : ''}
       </p>
     </details>

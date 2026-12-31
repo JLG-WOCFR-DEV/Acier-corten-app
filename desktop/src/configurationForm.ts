@@ -56,8 +56,9 @@ export function formatQuantity(value: number): string {
 
 /**
  * Same reading as the existing number input: valueAsNumber.
- * An empty field or a rejected comma is NaN and stays empty. It is not stored as zero.
- * This function does not parse a decimal comma and does not change the unit.
+ * An empty field is NaN and stays empty. It is not stored as zero.
+ * A typed or pasted decimal comma reaches the field as a point (decimalComma.ts): WebKitGTK
+ * would otherwise drop it and join the digits. This function does not change the unit.
  */
 export function readConfigurationNumber(valueAsNumber: number): number | null {
   return Number.isFinite(valueAsNumber) ? valueAsNumber : null;
@@ -149,7 +150,7 @@ export function proportionNotice(
       heightMm,
       accepted,
       restore: true,
-      text: `${asked} : proportions différentes de ${origin} (${formatQuantity(accepted.widthMm)} mm × ${formatQuantity(accepted.heightMm)} mm). Vous pouvez rétablir ces dimensions ou cadrer une image PNG/JPEG, sans déformation.`,
+      text: `${asked} : proportions différentes de ${origin} (${formatQuantity(accepted.widthMm)} mm × ${formatQuantity(accepted.heightMm)} mm). Vous pouvez rétablir ces dimensions, puis « Adapter à un autre format… », ou cadrer une image, sans déformation.`,
     };
   }
   return {
@@ -157,7 +158,7 @@ export function proportionNotice(
     heightMm,
     accepted,
     restore: false,
-    text: `${asked} : proportions différentes. Pour une image PNG/JPEG, utilisez « Cadrer l’image ». Pour un SVG, retrouvez les proportions du dessin.`,
+    text: `${asked} : proportions différentes. Pour une image, utilisez « Cadrer l’image ». Pour un SVG, retrouvez les proportions du dessin, puis « Adapter à un autre format… ».`,
   };
 }
 
@@ -178,10 +179,16 @@ export function formIssuePlace(operation: string | undefined): 'parameters' | 'b
     operation === 'analyze' ||
     operation === 'configure' ||
     operation === 'set_import_framing' ||
+    operation === 'straighten_photo' ||
     operation === 'calculate'
   )
     return 'parameters';
   return 'banner';
+}
+
+/** Whether a refusal shows in the parameters column rather than the banner: only while that column is on screen. */
+export function issueInParametersColumn(place: { shown: boolean; operation: string | undefined }): boolean {
+  return place.shown && formIssuePlace(place.operation) === 'parameters';
 }
 
 export function resourceLimitText(cpus: number, memoryMb: number, timeoutSeconds: number): string {

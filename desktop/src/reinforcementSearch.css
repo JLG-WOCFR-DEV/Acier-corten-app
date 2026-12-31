@@ -1,0 +1,49 @@
+/* Calculated case shown before a reinforcement search. */
+.reinforcement-search-case dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 4px 12px;
+  margin: 0.5rem 0;
+}
+.reinforcement-search-case dt {
+  font-weight: 600;
+}
+.reinforcement-search-case dd {
+  margin: 0;
+  min-width: 0;
+}
+.reinforcement-search-case [role='alert'] {
+  font-weight: 600;
+  color: var(--text);
+}
+.solution-cards {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+.solution-cards :is(h4, h5) {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.solution-cards article {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.solution-cards article[data-state='kept'] {
+  border-color: var(--primary);
+}
+.solution-cards article p {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+.solution-cards dl {
+  gap: 4px 12px;
+  margin: 0;
+}
+.solution-cards .solution-excluded {
+  color: var(--destructive);
+}

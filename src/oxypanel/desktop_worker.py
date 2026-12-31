@@ -3,27 +3,11 @@
 import json
 import os
 import sys
+import time
 import traceback
-from . import projects
-from .doctor import diagnose
 from .model import InputError
-
-
-def emit(event, data):
-    print(json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False), flush=True)
-
-
-def _required_value(request, key):
-    if key not in request:
-        raise InputError(f"{key} : champ requis", code="schema")
-    return request[key]
-
-
-def _required_text(request, key):
-    value = request.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise InputError(f"{key} : texte requis", code="schema")
-    return value
+from .worker_events import emit
+from .operation_registry import is_announced, registered_handler
 
 
 def _guard_mutation(request):
@@ -44,562 +28,11 @@ def dispatch(request):
     if not isinstance(operation, str) or not operation:
         raise InputError("Opération texte requise", code="schema")
     _guard_mutation(request)
-    if operation == "inspect_project_creation_repair":
-        from .creation_receipt_recovery import describe
-
-        path = _required_text(request, "path")
-        return {"path": path, "repair": describe(path)}
-    if operation == "resolve_project_creation_repair":
-        from .creation_receipt_recovery import resolve
-
-        return resolve(
-            _required_text(request, "path"),
-            _required_text(request, "expected_repair_context"),
-            _required_text(request, "mode"),
-            request.get("project_copy"),
-        )
-    if operation == "inspect_project_creation":
-        from .project_creation import inspect
-
-        return inspect(_required_text(request, "path"))
-    if operation == "resolve_project_creation":
-        from .project_creation import resolve
-
-        return resolve(
-            _required_text(request, "path"),
-            _required_text(request, "expected_creation_context"),
-            _required_text(request, "mode"),
-        )
-    if operation == "inspect_journal_recovery":
-        from .journal_recovery import describe
-        from pathlib import Path
-
-        path = Path(_required_text(request, "path")).resolve()
-        return {"path": str(path), "recovery": describe(path)}
-    if operation == "repair_journal":
-        from .journal_recovery import repair
-
-        return repair(
-            _required_text(request, "path"),
-            _required_text(request, "expected_repair_context"),
-            request.get("project_copy", "current"),
-        )
-    if operation == "resolve_command":
-        from .worker_commands import resolve
-
-        return resolve(
-            _required_text(request, "path"), _required_text(request, "command_id"), _required_text(request, "mode")
-        )
-    emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
-    if operation == "doctor":
-        return diagnose()
-    if operation == "generate_local_svg":
-        from .local_generation import generate
-        return generate(request.get("prompt"), request.get("spec"), request.get("workshop"),
-                        request.get("target"), request.get("tolerance"), request.get("mode","parametric"))
-    if operation in ("check_generated_svg", "create_generated_svg_draft"):
-        from . import cutting_workflow
-
-        if operation == "check_generated_svg":
-            return cutting_workflow.check_svg(request.get("svg"), request.get("spec"), request.get("workshop"))
-        return cutting_workflow.create_svg_draft(
-            request.get("svg"),
-            request.get("spec"),
-            request.get("prompt"),
-            repair_disconnected=request.get("repair_disconnected", False),
-            description=request.get("description", ""),
-            generation=request.get("generation"),
-            workshop=request.get("workshop"),
-        )
-    if operation == "resume_cutting_workflow":
-        from .cutting_workflow import resume_workflow
-
-        return resume_workflow(_required_text(request, "path"))
-    if operation == "export_project_comparison":
-        from .project_comparison_package import export_package
-
-        return export_package(request.get("left"), request.get("right"), request.get("destination"))
-    if operation in ("project_result_choices", "compare_project_results"):
-        from . import project_comparison
-
-        if operation == "project_result_choices":
-            return project_comparison.choices(request.get("paths"))
-        return project_comparison.compare(request.get("left"), request.get("right"), request.get("with_views", True))
-    if operation == "duplicate_project":
-        from .project_variants import duplicate_project
-
-        return duplicate_project(
-            _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name")
-        )
-    if operation in ("backup_project", "restore_project"):
-        from .project_backup import backup_project, restore_project
-
-        if operation == "backup_project":
-            return backup_project(_required_text(request, "path"), _required_text(request, "destination"))
-        return restore_project(_required_text(request, "archive"), _required_text(request, "destination"))
-    if operation == "list_drafts":
-        from .drafts import list_drafts
-
-        return list_drafts()
-    if operation == "create_motif_draft":
-        from .drafts import create_draft
-
-        return create_draft(_required_text(request, "motif"), options=request.get("options"))
-    if operation == "motif_catalog":
-        from .motif_catalog import read_catalog
-
-        return read_catalog()
-    if operation == "new_project_from_motif":
-        from .motif_catalog import open_motif
-
-        return open_motif(_required_text(request, "path"), _required_text(request, "motif"))
-    if operation == "new_project":
-        if "image_brief" in request:
-            from .cutting_workflow import create_mask_project
-            if request.get("settings") is not None:
-                raise InputError("Les dimensions du projet PNG proviennent du brief image.")
-            return create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
-        return projects.new_project(
-            _required_text(request, "path"), _required_text(request, "source"), request.get("settings")
-        )
-    if operation == "new_project_from_trial":
-        from .privacy_trials import open_trial
-
-        return open_trial(_required_text(request, "path"), _required_text(request, "trial"))
-    if operation == "new_project_from_preset":
-        from .motif_presets import open_preset
-
-        return open_preset(_required_text(request, "path"), _required_text(request, "preset"))
-    if operation == "open_project":
-        return projects.snapshot(_required_text(request, "path"))
-    if operation == "inspect_cutting_review":
-        from .cutting_review import describe
-
-        return {"review": describe(_required_text(request, "path"))}
-    if operation == "inspect_dossier_review":
-        from .dossier_review import describe
-
-        return {"review": describe(_required_text(request, "path"))}
-    if operation == "update_review_people":
-        from .review_people import update
-
-        return update(
-            _required_text(request, "path"),
-            _required_text(request, "expected_identity_sha256"),
-            _required_value(request, "change"),
-        )
-    if operation == "inspect_review_history":
-        from .review_actions import inspect_history
-
-        return inspect_history(_required_text(request, "path"), _required_text(request, "scope"))
-    if operation in ("second_review", "revoke_review"):
-        from .review_actions import act
-
-        return act(
-            _required_text(request, "path"),
-            _required_text(request, "scope"),
-            "second_review" if operation == "second_review" else "revoke",
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_text(request, "record_sha256"),
-            _required_text(request, "expected_identity_sha256"),
-        )
-    if operation == "save_dossier_choices":
-        from .dossier_choices import save
-
-        return save(
-            _required_text(request, "path"),
-            _required_text(request, "expected_choices_sha256"),
-            _required_value(request, "choices"),
-        )
-    if operation == "examine_dossier_item":
-        from .dossier_review import examine
-
-        return examine(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_text(request, "item_id"),
-            _required_value(request, "examined"),
-        )
-    if operation == "accept_dossier_review":
-        from .dossier_review import accept
-
-        return accept(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            request.get("expected_identity_sha256"),
-        )
-    if operation == "load_dossier_inputs":
-        from .dossier_inputs import describe
-
-        return describe(_required_text(request, "path"))
-    if operation == "save_dossier_inputs":
-        from .dossier_inputs import save
-
-        return save(
-            _required_text(request, "path"),
-            _required_text(request, "expected_dossier_sha256"),
-            _required_value(request, "inputs"),
-            request.get("local_copy"),
-        )
-    if operation == "examine_cutting_item":
-        from .cutting_review import examine
-
-        return examine(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_text(request, "item_id"),
-            _required_value(request, "examined"),
-        )
-    if operation == "accept_cutting_review":
-        from .cutting_review import accept
-
-        return accept(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            request.get("expected_identity_sha256"),
-        )
-    if operation == "preview_import":
-        from .import_preview import preview
-
-        return preview(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-            _required_value(request, "settings"),
-            _required_value(request, "raster"),
-            _required_value(request, "panel"),
-        )
-    if operation == "prepare_import_candidate":
-        from .import_candidates import prepare
-
-        return prepare(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-            _required_value(request, "settings"),
-            _required_value(request, "mechanical"),
-            _required_value(request, "raster"),
-            _required_value(request, "normalize_svg"),
-            request.get("svg_strokes", "refuse"),
-        )
-    if operation == "apply_import_candidate":
-        from .import_candidates import apply
-
-        return apply(
-            _required_text(request, "path"),
-            _required_text(request, "candidate"),
-            _required_text(request, "candidate_sha256"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-        )
-    if operation == "save_settings_draft":
-        from .settings_drafts import save_draft
-
-        return save_draft(
-            _required_text(request, "path"),
-            _required_text(request, "id"),
-            _required_value(request, "sequence"),
-            _required_text(request, "base_sha256"),
-            _required_value(request, "values"),
-        )
-    if operation == "dismiss_settings_draft":
-        from .settings_drafts import dismiss
-
-        return dismiss(_required_text(request, "path"), _required_text(request, "id"))
-    if operation == "recover_project":
-        return projects.recover_project(_required_text(request, "path"))
-    if operation == "resume_pending_project":
-        return projects.resume_pending(_required_text(request, "path"))
-    if operation == "view_3d":
-        from .view3d import project_view
-
-        return project_view(_required_text(request, "path"), _required_value(request, "panel"), request.get("run_id"))
-    if operation == "configure":
-        return projects.configure(
-            _required_text(request, "path"),
-            _required_value(request, "settings"),
-            _required_value(request, "mechanical"),
-            _required_value(request, "raster"),
-            request.get("site"),
-        )
-    if operation == "set_import_framing":
-        from .import_framing import set_framing
-
-        return set_framing(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "options"),
-            _required_value(request, "dimensions"),
-        )
-    if operation == "motif_gaps":
-        from .motif_gaps import project_table
-
-        return project_table(
-            _required_text(request, "path"), _required_text(request, "motif"), _required_value(request, "reach")
-        )
-    if operation == "analyze":
-        return projects.analyze_project(_required_text(request, "path"))
-    if operation == "stability_modes":
-        from .stability import project_modes
-
-        return project_modes(_required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"))
-    if operation == "calculate":
-        if "study" in request and type(request.get("study")) is not bool:
-            raise InputError("study : booléen requis", code="schema")
-        return projects.calculate_project(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_text(request, "solver"),
-            request.get("study", True),
-            lambda data: emit("progress", data),
-        )
-    if operation == "export_review":
-        return projects.export_review(_required_text(request, "path"), _required_text(request, "destination"))
-    if operation == "inspect_workshop_preparation":
-        from .frozen_pieces import preparation
-
-        return preparation(_required_text(request, "path"))
-    if operation == "freeze_workshop_pieces":
-        from .frozen_pieces import freeze
-
-        return freeze(
-            _required_text(request, "path"),
-            _required_text(request, "expected_revision"),
-            _required_text(request, "expected_approval_sha256"),
-        )
-    if operation == "inspect_frozen_pieces":
-        from .frozen_pieces import inspect
-
-        return inspect(_required_text(request, "directory"), request.get("expected_manifest_sha256"))
-    if operation == "export_frozen_plan":
-        from .cutting_plan import export
-
-        return export(
-            _required_text(request, "directory"),
-            _required_text(request, "expected_manifest_sha256"),
-            _required_text(request, "destination"),
-        )
-    if operation == "export_frozen_package":
-        from .workshop_package import export
-
-        return export(
-            _required_text(request, "directory"),
-            _required_text(request, "expected_manifest_sha256"),
-            _required_text(request, "destination"),
-        )
-    if operation == "prepare_workshop_export":
-        from .workshop_exports import prepare
-        return prepare(_required_text(request, "path"), _required_text(request, "frozen_id"),
-                       _required_text(request, "expected_manifest_sha256"))
-    if operation == "publish_workshop_export":
-        from .workshop_exports import publish
-        return publish(_required_text(request, "path"), _required_text(request, "export_id"),
-                       _required_text(request, "expected_record_sha256"), _required_text(request, "destination"))
-    if operation == "cancel_workshop_export":
-        from .workshop_exports import cancel
-        return cancel(_required_text(request, "path"), _required_text(request, "export_id"),
-                      _required_text(request, "expected_record_sha256"))
-    if operation == "inspect_workshop_exports":
-        from .workshop_exports import describe
-        return describe(_required_text(request, "path"))
-    if operation == "resume_workshop_export":
-        from .workshop_exports import resume
-        return resume(_required_text(request, "path"), _required_text(request, "export_id"),
-                      _required_text(request, "expected_record_sha256"))
-    if operation == "declare_workshop_sent":
-        from .workshop_delivery import declare
-        if set(request) != {'operation','path','export_id','expected_record_sha256','expected_archive_sha256','recipient','channel'}:
-            raise InputError('Déclaration manuelle incompatible ; aucun envoi confirmé déduit.')
-        return declare(_required_text(request,'path'),_required_text(request,'export_id'),
-                       _required_text(request,'expected_record_sha256'),_required_text(request,'expected_archive_sha256'),
-                       _required_text(request,'recipient'),_required_text(request,'channel'))
-    if operation == "workshop_delivery_summary":
-        from .workshop_delivery import summary
-        return summary(_required_text(request,'path'),_required_text(request,'export_id'),_required_text(request,'expected_archive_sha256'))
-    if operation == "inspect_workshop_package":
-        from .workshop_package import inspect
-
-        return inspect(_required_text(request, "file"), request.get("expected_archive_sha256"))
-    if operation == "export_cutting_package":
-        from .cutting_package import export_package
-
-        return export_package(
-            _required_text(request, "path"),
-            _required_text(request, "destination"),
-            request.get("expected_revision"),
-            request.get("quantity", 1),
-            request.get("quantities"),
-        )
-    if operation in ("export_panel_dxf", "export_panel_svg", "export_panel_step"):
-        from .panel_export import export_dxf, export_step, export_svg
-
-        if operation == "export_panel_dxf":
-            export = export_dxf
-        else:
-            export = export_svg if operation == "export_panel_svg" else export_step
-        return export(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_text(request, "destination"),
-            request.get("expected_revision"),
-        )
-    if operation in ("suggest_bridge", "suggest_bridges"):
-        from .corrections import suggest_bridge
-
-        return suggest_bridge(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            center=request.get("center"),
-            width_mm=request.get("width_mm"),
-            expected_revision=request.get("expected_revision"),
-            all_islands=operation == "suggest_bridges",
-        )
-    if operation in ("load_workshop_profile", "save_workshop_profile"):
-        from . import workshop_profile
-
-        projects.load(_required_text(request, "path"))
-        if operation == "load_workshop_profile":
-            return workshop_profile.load(_required_text(request, "path"))
-        result = workshop_profile.save(
-            _required_text(request, "path"), _required_value(request, "expected"), _required_value(request, "profile")
-        )
-        return {**result, "project_snapshot": projects.snapshot(_required_text(request, "path"))}
-    if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
-        from . import variant_identity
-
-        if operation == "duplicate_variant_study":
-            return variant_identity.duplicate(_required_text(request, "path"), _required_value(request, "study"))
-        return variant_identity.edit(
-            _required_text(request, "path"),
-            _required_value(request, "study"),
-            _required_value(request, "expected_version"),
-            names=request.get("names"),
-            direction=request.get("direction") if operation == "variant_names_history" else None,
-        )
-    if operation in (
-        "create_variant_study",
-        "launch_variant_study",
-        "resume_variant_study",
-        "export_variant_study",
-        "variant_comparison",
-        "variant_view",
-    ):
-        from . import variant_study
-
-        path = _required_text(request, "path")
-        if operation == "create_variant_study":
-            return variant_study.create_from_project(
-                path,
-                _required_value(request, "panel"),
-                _required_text(request, "solver"),
-                _required_text(request, "mode"),
-                request.get("thicknesses"),
-            )
-        if operation == "launch_variant_study":
-            return variant_study.launch_from_project(
-                path, _required_value(request, "study"), lambda data: emit("progress", data)
-            )
-        if operation == "resume_variant_study":
-            return variant_study.resume_from_project(
-                path, _required_value(request, "study"), lambda data: emit("progress", data)
-            )
-        if operation == "export_variant_study":
-            return variant_study.export_from_project(
-                path,
-                _required_value(request, "study"),
-                _required_text(request, "destination"),
-                request.get("contents", "light"),
-                request.get("capture"),
-            )
-        if operation == "variant_view":
-            return variant_study.variant_view(
-                path, _required_value(request, "study"), _required_value(request, "index")
-            )
-        return variant_study.comparison_from_project(
-            path,
-            _required_value(request, "study"),
-            _required_value(request, "index_a"),
-            _required_value(request, "index_b"),
-            request.get("with_views", True),
-        )
-    if operation in ("propose_correction", "preview_correction", "apply_correction", "undo", "redo"):
-        from . import corrections
-
-        if operation == "propose_correction":
-            return corrections.propose(
-                _required_text(request, "path"),
-                _required_value(request, "panel"),
-                _required_text(request, "correction"),
-                _required_value(request, "parameters"),
-            )
-        if operation == "preview_correction":
-            return corrections.preview(
-                _required_text(request, "path"),
-                _required_value(request, "panel"),
-                _required_text(request, "correction"),
-                _required_value(request, "parameters"),
-            )
-        if operation == "apply_correction":
-            return corrections.apply(_required_text(request, "path"), _required_text(request, "proposal"))
-        return corrections.history(_required_text(request, "path"), -1 if operation == "undo" else 1)
-    if operation in (
-        "adopt_recipe",
-        "recover_recipe",
-        "evaluate_recipe",
-        "add_recipe_step",
-        "update_recipe_step",
-        "duplicate_recipe_step",
-        "preview_recipe_step",
-        "designate_output",
-        "undo_recipe",
-        "apply_recipe",
-    ):
-        from . import recipe
-
-        path = _required_text(request, "path")
-        if operation == "evaluate_recipe":
-            root, project = projects.load(path)
-            recipe.evaluate(root, project.get("recipe_id"))
-            return projects.snapshot(root)
-        if operation == "recover_recipe":
-            return recipe.recover(path)
-        if operation == "adopt_recipe":
-            return recipe.adopt(path)
-        if operation == "add_recipe_step":
-            return recipe.add_step(
-                path,
-                _required_text(request, "correction"),
-                _required_value(request, "panel"),
-                _required_value(request, "parameters"),
-                request.get("after"),
-            )
-        if operation == "update_recipe_step":
-            return recipe.update_step(
-                path, _required_text(request, "step"), request.get("parameters"), request.get("enabled")
-            )
-        if operation == "duplicate_recipe_step":
-            return recipe.duplicate_step(path, _required_text(request, "step"))
-        if operation == "preview_recipe_step":
-            return recipe.select_preview(path, _required_text(request, "step"))
-        if operation == "designate_output":
-            return recipe.designate_output(path, _required_text(request, "step"))
-        if operation == "undo_recipe":
-            return recipe.undo(path, _required_value(request, "direction"))
-        return recipe.apply_output(path)
+    if is_announced(operation):
+        emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
+    declared = registered_handler(operation)
+    if declared:
+        return declared(request)
     raise InputError("Commande worker inconnue", code="schema")
 
 
@@ -636,14 +69,28 @@ def _report_error(exc, request, *, internal=False):
 # for them. The request itself, its isolation and its process stay unchanged.
 PRELOADED = ("worker_execution", "worker_commands", "geometry", "flatness", "svg", "view3d",
              "cutting_workflow", "review_context", "motif_catalog")
+# Loaded on use by svg.py and dxf.py: last, because reading a project needs neither.
+PRELOADED_LIBRARIES = ("svgpathtools", "ezdxf.path")
+
+
+def _request_waiting():
+    import select
+
+    try:
+        return bool(select.select([sys.stdin], [], [], 0)[0])
+    except (OSError, ValueError):
+        return False
 
 
 def preload():
     import importlib
 
-    for name in PRELOADED:
+    for name in (*(f"{__package__}.{name}" for name in PRELOADED), *PRELOADED_LIBRARIES):
+        # A request that is already there loads what it needs itself, and only that.
+        if _request_waiting():
+            return
         try:
-            importlib.import_module(f"{__package__}.{name}")
+            importlib.import_module(name)
         except Exception:
             # The same import fails again inside the request, where it is reported.
             pass
@@ -654,12 +101,25 @@ MAX_REQUEST_BYTES = 2 * 1024 * 1024
 
 def main():
     request = {}
-    if os.environ.get("ACIER_CORTEN_PRELOAD") == "1":
+    preloaded = os.environ.get("ACIER_CORTEN_PRELOAD") == "1"
+    if preloaded:
         preload()
+    from . import worker_trace
+
+    tracing = worker_trace.is_enabled()
+    t0 = time.perf_counter() if tracing else 0.0
+    read_ms = decode_ms = execute_ms = serialize_ms = 0.0
+    payload_bytes = response_bytes = 0
+    identifier = None
     try:
+        t_read = time.perf_counter() if tracing else 0.0
         line = sys.stdin.readline(MAX_REQUEST_BYTES + 1)
-        if len(line.encode("utf-8")) > MAX_REQUEST_BYTES:
+        payload_bytes = len(line.encode("utf-8"))
+        if tracing:
+            read_ms = (time.perf_counter() - t_read) * 1000.0
+        if payload_bytes > MAX_REQUEST_BYTES:
             raise InputError("Requête trop volumineuse (2 Mio maximum).", code="schema")
+        t_dec = time.perf_counter() if tracing else 0.0
         request = json.loads(line)
         if not isinstance(request, dict):
             raise InputError("Requête JSON objet requise", code="schema")
@@ -669,26 +129,94 @@ def main():
         native_input = request
         request, identifier = unwrap(native_input)
         expected = native_input.get("expected_context") if identifier is not None else None
-        if request.get("operation") == "calculate":
-            from .mechanical import phase_listener
-
-            token = phase_listener.set(lambda data: emit("progress", data))
-            try:
-                result = run(request, identifier, expected, dispatch)
-            finally:
-                phase_listener.reset(token)
-        else:
-            result = run(request, identifier, expected, dispatch)
-        emit("result", result)
+        if tracing:
+            decode_ms = (time.perf_counter() - t_dec) * 1000.0
+        t_exec = time.perf_counter() if tracing else 0.0
+        result = run(request, identifier, expected, dispatch, progress=lambda data: emit("progress", data))
+        if tracing:
+            execute_ms = (time.perf_counter() - t_exec) * 1000.0
+        t_ser = time.perf_counter() if tracing else 0.0
+        response_bytes = emit("result", result)
+        if tracing:
+            serialize_ms = (time.perf_counter() - t_ser) * 1000.0
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="ok",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
         return 0
     except KeyboardInterrupt:
         print("Worker error: Opération annulée", file=sys.stderr, flush=True)
-        emit("error", {"message": "Opération annulée", "code": "cancelled", "operation": _operation(request)})
+        response_bytes = emit("error", {"message": "Opération annulée", "code": "cancelled", "operation": _operation(request)})
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="cancelled",
+                error_code="cancelled",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": (time.perf_counter() - t0) * 1000.0 - read_ms - decode_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
         return 130
     except (ValueError, OSError) as exc:
-        return _report_error(exc, request)
+        code = getattr(exc, "code", None)
+        rc = _report_error(exc, request)
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="error",
+                error_code=code or "input",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
+        return rc
     except Exception as exc:
-        return _report_error(exc, request, internal=True)
+        rc = _report_error(exc, request, internal=True)
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="error",
+                error_code="internal",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
+        return rc
 
 
 if __name__ == "__main__":

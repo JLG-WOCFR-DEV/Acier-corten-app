@@ -36,3 +36,15 @@ export function weatheringField(exposure: CortenExposure, u: number, v: number) 
     age: clamp01(stage.age + (mid - 0.5) * 0.28 - streak * 0.15),
   };
 }
+/** Large rust clouds over the photographed layers, at the same places at every stage: a cloud is born, spreads and
+ * darkens where it is. `cloud` moves the local age, `deposit` gathers the loose golden grains and `scar` the last
+ * mill scale. Warped, so their borders curl like run-off; periodic over the tile. */
+export function rustClouds(u: number, v: number) {
+  const wu = u + (noise(u + 0.31, v, 6) - 0.5) * 0.17 + (noise(u, v + 0.67, 17) - 0.5) * 0.05,
+    wv = v + (noise(u, v + 0.13, 6) - 0.5) * 0.17 + (noise(u + 0.59, v, 17) - 0.5) * 0.05,
+    layered = (du: number, dv: number, cells: number) =>
+      noise(wu + du, wv + dv, cells) * 0.55 +
+      noise(wu + du, wv + dv, cells * 2 + 1) * 0.28 +
+      noise(wu + du, wv + dv, cells * 5 + 2) * 0.17;
+  return { cloud: layered(0, 0, 3), deposit: layered(0.37, 0.71, 4), scar: layered(0.83, 0.19, 11) };
+}

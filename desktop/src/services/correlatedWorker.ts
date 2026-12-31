@@ -1,3 +1,4 @@
+import { calculationStages } from '../calculationProgress.ts';
 import { Option, Schema } from 'effect';
 import { WorkerProgress } from './workerContracts.ts';
 import { WorkerContractError, WorkerTransportError } from './workerErrors.ts';
@@ -31,7 +32,7 @@ const protocolError = (operation: string) =>
   });
 const stages = (operation: string) =>
   operation === 'calculate'
-    ? [operation, 'calculation', 'study-level']
+    ? [operation, 'calculation', 'study-level', ...calculationStages]
     : ['launch_variant_study', 'resume_variant_study'].includes(operation)
       ? [operation, 'variant']
       : [operation];

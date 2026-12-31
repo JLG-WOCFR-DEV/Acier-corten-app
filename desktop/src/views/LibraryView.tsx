@@ -1,27 +1,45 @@
 import type { StudyName } from '../services/demoResources';
-import type { LibraryCollection } from '../motifLibraryQuery';
 import type { MotifOptions } from '../motifProperties';
 import type { Draft } from '../LocalProjects';
 import { ActionIcon, IconButton } from '../ActionIcon';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { motifCatalog, motifImage, catalogError } from '../motifLibrary';
+import NearImage from '../NearImage';
+import { readOptionalPreference, writeOptionalPreference } from '../services/preferencesStore';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { motifCatalog, motifImage } from '../motifLibrary';
 import { motifPreviewStaysOpen, targetInsideDialog } from '../shellContract';
 import type { Motif } from '../motifCatalog';
 import { motifMass, motifOptionsValid } from '../motifProperties';
-import { weightSettingsError } from '../selfWeight';
+import { weightSettingsError } from '../weightSettings';
 import {
+  LIBRARY_FILTERS_KEY,
+  activeFilters,
+  densities,
+  families,
+  familyLabel,
   filterMotifs,
+  filterProjects,
+  inSection,
   initialLibraryQuery,
   libraryImport,
   libraryUse,
   motifInCollection,
+  projectTraits,
+  readLibraryFilters,
+  saveLibraryFilters,
+  usages,
+  type DensityFilter,
+  type LibraryCollection,
   type LibraryQuery,
   type PanelFilter,
+  type UsageFilter,
 } from '../motifLibraryQuery';
 import '../motifGallery.css';
 
-import LocalProjects from '../LocalProjects';
 import CreationPreparations, { type CreationPreparation, type UnreadableCreation } from '../CreationPreparations';
+// « Mes projets » opens on demand: kept out of the first screen.
+/** « 1 panneau », « 3 panneaux ». */
+const panelCount = (count: number) => (count > 1 ? `${count} panneaux` : '1 panneau');
+const LocalProjects = lazy(() => import('../LocalProjects'));
 export type { Draft } from '../LocalProjects';
 export type LibrarySession = {
   query: LibraryQuery;
@@ -31,19 +49,12 @@ export type LibrarySession = {
   selectedId: string | null;
 };
 export const initialLibrarySession = (): LibrarySession => ({
-  query: initialLibraryQuery(),
+  query: readLibraryFilters(readOptionalPreference(LIBRARY_FILTERS_KEY)),
   ambience: false,
   thickness: 3,
   density: 7850,
   selectedId: null,
 });
-const families: Record<Motif['family'], string> = {
-  botanical: 'Végétal',
-  geometric: 'Géométrique',
-  linear: 'Lignes',
-  triptych: 'Triptyque',
-  reference: 'Référence',
-};
 const collections: [LibraryCollection, string][] = [
   ['atelier', 'Atelier'],
   ['examples', 'Historiques'],
@@ -70,7 +81,10 @@ export default function LibraryView({
   perform,
   session,
   onSessionChange,
+  projectsRequest = 0,
 }: {
+  /** Raised by « Projets » in the shell: each new value shows « Mes projets ». */
+  projectsRequest?: number;
   session?: LibrarySession;
   onSessionChange?: (session: LibrarySession) => void;
   native: boolean;
@@ -111,11 +125,7 @@ export default function LibraryView({
     const staged = ambience && row.source.endsWith('.svg');
     return (
       <div className={'motif-picture' + (staged ? ' is-scene' : '') + (detail ? ' is-detail' : '')}>
-        <img
-          src={motifImage(row)}
-          alt={(staged ? 'Ambiance schématique : ' : 'Découpe : ') + row.title}
-          loading="lazy"
-        />
+        <NearImage src={motifImage(row)} alt={(staged ? 'Ambiance schématique : ' : 'Découpe : ') + row.title} />
         {staged && (
           <span
             aria-hidden="true"
@@ -142,6 +152,19 @@ export default function LibraryView({
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    writeOptionalPreference(LIBRARY_FILTERS_KEY, saveLibraryFilters(query));
+  }, [query]);
+  const projectsShown = useRef(projectsRequest);
+  // Only « Projets » moves the keyboard to the list; its own button keeps it.
+  const [focusProjects, setFocusProjects] = useState(projectsRequest);
+  useEffect(() => {
+    if (projectsShown.current === projectsRequest) return;
+    projectsShown.current = projectsRequest;
+    setQuery((current) => inSection(current, 'projects'));
+    setSelected(null);
+    setFocusProjects(projectsRequest);
+  }, [projectsRequest]);
   const detailTitle = useRef<HTMLHeadingElement>(null),
     detailPanel = useRef<HTMLElement>(null),
     selectionReturn = useRef<HTMLElement | null>(null);
@@ -158,8 +181,12 @@ export default function LibraryView({
     setSelected(null);
   }
   function resetQuery() {
-    setQuery(initialLibraryQuery());
+    setQuery((current) => initialLibraryQuery(current.collection));
     setSelected(null);
+  }
+  function showSection(collection: LibraryCollection) {
+    setFocusProjects(0);
+    revise(inSection(query, collection));
   }
   useEffect(() => {
     if (!selected) return;
@@ -177,18 +204,43 @@ export default function LibraryView({
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [selected]);
-  const entries = filterMotifs(motifCatalog.entries, query);
-  const availableFamilies = [
-    ...new Set(motifCatalog.entries.filter((row) => motifInCollection(row, query.collection)).map((row) => row.family)),
+  // The browser preview has no projects.
+  const section = !native && query.collection === 'projects' ? 'atelier' : query.collection;
+  const shownQuery = inSection(query, section);
+  const entries = filterMotifs(motifCatalog.entries, shownQuery);
+  const projects = filterProjects(drafts, motifCatalog.entries, shownQuery);
+  const inProjects = section === 'projects';
+  const pending = preparations.length + unreadableCreations.length;
+  const found = inProjects ? projects.length : entries.length;
+  const sections: [LibraryCollection, string, boolean][] = [
+    ...(native ? ([['projects', 'Mes projets', inProjects]] as [LibraryCollection, string, boolean][]) : []),
+    ['atelier', 'Collection', section === 'atelier' || section === 'examples'],
+    ['technical', 'Cas techniques', section === 'technical'],
   ];
+  // The other sections announce what the same search finds there.
+  function sectionCount(id: LibraryCollection, current: boolean) {
+    if (current) return found;
+    const there = inSection(query, id);
+    return id === 'projects'
+      ? filterProjects(drafts, motifCatalog.entries, there).length
+      : filterMotifs(motifCatalog.entries, there).length;
+  }
+  const availableFamilies = [
+    ...new Set<string>(
+      inProjects
+        ? drafts.map((row) => projectTraits(row, motifCatalog.entries).family ?? 'unknown')
+        : motifCatalog.entries.filter((row) => motifInCollection(row, section)).map((row) => row.family),
+    ),
+  ];
+  const filters = activeFilters(shownQuery);
   const useAction = libraryUse(native);
   const shown = selected && entries.some((row) => row.id === selected.id) ? selected : null;
   return (
-    <main className="motif-library" data-library="f05" data-collection={query.collection}>
+    <main className="motif-library" data-library="f05" data-collection={section}>
       <header className="library-heading">
         <div>
           <h1 ref={title} tabIndex={-1}>
-            Motifs
+            Bibliothèque
           </h1>
           <p>
             {onOpen3D
@@ -197,7 +249,6 @@ export default function LibraryView({
           </p>
         </div>
         <div className="library-actions">
-          {native && drafts.length > 0 && <a href="#local-projects-title">Vos projets ({drafts.length})</a>}
           {onClose && (
             <button onClick={onClose}>
               <ActionIcon name="back" />
@@ -206,28 +257,28 @@ export default function LibraryView({
           )}
         </div>
       </header>
-      {catalogError && <p role="alert">{catalogError}</p>}
       <nav className="library-entrypoints" aria-label="Commencer un motif">
         <button
           onClick={() => {
+            if (section !== 'atelier') showSection('atelier');
             search.current?.scrollIntoView({ block: 'nearest' });
             search.current?.focus();
           }}
-          aria-label="Choisir un motif existant"
         >
           <ActionIcon name="library" />
           <span>
             Motif existant<small>Parcourir la collection</small>
           </span>
         </button>
-        <button data-action="import" disabled={!native || busy} onClick={onImport} aria-label={libraryImport.label}>
+        <button data-action="import" disabled={!native || busy} onClick={onImport}>
           <ActionIcon name="import" />
           <span>
-            Importer un fichier<small>{native ? 'SVG, DXF ou image' : 'Dans l’application installée'}</small>
+            {libraryImport.label}
+            <small>{native ? 'Choisir ou déposer un SVG, un DXF ou une image' : 'Dans l’application installée'}</small>
           </span>
         </button>
         {onPrompt && (
-          <button disabled={busy} onClick={onPrompt} aria-label="Décrire une idée">
+          <button disabled={busy} onClick={onPrompt}>
             <ActionIcon name="prompt" />
             <span>
               Décrire une idée<small>Copier-coller avec ChatGPT</small>
@@ -235,6 +286,18 @@ export default function LibraryView({
           </button>
         )}
       </nav>
+      <div className="library-sections" role="group" aria-label="Rubriques de la bibliothèque">
+        {sections.map(([id, label, current]) => (
+          <button key={id} aria-pressed={current} onClick={() => current || showSection(id)}>
+            {label} <span>{sectionCount(id, current)}</span>
+          </button>
+        ))}
+        {pending > 0 && !inProjects && (
+          <button onClick={() => showSection('projects')}>
+            {pending > 1 ? `${pending} créations à terminer` : '1 création à terminer'}
+          </button>
+        )}
+      </div>
       <div className="library-toolbar">
         <label className="library-search">
           <ActionIcon name="search" />
@@ -242,25 +305,25 @@ export default function LibraryView({
           <input
             ref={search}
             type="search"
-            placeholder="Rechercher un motif"
+            placeholder={inProjects ? 'Rechercher un projet' : 'Rechercher un motif'}
             value={query.name}
             onChange={(event) => revise({ name: event.target.value })}
           />
         </label>
         <details className="library-filters">
-          <summary>Filtres</summary>
+          <summary>Filtres{filters > 0 && ` · ${filters}`}</summary>
           <div>
             <label>
               Famille
               <select
                 aria-label="Famille"
-                value={query.family}
+                value={availableFamilies.includes(shownQuery.family) ? shownQuery.family : 'all'}
                 onChange={(event) => revise({ family: event.target.value })}
               >
                 <option value="all">Toutes</option>
                 {availableFamilies.map((key) => (
                   <option key={key} value={key}>
-                    {families[key]}
+                    {key === 'unknown' ? 'Inconnue' : families[key as Motif['family']]}
                   </option>
                 ))}
               </select>
@@ -280,139 +343,163 @@ export default function LibraryView({
                 <option value="3">3</option>
               </select>
             </label>
-            <div role="group" aria-label="Collection">
-              {collections.map(([id, label]) => (
-                <button
-                  key={id}
-                  aria-pressed={query.collection === id}
-                  onClick={() => revise({ collection: id, family: 'all', panels: 'all' })}
-                >
-                  {label}
-                </button>
-              ))}
+            <label>
+              Ajour
+              <select
+                aria-label="Ajour"
+                value={query.density}
+                onChange={(event) => revise({ density: event.target.value as DensityFilter })}
+              >
+                {densities.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Usage
+              <select
+                aria-label="Usage"
+                value={query.usage}
+                onChange={(event) => revise({ usage: event.target.value as UsageFilter })}
+              >
+                {usages.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(section === 'atelier' || section === 'examples') && (
+              <div role="group" aria-label="Collection">
+                {collections.map(([id, label]) => (
+                  <button key={id} aria-pressed={section === id} onClick={() => showSection(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="helper">Le repère de 45 % d’ajour est provisoire. Il trie, il ne valide pas un usage.</p>
+          </div>
+        </details>
+        {filters > 0 && (
+          <button onClick={resetQuery}>
+            <ActionIcon name="reset" />
+            Effacer les filtres
+          </button>
+        )}
+        {!inProjects && (
+          <details className="library-display">
+            <summary>Affichage</summary>
+            <div className="library-preview-options" role="group" aria-label="Présentation des motifs">
+              <button aria-pressed={!ambience} onClick={() => setAmbience(false)}>
+                Silhouettes
+              </button>
+              <button aria-pressed={ambience} onClick={() => setAmbience(true)}>
+                En situation
+              </button>
             </div>
-          </div>
-        </details>
-        <details className="library-display">
-          <summary>Affichage</summary>
-          <div className="library-preview-options" role="group" aria-label="Présentation des motifs">
-            <button aria-pressed={!ambience} onClick={() => setAmbience(false)}>
-              Silhouettes
-            </button>
-            <button aria-pressed={ambience} onClick={() => setAmbience(true)}>
-              En situation
-            </button>
-          </div>
-        </details>
+          </details>
+        )}
         <span aria-live="polite">
-          {entries.length} motif{entries.length > 1 ? 's' : ''}
+          {found} {inProjects ? 'projet' : 'motif'}
+          {found > 1 ? 's' : ''}
         </span>
       </div>
-      {!valid && (
+      {!valid && !inProjects && (
         <p role="alert" className="library-settings-issue">
           {weightError ?? 'Corrigez les valeurs dans Épaisseur et masse.'}
         </p>
       )}
-      <div className="library-secondary">
-        <span className="library-mass-basis">
-          Masses estimées à {Number.isFinite(thickness) ? parameter(thickness) : '—'} mm
-        </span>
-        <details className="library-material">
-          <summary>Épaisseur et masse</summary>
-          <label>
-            Épaisseur (mm)
-            <input
-              aria-label="Épaisseur dans la bibliothèque"
-              type="number"
-              min={!native && onOpen3D ? '0.5' : '0.000001'}
-              max={!native && onOpen3D ? '12' : undefined}
-              step="any"
-              value={Number.isFinite(thickness) ? thickness : ''}
-              onChange={(event) => setThickness(event.target.valueAsNumber)}
-            />
-          </label>
-          <label>
-            Masse volumique (kg/m³)
-            <input
-              aria-label="Masse volumique dans la bibliothèque"
-              type="number"
-              min={!native && onOpen3D ? '1000' : '0.000000000001'}
-              max={!native && onOpen3D ? '12000' : undefined}
-              step="any"
-              value={Number.isFinite(density) ? density : ''}
-              onChange={(event) => setDensity(event.target.valueAsNumber)}
-            />
-          </label>
-          <button
-            onClick={() => {
-              setThickness(3);
-              setDensity(7850);
-            }}
-          >
-            <ActionIcon name="reset" />
-            Réinitialiser
-          </button>
-          <p>
-            {ambience
-              ? 'Ambiance schématique, silhouette issue du SVG exact.'
-              : 'Noir : métal conservé · clair : ajourage.'}{' '}
-            7 850 kg/m³ par défaut. Modifier la densité ne sélectionne pas une nuance ni sa résistance. Ces valeurs
-            seront conservées dans votre nouvelle copie.
-          </p>
-          {!valid && (
-            <p role="alert">
-              Saisissez une épaisseur et une masse volumique positives et finies. La création est indisponible tant que
-              ces valeurs sont invalides.
-            </p>
-          )}
-        </details>
-        {(!native || onStudy) && (
-          <details className="library-examples">
-            <summary>Démonstrations et exemples techniques</summary>
-            <div>
-              {!native && (
-                <>
-                  <button onClick={onDemo}>Voir un projet de démonstration</button>
-                  {onVariantDemo && <button onClick={onVariantDemo}>Comparer des épaisseurs · démo</button>}
-                  {onLimitsDemo && <button onClick={onLimitsDemo}>Calculs mécaniques · démo</button>}
-                </>
-              )}
-              {onStudy && (
-                <>
-                  <button onClick={() => onStudy('bambou-renforce')}>Bambou renforcé · matière et debug 3D</button>
-                  <button onClick={() => onStudy('poids-bambou-ramures')}>
-                    Bambou et ramures · comparer la flexion
-                  </button>
-                  <button onClick={() => onStudy('treillis')}>Treillis · flexion sous son poids</button>
-                  <button onClick={() => onStudy('ramures')}>Ramures · étude et vue 3D</button>
-                </>
-              )}
-              <button
-                aria-pressed={query.collection === 'technical'}
-                onClick={() => revise({ collection: 'technical', family: 'all', panels: 'all' })}
-              >
-                Tests techniques
-              </button>
-            </div>
+      {!inProjects && (
+        <div className="library-secondary">
+          <span className="library-mass-basis">
+            Masses estimées à {Number.isFinite(thickness) ? parameter(thickness) : '—'} mm
+          </span>
+          <details className="library-material">
+            <summary>Épaisseur et masse</summary>
+            <label>
+              Épaisseur (mm)
+              <input
+                aria-label="Épaisseur dans la bibliothèque"
+                type="number"
+                min={!native && onOpen3D ? '0.5' : '0.000001'}
+                max={!native && onOpen3D ? '12' : undefined}
+                step="any"
+                value={Number.isFinite(thickness) ? thickness : ''}
+                onChange={(event) => setThickness(event.target.valueAsNumber)}
+              />
+            </label>
+            <label>
+              Masse volumique (kg/m³)
+              <input
+                aria-label="Masse volumique dans la bibliothèque"
+                type="number"
+                min={!native && onOpen3D ? '1000' : '0.000000000001'}
+                max={!native && onOpen3D ? '12000' : undefined}
+                step="any"
+                value={Number.isFinite(density) ? density : ''}
+                onChange={(event) => setDensity(event.target.valueAsNumber)}
+              />
+            </label>
+            <button
+              onClick={() => {
+                setThickness(3);
+                setDensity(7850);
+              }}
+            >
+              <ActionIcon name="reset" />
+              Réinitialiser
+            </button>
             <p>
-              Résultats conservés en lecture seule, indépendants de votre projet. Les tests techniques ne sont pas des
-              modèles prêts à fabriquer.
+              {ambience
+                ? 'Ambiance schématique, silhouette issue du SVG exact.'
+                : 'Noir : métal conservé · clair : ajourage.'}{' '}
+              7 850 kg/m³ par défaut. Modifier la densité ne sélectionne pas une nuance ni sa résistance. Ces valeurs
+              seront conservées dans votre nouvelle copie.
             </p>
+            {!valid && (
+              <p role="alert">
+                Saisissez une épaisseur et une masse volumique positives et finies. La création est indisponible tant
+                que ces valeurs sont invalides.
+              </p>
+            )}
           </details>
-        )}
-      </div>
-      {query.collection === 'technical' && (
+          {!native && (
+            <details className="library-examples">
+              <summary>Démonstrations</summary>
+              <div>
+                <button onClick={onDemo}>Voir un projet de démonstration</button>
+                {onVariantDemo && <button onClick={onVariantDemo}>Comparer des épaisseurs · démo</button>}
+                {onLimitsDemo && <button onClick={onLimitsDemo}>Calculs mécaniques · démo</button>}
+              </div>
+              <p>Résultats conservés en lecture seule, indépendants de votre projet.</p>
+            </details>
+          )}
+        </div>
+      )}
+      {section === 'technical' && (
         <p className="library-notice">
           Cas de référence et défauts volontaires pour tester les contrôles. Ces exemples ne constituent pas des modèles
           prêts à fabriquer.
         </p>
       )}
-      {query.collection === 'examples' && (
+      {section === 'technical' && onStudy && (
+        <div className="library-studies" role="group" aria-label="Études conservées, en lecture seule">
+          <span>Études en lecture seule</span>
+          <button onClick={() => onStudy('bambou-renforce')}>Bambou renforcé · matière et debug 3D</button>
+          <button onClick={() => onStudy('poids-bambou-ramures')}>Bambou et ramures · comparer la flexion</button>
+          <button onClick={() => onStudy('treillis')}>Treillis · flexion sous son poids</button>
+          <button onClick={() => onStudy('ramures')}>Ramures · étude et vue 3D</button>
+        </div>
+      )}
+      {section === 'examples' && (
         <p className="library-notice">Exemples historiques, à part de la collection atelier.</p>
       )}
-      {entries.length === 0 && (
+      {found === 0 && (!inProjects || drafts.length > 0) && (
         <p className="library-empty" role="status">
-          Aucun motif pour cette recherche.{' '}
+          {inProjects ? 'Aucun projet' : 'Aucun motif'} pour cette recherche.{' '}
           <button onClick={resetQuery}>
             <ActionIcon name="reset" />
             Remettre à zéro
@@ -426,23 +513,25 @@ export default function LibraryView({
               <article className={'motif-card' + (shown?.id === row.id ? ' is-selected' : '')}>
                 <button
                   className="motif-image-button"
-                  aria-label={'Voir ' + row.title}
+                  aria-label={`Voir ${row.title}, ${panelCount(row.panels)}`}
                   aria-pressed={shown?.id === row.id}
                   onClick={() => selectMotif(row)}
                 >
                   {picture(row)}
-                  <span>{row.panels > 1 ? row.panels + ' panneaux' : '1 panneau'}</span>
+                  <span>{panelCount(row.panels)}</span>
                 </button>
                 <div className="motif-caption">
                   <h2>{row.title}</h2>
                   <span>
-                    {row.panelWidthMm} × {row.panelHeightMm} mm{row.panels > 1 ? ' / panneau' : ''}
+                    {familyLabel(row.family)} · {row.panelWidthMm} × {row.panelHeightMm} mm
+                    {row.panels > 1 ? ' / panneau' : ''}
                   </span>
-                  {row.reference && (
-                    <span className="motif-properties">
-                      {valid ? `${mass(row)} estimés${row.panels > 1 ? ' au total' : ''}` : 'Masse à recalculer'}
-                    </span>
-                  )}
+                  <span className="motif-properties">
+                    {!row.reference
+                      ? 'Ajour et masse inconnus'
+                      : `Ajour ${fmt(row.reference.openAreaPercent)} % · ` +
+                        (valid ? `${mass(row)} estimés${row.panels > 1 ? ' au total' : ''}` : 'masse à recalculer')}
+                  </span>
                   <button
                     data-action="use"
                     disabled={busy || ((native || !!onOpen3D) && !valid)}
@@ -468,6 +557,8 @@ export default function LibraryView({
             </div>
             {picture(shown, true)}
             <dl>
+              <dt>Famille</dt>
+              <dd>{familyLabel(shown.family)}</dd>
               <dt>Dimensions</dt>
               <dd>
                 {shown.panelWidthMm} × {shown.panelHeightMm} mm
@@ -483,9 +574,15 @@ export default function LibraryView({
                   </dd>
                 </>
               )}
+              {!shown.reference && (
+                <>
+                  <dt>Ajour et masse</dt>
+                  <dd>Inconnus</dd>
+                </>
+              )}
               {shown.reference && (
                 <>
-                  <dt>Ajourage</dt>
+                  <dt>Ajour</dt>
                   <dd>{fmt(shown.reference.openAreaPercent)} %</dd>
                   <dt>Masse</dt>
                   <dd>{mass(shown)}</dd>
@@ -519,11 +616,13 @@ export default function LibraryView({
               </details>
             </div>
             {native && onOpen3D && (
-              <button disabled={busy || !!weightError} onClick={() => onOpen3D(shown, options)}>
-                Aperçu rapide poids propre
-              </button>
+              <>
+                <button disabled={busy || !!weightError} onClick={() => onOpen3D(shown, options)}>
+                  Aperçu rapide poids propre
+                </button>
+                {valid && weightError && <p className="helper">Aperçu 3D · {weightError}</p>}
+              </>
             )}
-            {native && weightError && <p className="helper">{weightError}</p>}
             {native ? (
               <button
                 className="primary"
@@ -544,14 +643,16 @@ export default function LibraryView({
           </aside>
         )}
       </div>
-      <details className="library-footnote">
-        <summary>À propos des motifs</summary>
-        <p>
-          Motifs originaux du projet. Utiliser un motif crée une copie locale ; les contrôles restent à examiner avec
-          l’atelier.
-        </p>
-      </details>
-      {native && (
+      {!inProjects && (
+        <details className="library-footnote">
+          <summary>À propos des motifs</summary>
+          <p>
+            Motifs originaux du projet. Utiliser un motif crée une copie locale ; les contrôles restent à examiner avec
+            l’atelier.
+          </p>
+        </details>
+      )}
+      {inProjects && (
         <CreationPreparations
           preparations={preparations}
           unreadable={unreadableCreations}
@@ -561,8 +662,18 @@ export default function LibraryView({
           onRefresh={onRefreshDrafts}
         />
       )}
-      {native && (
-        <LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts} perform={perform} />
+      {inProjects && (
+        <Suspense fallback={<p role="status">Chargement des projets…</p>}>
+          <LocalProjects
+            focusRequest={focusProjects}
+            drafts={drafts}
+            shown={projects}
+            busy={busy}
+            onOpen={onOpenDraft}
+            onRefresh={onRefreshDrafts}
+            perform={perform}
+          />
+        </Suspense>
       )}
     </main>
   );

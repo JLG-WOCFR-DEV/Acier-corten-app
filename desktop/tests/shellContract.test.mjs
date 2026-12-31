@@ -85,7 +85,6 @@ test('entering the selected scene may read view_3d once', () => {
   const base = {mode: 'geometry', view: '2d', hasData: true, sceneKey: 'p:1:geometry', busy: false, alreadyAttempted: false, hasSceneRun: false};
   assert.equal(sceneReadOperation(base), null);
   assert.equal(sceneReadOperation({...base, view: '3d'}), 'view_3d');
-  assert.equal(sceneReadOperation({...base, mode: 'results', view: 'modal', hasSceneRun: true}), null);
   // The dimensioned sheet draws from the same geometry scene as the 3D view.
   assert.equal(sceneReadOperation({...base, view: 'sheet'}), 'view_3d');
   assert.equal(sceneReadOperation({...base, mode: 'results', view: '2d', hasSceneRun: true}), 'view_3d');

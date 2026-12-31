@@ -1,5 +1,5 @@
 import { Schema } from 'effect';
-import { boundedText, natural, positive, nullable, record, sha256 } from './primitives.ts';
+import { boundedText, natural, nonnegative, positive, nullable, record, sha256 } from './primitives.ts';
 
 export const workshopKeys = [
   'material',
@@ -247,19 +247,83 @@ const ReferenceWorkshopProfile = Schema.Struct({
     ),
   ),
 );
+export const workshopKeysV7 = [...workshopV6Keys, 'slots', 'kerf', 'warp', 'placement'] as const;
+/** The sheet a confirmation was given for; null when it was never recorded. */
+const scope = Schema.Struct({
+  grade: nullable(boundedText(40)),
+  thickness_mm: positive,
+  process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']),
+});
+const margin = nonnegative.check(Schema.isLessThanOrEqualTo(1000));
+const scoped = <M extends Schema.Top>(measurement: M) =>
+  Schema.Struct({ ...rule.fields, measurement, domain: nullable(scope) });
+const scopedRules = ReferenceWorkshopProfile.fields.rules.fields;
+/** Schema 7: slots, kerf, warp and sheet placement; every confirmation keeps the sheet it holds for. */
+const ScopedWorkshopProfile = Schema.Struct({
+  ...ReferenceWorkshopProfile.fields,
+  schema_version: Schema.Literal(7),
+  rules: Schema.Struct({
+    material: scoped(scopedRules.material.fields.measurement),
+    thicknesses: scoped(scopedRules.thicknesses.fields.measurement),
+    dxf: scoped(scopedRules.dxf.fields.measurement),
+    bridges: scoped(scopedRules.bridges.fields.measurement),
+    holes: scoped(scopedRules.holes.fields.measurement),
+    borders: scoped(scopedRules.borders.fields.measurement),
+    tolerance: scoped(scopedRules.tolerance.fields.measurement),
+    finish: scoped(scopedRules.finish.fields.measurement),
+    handling: scoped(scopedRules.handling.fields.measurement),
+    quantities: scoped(scopedRules.quantities.fields.measurement),
+    process: scoped(scopedRules.process.fields.measurement),
+    sheet_formats: scoped(scopedRules.sheet_formats.fields.measurement),
+    inner_radius: scoped(scopedRules.inner_radius.fields.measurement),
+    lead_in: scoped(scopedRules.lead_in.fields.measurement),
+    thickness_factors: scoped(scopedRules.thickness_factors.fields.measurement),
+    cut_density: scoped(scopedRules.cut_density.fields.measurement),
+    long_bridges: scoped(scopedRules.long_bridges.fields.measurement),
+    open_area: scoped(scopedRules.open_area.fields.measurement),
+    slots: scoped(nullable(Schema.Struct({ unit: Schema.Literal('mm'), value: bounded(500) }))),
+    kerf: scoped(nullable(Schema.Struct({ unit: Schema.Literal('mm'), value: bounded(20) }))),
+    warp: scoped(nullable(Schema.Struct({ unit: Schema.Literal('mm/m'), value: bounded(100) }))),
+    placement: scoped(
+      nullable(
+        Schema.Struct({
+          unit: Schema.Literal('mm'),
+          edge_mm: margin,
+          spacing_mm: margin,
+          edges_deducted: Schema.Boolean,
+          spacing_covers_cut: Schema.Boolean,
+          rotations: Schema.Literals(['none', 'half_turn', 'quarter_turns', 'free']),
+          face: Schema.Literals(['free', 'fixed']),
+        }),
+      ),
+    ),
+  }),
+}).check(
+  Schema.makeFilter((value) =>
+    Object.entries(value.rules).every(
+      ([key, row]) =>
+        row.status !== 'confirmed' ||
+        ([value.name, row.value, row.source, row.date, row.confirmed_by].every((part) => part.trim().length > 0) &&
+          (!(measuredV6.has(key) || ['slots', 'kerf', 'warp', 'placement'].includes(key)) || row.measurement !== null)),
+    ),
+  ),
+);
 export const WorkshopProfile = Schema.Union([
   LegacyWorkshopProfile,
   NumericWorkshopProfile,
   CompleteWorkshopProfile,
   StockWorkshopProfile,
   ReferenceWorkshopProfile,
+  ScopedWorkshopProfile,
 ]);
 export const workshopResponseFields = {
   profile: WorkshopProfile,
   etag: sha256,
   fields: Schema.Record(Schema.String, Schema.String),
-  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(workshopV6Keys.length)),
+  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(workshopKeysV7.length)),
   status: Schema.Literals(['provisional', 'confirmed']),
-  missing: Schema.Array(Schema.Literals(workshopV6Keys)),
+  missing: Schema.Array(Schema.Literals(workshopKeysV7)),
+  scope: Schema.optionalKey(scope),
+  outside_scope: Schema.optionalKey(Schema.Array(Schema.Literals(workshopKeysV7))),
 };
 export const WorkshopResponse = record(workshopResponseFields);

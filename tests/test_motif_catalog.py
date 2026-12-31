@@ -105,3 +105,16 @@ def test_worker_catalog_is_shared_with_the_packaged_metadata():
     payload = json.loads(completed.stdout.splitlines()[-1])
     assert payload['event'] == 'result'
     assert payload['data'] == read_catalog()
+
+
+def test_project_preview_identifies_each_analysed_piece(tmp_path):
+    from oxypanel.projects import analyze_project
+    from oxypanel.mechanical_case import file_digest
+
+    root = tmp_path / 'triptych'
+    open_motif(root, 'preset-triptych')
+    snapshot = analyze_project(root)
+    folder = root / snapshot['project']['revisions'][-1]['directory']
+    assert [p['geometry_sha256'] for p in snapshot['panels']] == [
+        file_digest(folder / f'panel-{i:02d}.wkt') for i in range(1, 4)
+    ]

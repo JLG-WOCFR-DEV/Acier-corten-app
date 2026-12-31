@@ -5,6 +5,7 @@ import type { Schema } from 'effect';
 import type { Data } from './workbench/types';
 import type { FrozenPiecesReference } from './services/contracts/frozenPieces';
 import './frozenPlans.css';
+import { LiveNotice } from './LiveNotice';
 
 type Reference = typeof FrozenPiecesReference.Type;
 export default function FrozenPlans({
@@ -60,7 +61,7 @@ export default function FrozenPlans({
       )
         throw Error('Le projet a changé. Recommencez.');
       if (!offer || offer.state !== 'ready')
-        throw Error(offer?.reason ?? 'Terminez les deux revues avant de geler les pièces.');
+        throw Error(offer?.reason ?? 'Terminez les deux revues avant d’enregistrer cette version.');
       const result = await perform({
         operation: 'freeze_workshop_pieces',
         path,
@@ -68,7 +69,7 @@ export default function FrozenPlans({
         expected_approval_sha256: offer.approval_sha256,
       });
       if (!alive.current) return;
-      if (!result) throw Error('Les pièces n’ont pas été gelées. Actualisez le projet.');
+      if (!result) throw Error('Les pièces n’ont pas été préparées. Actualisez le projet.');
       setSelected(result.project.frozen_pieces.at(-1).id);
       setNotice('Version enregistrée.');
     } catch (error) {
@@ -152,7 +153,7 @@ export default function FrozenPlans({
         </details>
       )}
       {issue && <p role="alert">{issue}</p>}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
     </section>
   );
 }

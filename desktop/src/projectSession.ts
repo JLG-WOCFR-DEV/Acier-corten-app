@@ -74,10 +74,12 @@ export function refreshProjectMetadata(
 export const journalMutationOperations = [
   'configure',
   'set_import_framing',
+  'straighten_photo',
   'analyze',
   'calculate',
   'apply_import_candidate',
   'apply_correction',
+  'apply_privacy_variant',
   'undo',
   'redo',
   'save_workshop_profile',
@@ -113,6 +115,16 @@ export const journalMutationOperations = [
   'cancel_workshop_export',
   'resume_workshop_export',
   'declare_workshop_sent',
+  'measure_privacy',
+  'record_supplier_response',
+  'apply_supplier_rules',
+  'export_trial_coupon',
+  'record_coupon_reading',
+  'apply_coupon_profile_update',
+  'record_supplier_quote',
+  'add_coupon_photo',
+  'withdraw_coupon_photo',
+  'restore_workshop_rule',
 ];
 export function journalMutationRequest(data: WorkerData | null, payload: WorkerData): WorkerData {
   if (!data || data.path !== payload.path || !journalMutationOperations.includes(payload.operation)) return payload;

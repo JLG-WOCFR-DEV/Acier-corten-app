@@ -4,6 +4,7 @@ import {
   workshopProcesses,
   type DxfDirection,
   type SheetFormat,
+  type SheetPlacement,
   type WorkshopFinish,
   type WorkshopMeasurement,
   type WorkshopProcess,
@@ -22,6 +23,8 @@ export const v4MeasurementKeys = [
 ];
 /** Rubrics of schema 6: long bridges, global open area and handling mass. */
 export const v6MeasurementKeys = ['long_bridges', 'open_area', 'handling'];
+/** Rubrics of schema 7: slots, kerf, warp and the use of a sheet. */
+export const v7MeasurementKeys = ['slots', 'kerf', 'warp', 'placement'];
 const number = (value: string) => (value === '' ? null : Number(value));
 const factorLabels = { bridges: 'Ponts', holes: 'Trous', borders: 'Bords' } as const;
 
@@ -160,6 +163,98 @@ export default function WorkshopMeasurementInput({
           }}
         />
       </label>
+    );
+  }
+  if (field === 'slots' || field === 'kerf' || field === 'warp') {
+    const unit = field === 'warp' ? 'mm/m' : 'mm';
+    return (
+      <label className="field">
+        <span>
+          {label} ({unit})
+        </span>
+        <input
+          type="number"
+          step="any"
+          min="0"
+          value={m.value ?? ''}
+          onChange={(e) => {
+            const value = number(e.target.value);
+            onChange(value === null ? null : ({ unit, value } as WorkshopMeasurement));
+          }}
+        />
+      </label>
+    );
+  }
+  if (field === 'placement') {
+    const placement: SheetPlacement = {
+      unit: 'mm',
+      edge_mm: m.edge_mm ?? null,
+      spacing_mm: m.spacing_mm ?? null,
+      edges_deducted: m.edges_deducted ?? null,
+      spacing_covers_cut: m.spacing_covers_cut ?? null,
+      rotations: m.rotations ?? null,
+      face: m.face ?? null,
+    };
+    // Every answer is asked: an unanswered question stays empty instead of taking a default.
+    const set = (change: Partial<SheetPlacement>) => {
+      const next = { ...placement, ...change };
+      onChange(Object.entries(next).every(([k, v]) => k === 'unit' || v === null) ? null : next);
+    };
+    const choice = (name: keyof SheetPlacement, title: string, options: [string, string][]) => (
+      <label className="field">
+        <span>{title}</span>
+        <select
+          value={placement[name] === null ? '' : String(placement[name])}
+          onChange={(e) => {
+            const v = e.target.value;
+            set({ [name]: v === '' ? null : v === 'true' ? true : v === 'false' ? false : v });
+          }}
+        >
+          <option value="">Non renseigné</option>
+          {options.map(([id, text]) => (
+            <option key={id} value={id}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+    const length = (name: 'edge_mm' | 'spacing_mm', title: string) => (
+      <label className="field">
+        <span>{title}</span>
+        <input
+          type="number"
+          step="any"
+          min="0"
+          value={placement[name] ?? ''}
+          onChange={(e) => set({ [name]: number(e.target.value) })}
+        />
+      </label>
+    );
+    return (
+      <fieldset className="form-pair">
+        <legend>Les six réponses sont nécessaires pour enregistrer cette règle</legend>
+        {length('edge_mm', 'Rive au bord de la tôle (mm)')}
+        {choice('edges_deducted', 'Formats de tôle déclarés', [
+          ['false', 'Bruts : la rive reste à déduire'],
+          ['true', 'Utiles : la rive est déjà déduite'],
+        ])}
+        {length('spacing_mm', 'Espacement entre pièces (mm)')}
+        {choice('spacing_covers_cut', 'Trait et entrées de coupe', [
+          ['true', 'Compris dans l’espacement'],
+          ['false', 'À ajouter à l’espacement'],
+        ])}
+        {choice('rotations', 'Rotations admises', [
+          ['none', 'Aucune'],
+          ['half_turn', 'Demi-tour seulement'],
+          ['quarter_turns', 'Quarts de tour'],
+          ['free', 'Libre'],
+        ])}
+        {choice('face', 'Sens de face', [
+          ['free', 'Indifférent'],
+          ['fixed', 'Imposé'],
+        ])}
+      </fieldset>
     );
   }
   if (field === 'long_bridges') {

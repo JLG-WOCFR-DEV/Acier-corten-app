@@ -1,0 +1,100 @@
+.privacy-variants {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  font-size: var(--font-small);
+  line-height: 1.5;
+}
+.privacy-variants :is(h4, h5, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.privacy-variants :is(h4, h5) {
+  font-size: inherit;
+  font-weight: 600;
+}
+.privacy-variants > ul {
+  justify-self: stretch;
+  list-style: none;
+}
+.flatness-indicators .privacy-variants p {
+  color: var(--text);
+  font-size: inherit;
+}
+.variant-cards {
+  display: grid;
+  gap: 1rem;
+}
+.variant-cards > li {
+  display: grid;
+  /* As tall whether one panel or three stand side by side, while there is room. */
+  grid-template-columns: min(40%, 20rem * var(--ratio)) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.variant-cards > li > div:last-child {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.variant-drawing {
+  position: relative;
+}
+.variant-drawing img {
+  display: block;
+  width: 100%;
+}
+.variant-drawing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.variant-drawing rect {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+/* One line per figure, inside a panel that sets its own lists in columns. */
+.flatness-indicators .variant-cards dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  justify-self: stretch;
+}
+.flatness-indicators .variant-cards dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 0.25rem;
+}
+.flatness-indicators .variant-cards :is(dt, small) {
+  color: var(--text-secondary);
+}
+.flatness-indicators .variant-cards dd {
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.variant-cards small {
+  margin-left: 0.5rem;
+  font-size: inherit;
+}
+.variant-conflicts ul {
+  padding-left: 1.1rem;
+}
+.variant-conflicts[data-blocking] {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--danger-text);
+}
+.variant-limiting {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--warning-text);
+}

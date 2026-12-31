@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "kind": "EngineJourneysComparison",
+  "operator": "non mesuré",
+  "note": "Moteur seul, un processus Python par passe, les deux versions en parallèle sur la même machine. Les cases de relecture sont cochées par le script : une mesure de temps, pas une validation.",
+  "versions": {
+    "actuel": {
+      "revision": "f0eb4b6",
+      "platform": "Linux-7.3.10-6-omarchy-x86_64-with-glibc2.44",
+      "families": {
+        "feuillage": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 41.2,
+          "range_total_s": [
+            35.0,
+            50.9
+          ],
+          "median_until_dxf_s": 8.8,
+          "median_phases_s": {
+            "import": 4.1,
+            "analyse": 0.9,
+            "correction": 3.5,
+            "dxf": 0.1,
+            "dossier": 1.2,
+            "relecture": 23.7,
+            "archive": 7.4
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 12,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 6,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 1,
+            "THIN_METAL": 10
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 11,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 6,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 1,
+            "THIN_METAL": 10
+          },
+          "repairs": [
+            "CLOSE_CUTS"
+          ],
+          "reviewed_items": 38,
+          "alternatives": null
+        },
+        "bambou": {
+          "passes": 3,
+          "result": "arrêté",
+          "stopped_at": "îlots",
+          "reason": "InputError: Une des pièces est trop étroite pour ancrer ce pont ; épaississez le métal ou préparez une correction manuelle.",
+          "median_total_s": 22.4,
+          "range_total_s": [
+            16.0,
+            26.1
+          ],
+          "median_until_dxf_s": null,
+          "median_phases_s": {
+            "import": 10.8,
+            "analyse": 11.6,
+            "ilots": 0.0
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 32,
+            "CUTOUT_NECK": 28,
+            "CUTOUT_TIP": 50,
+            "CUT_DENSITY": 1,
+            "DISCONNECTED_METAL": 18,
+            "EROSION_DISCONNECTION": 1,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 12,
+            "THIN_METAL": 35
+          },
+          "findings_after": null,
+          "repairs": [],
+          "reviewed_items": null,
+          "alternatives": null
+        },
+        "vagues": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 13.8,
+          "range_total_s": [
+            11.0,
+            14.2
+          ],
+          "median_until_dxf_s": 2.6,
+          "median_phases_s": {
+            "import": 2.1,
+            "analyse": 0.4,
+            "correction": 0.0,
+            "dxf": 0.0,
+            "dossier": 0.9,
+            "relecture": 5.5,
+            "archive": 4.7
+          },
+          "findings_before": {
+            "CUTOUT_TIP": 5
+          },
+          "findings_after": {
+            "CUTOUT_TIP": 5
+          },
+          "repairs": [],
+          "reviewed_items": 11,
+          "alternatives": null
+        },
+        "treillis": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 101.3,
+          "range_total_s": [
+            93.5,
+            114.1
+          ],
+          "median_until_dxf_s": 11.1,
+          "median_phases_s": {
+            "import": 4.3,
+            "analyse": 1.0,
+            "correction": 5.6,
+            "dxf": 0.1,
+            "dossier": 1.2,
+            "relecture": 78.1,
+            "archive": 11.0
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 92,
+            "CUT_DENSITY": 1,
+            "OPEN_AREA": 1
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 92,
+            "CUT_DENSITY": 1,
+            "OPEN_AREA": 1
+          },
+          "repairs": [
+            "CLOSE_CUTS",
+            "CUT_DENSITY"
+          ],
+          "reviewed_items": 100,
+          "alternatives": null
+        },
+        "ramures": {
+          "passes": 3,
+          "result": "arrêté",
+          "stopped_at": "îlots",
+          "reason": "InputError: Une des pièces est trop étroite pour ancrer ce pont ; épaississez le métal ou préparez une correction manuelle.",
+          "median_total_s": 7.3,
+          "range_total_s": [
+            5.6,
+            7.4
+          ],
+          "median_until_dxf_s": null,
+          "median_phases_s": {
+            "import": 5.0,
+            "analyse": 1.9,
+            "ilots": 0.0
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 30,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 21,
+            "CUT_DENSITY": 1,
+            "DISCONNECTED_METAL": 66,
+            "LONG_BRIDGE": 2,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 5,
+            "THIN_METAL": 2
+          },
+          "findings_after": null,
+          "repairs": [],
+          "reviewed_items": null,
+          "alternatives": null
+        }
+      }
+    },
+    "nouveau": {
+      "revision": "940175e",
+      "platform": "Linux-7.3.10-6-omarchy-x86_64-with-glibc2.44",
+      "families": {
+        "feuillage": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 35.8,
+          "range_total_s": [
+            29.6,
+            44.3
+          ],
+          "median_until_dxf_s": 8.4,
+          "median_phases_s": {
+            "import": 3.7,
+            "analyse": 1.0,
+            "correction": 3.3,
+            "dxf": 0.1,
+            "dossier": 0.9,
+            "relecture": 18.3,
+            "archive": 8.2
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 12,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 6,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 1,
+            "THIN_METAL": 10
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 11,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 6,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 1,
+            "THIN_METAL": 10
+          },
+          "repairs": [
+            "CLOSE_CUTS"
+          ],
+          "reviewed_items": 38,
+          "alternatives": null
+        },
+        "bambou": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 279.7,
+          "range_total_s": [
+            262.6,
+            285.7
+          ],
+          "median_until_dxf_s": 49.0,
+          "median_phases_s": {
+            "import": 5.8,
+            "analyse": 5.0,
+            "ilots": 14.6,
+            "correction": 23.1,
+            "dxf": 0.6,
+            "dossier": 1.1,
+            "relecture": 191.9,
+            "archive": 37.1
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 32,
+            "CUTOUT_NECK": 28,
+            "CUTOUT_TIP": 50,
+            "CUT_DENSITY": 1,
+            "DISCONNECTED_METAL": 1,
+            "EROSION_DISCONNECTION": 1,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 12,
+            "THIN_METAL": 44
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 34,
+            "CUTOUT_NECK": 29,
+            "CUTOUT_TIP": 50,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 12,
+            "THIN_METAL": 45
+          },
+          "repairs": [
+            "CUTOUT_TIP"
+          ],
+          "reviewed_items": 179,
+          "alternatives": {
+            "proposed": 2,
+            "tried": 9,
+            "ms": 4476.9
+          }
+        },
+        "vagues": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 10.2,
+          "range_total_s": [
+            9.5,
+            11.3
+          ],
+          "median_until_dxf_s": 2.8,
+          "median_phases_s": {
+            "import": 2.2,
+            "analyse": 0.4,
+            "correction": 0.1,
+            "dxf": 0.0,
+            "dossier": 0.6,
+            "relecture": 3.9,
+            "archive": 3.0
+          },
+          "findings_before": {
+            "CUTOUT_TIP": 5
+          },
+          "findings_after": {
+            "CUTOUT_TIP": 5
+          },
+          "repairs": [],
+          "reviewed_items": 11,
+          "alternatives": null
+        },
+        "treillis": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 91.0,
+          "range_total_s": [
+            88.4,
+            107.1
+          ],
+          "median_until_dxf_s": 8.6,
+          "median_phases_s": {
+            "import": 2.4,
+            "analyse": 1.0,
+            "correction": 5.1,
+            "dxf": 0.1,
+            "dossier": 0.9,
+            "relecture": 70.7,
+            "archive": 11.1
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 92,
+            "CUT_DENSITY": 1,
+            "OPEN_AREA": 1
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 92,
+            "CUT_DENSITY": 1,
+            "OPEN_AREA": 1
+          },
+          "repairs": [
+            "CLOSE_CUTS",
+            "CUT_DENSITY"
+          ],
+          "reviewed_items": 100,
+          "alternatives": null
+        },
+        "ramures": {
+          "passes": 3,
+          "result": "dossier relu",
+          "median_total_s": 122.3,
+          "range_total_s": [
+            101.2,
+            138.5
+          ],
+          "median_until_dxf_s": 33.5,
+          "median_phases_s": {
+            "import": 4.5,
+            "analyse": 2.5,
+            "correction": 26.6,
+            "dxf": 0.3,
+            "dossier": 0.9,
+            "relecture": 57.1,
+            "archive": 23.6
+          },
+          "findings_before": {
+            "CLOSE_CUTS": 30,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 21,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 2,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 5,
+            "THIN_METAL": 8
+          },
+          "findings_after": {
+            "CLOSE_CUTS": 28,
+            "CUTOUT_NECK": 2,
+            "CUTOUT_TIP": 20,
+            "CUT_DENSITY": 1,
+            "EROSION_DISCONNECTION": 1,
+            "LONG_BRIDGE": 2,
+            "OPEN_AREA": 1,
+            "SMALL_CUTOUT": 5,
+            "THIN_METAL": 8
+          },
+          "repairs": [
+            "CLOSE_CUTS",
+            "CLOSE_CUTS",
+            "CLOSE_CUTS"
+          ],
+          "reviewed_items": 74,
+          "alternatives": null
+        }
+      }
+    }
+  },
+  "grouped_review": {
+    "revision": "8b8b446",
+    "note": "Relecture seule, constats du même type examinés ensemble. Trois passes de suite sur une copie du même projet ; les cases sont cochées par le script. point_by_point_s : une passe à l’ancienne manière, le même jour.",
+    "families": {
+      "feuillage": {
+        "points": 38,
+        "answers": 13,
+        "median_s": 8.9,
+        "range_s": [
+          7.1,
+          13.1
+        ],
+        "point_by_point_s": 19.3
+      },
+      "bambou": {
+        "points": 179,
+        "answers": 14,
+        "median_s": 8.4,
+        "range_s": [
+          7.8,
+          13.1
+        ]
+      },
+      "vagues": {
+        "points": 11,
+        "answers": 7,
+        "median_s": 3.8,
+        "range_s": [
+          3.2,
+          5.0
+        ],
+        "point_by_point_s": 4.7
+      },
+      "treillis": {
+        "points": 100,
+        "answers": 9,
+        "median_s": 6.5,
+        "range_s": [
+          5.2,
+          8.7
+        ]
+      },
+      "ramures": {
+        "points": 74,
+        "answers": 15,
+        "median_s": 13.2,
+        "range_s": [
+          8.8,
+          13.4
+        ]
+      }
+    }
+  }
+}

@@ -23,7 +23,7 @@ from .svg import read_svg, write_svg
 SCHEMA = 1
 KIND = 'PanelRecipe'
 MAX_STEPS = 32
-OPERATIONS = ('import', 'bridge', 'thicken', 'remove_hole', 'pattern')
+OPERATIONS = ('import', 'bridge', 'thicken', 'remove_hole', 'pattern', 'composition')
 
 
 def _now():
@@ -138,6 +138,9 @@ def _evaluate(root, identifier):
                     raise InputError('Panneau ciblé hors de la composition')
                 if step['type'] == 'pattern':
                     panels[panel_index-1], step['report'] = cut_pattern(panels[panel_index-1], settings, step['parameters'])
+                elif step['type'] == 'composition':
+                    from .composition_recipe import generate_bamboo_composition
+                    panels[panel_index-1], step['report'] = generate_bamboo_composition(settings, step['parameters'])
                 else:
                     panels[panel_index-1] = transform_panel(panels[panel_index-1], settings, step['type'], step['parameters'])
             text = [panel.wkt for panel in panels]
@@ -434,6 +437,10 @@ def _check_parameters(step_type, parameters, settings):
         from .patterns import normalize
         normalize(parameters, settings)
         return
+    if step_type == 'composition':
+        from .composition_recipe import validate_composition
+        validate_composition(parameters, settings)
+        return
     from .corrections import position
     from .mechanical_case import number
     span = min(settings.panel_width_mm, settings.panel_height_mm)
@@ -467,7 +474,7 @@ def _insert_after(recipe, parent, step):
 def add_step(root, operation, panel, parameters, after_id=None):
     with projects.project_writer(root) as root:
         root, project, directory, recipe = _recipe_for_update(root)
-        if operation not in ('bridge','thicken','remove_hole','pattern'):
+        if operation not in ('bridge','thicken','remove_hole','pattern','composition'):
             raise InputError('Opération de recette non prise en charge')
         if len(recipe['steps']) >= MAX_STEPS:
             raise InputError('Nombre maximum d’étapes atteint')
@@ -537,13 +544,11 @@ def update_step(root, step_id, parameters=None, enabled=None):
 
 def select_preview(root, step_id):
     """Read one step. This does not change the designated output."""
-    root, project = projects.load(root)
-    recipe = _load(_directory(root, project['recipe_id']))
+    root, _, directory, recipe = _recipe_for_update(root)
     before = recipe['output_step_id']
     step = next((item for item in recipe['steps'] if item['id']==step_id), None)
     if step is None or step.get('status') != 'ok':
         raise InputError('Cette étape n’a pas de géométrie à prévisualiser')
-    directory = _directory(root, recipe['id'])
     settings = strict(Settings, recipe['settings'])
     panels = _evaluation_panels(directory, recipe, step)
     pieces = [affinity.translate(panel, xoff=(index)*(settings.panel_width_mm+settings.gap_mm)) for index, panel in enumerate(panels)]
@@ -585,21 +590,26 @@ def undo(root, direction):
         return projects.snapshot(root)
 
 
-def apply_output(root):
+def apply_output(root, *, panel=None, preserved_zones=None):
     """Only the designated, successfully evaluated output becomes the project geometry."""
     with projects.project_writer(root) as root:
         root, project, directory, recipe = _recipe_for_update(root)
         for key in ('panel_width_mm', 'panel_height_mm', 'panels', 'gap_mm', 'tolerance_mm'):
             if project['settings'][key] != recipe['settings'][key]:
                 raise InputError('Dimensions ou discrétisation différentes de la recette : rétablir ses réglages ou adopter une nouvelle recette après analyse')
+        from .corrections import drawing_guard
+        guard = drawing_guard(root, project, panel, preserved_zones)
         recipe = evaluate(root, recipe['id'])
         if not recipe.get('output_ready'):
             raise InputError(recipe.get('output_reason') or 'Sortie de recette indisponible')
         step = next(item for item in recipe['steps'] if item['id']==recipe['output_step_id'])
         settings = strict(Settings, recipe['settings'])
         panels = _evaluation_panels(directory, recipe, step)
-        if digest([panel.wkt for panel in panels]) != step['output_sha256']:
+        if digest([item.wkt for item in panels]) != step['output_sha256']:
             raise InputError('Géométrie de sortie modifiée')
+        if guard is not None:
+            # Recipe steps know nothing of protected zones: its output is compared with the current drawing.
+            guard(panels[panel-1], 'recipe')
         definition = {'schema_version':1,'kind':'RecipeDefinition','recipe_id':recipe['id'],
                       'output_step_id':step['id'],'geometry_sha256':step['output_sha256'],
                       'steps':copy.deepcopy(recipe['steps'])}

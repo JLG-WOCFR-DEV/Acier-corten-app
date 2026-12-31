@@ -2,7 +2,7 @@ import type { Data } from '../workbench/types';
 
 type Startup = {
   perform: (payload: Data) => Promise<Data | undefined>;
-  libraryRequest: () => Data;
+  libraryRequest: () => Data | Promise<Data>;
   adoptLibrary: (library: Data) => void;
   initialProject: () => Promise<string | null>;
   refreshCapabilities: () => Promise<void>;
@@ -15,7 +15,7 @@ type Startup = {
  * probe delays only the solver capabilities, not the project. It runs even when the opening fails. */
 export async function startDesktop(start: Startup): Promise<void> {
   try {
-    const library = await start.perform(start.libraryRequest());
+    const library = await start.perform(await start.libraryRequest());
     if (!start.current()) return;
     if (library) start.adoptLibrary(library);
     const path = await start.initialProject();

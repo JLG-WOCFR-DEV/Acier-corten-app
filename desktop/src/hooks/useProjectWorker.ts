@@ -1,3 +1,4 @@
+import { beginCalculation, advanceCalculation, type CalculationProgress } from '../calculationProgress';
 import { createNativeWorkerTransport } from '../services/nativeWorker';
 import { useState, useCallback, useRef } from 'react';
 import { errorMessage, parseError } from '../actionableError';
@@ -13,12 +14,46 @@ import type { WorkerCallbacks } from '../workerSession';
 const CALCULATION_INVALIDATING_OPS = new Set([
   'configure',
   'apply_correction',
+  'apply_privacy_variant',
   'set_import_framing',
+  'straighten_photo',
   'apply_import_candidate',
   'undo',
   'redo',
   'apply_recipe',
+  'restore_workshop_rule',
 ]);
+
+/** What a successful action says when nothing else does: its screen changes, which is silent for who does not see it. */
+const ENDINGS: Record<string, string> = {
+  configure: 'Réglages enregistrés.',
+  analyze: 'Analyse terminée.',
+  open_project: 'Projet ouvert.',
+  propose_correction: 'Correction à examiner avant de l’appliquer.',
+  apply_correction: 'Correction appliquée.',
+  apply_privacy_variant: 'Dessin densifié et vis-à-vis mesuré de nouveau.',
+  undo: 'Correction annulée.',
+  redo: 'Correction rétablie.',
+  measure_privacy: 'Mesure d’intimité terminée.',
+  export_trial_coupon: 'Coupon d’essai enregistré.',
+  record_coupon_reading: 'Relevé ajouté au coupon.',
+  add_coupon_photo: 'Photo jointe au coupon.',
+  withdraw_coupon_photo: 'Photo retirée du projet.',
+  record_supplier_quote: 'Devis enregistré.',
+  restore_workshop_rule: 'Règle du profil atelier rétablie.',
+};
+/** Answers that carry the project's new data beside their own result. */
+const METADATA_OPS = [
+  'save_workshop_profile',
+  'save_dossier_inputs',
+  'measure_privacy',
+  'apply_supplier_rules',
+  'export_trial_coupon',
+  'record_coupon_reading',
+  'record_supplier_quote',
+  'add_coupon_photo',
+  'withdraw_coupon_photo',
+];
 
 type Input = {
   native: boolean;
@@ -37,16 +72,20 @@ export function createProjectWorkerCallbacks(
   { project, adopt, setError, setMessages, setUnconfirmedProject, setProposal, setLivePreview, setRecoveryPath }: Input,
   {
     setCurrentOperation,
+    setProgressLine,
     setManagedCreationInterrupted,
     cancelStaleCalculation,
   }: {
     setCurrentOperation: Setter<string>;
+    /** The last line that only tells how far a running operation is. */
+    setProgressLine?: Setter<string>;
     setManagedCreationInterrupted: Setter<boolean>;
     cancelStaleCalculation?: () => void;
   },
 ): Omit<WorkerCallbacks<ProjectContext>, 'busy'> & { prepare: (payload: Data) => Data } {
   return {
-    prepare: (payload) => journalMutationRequest(project.data, payload),
+    // Read the latest snapshot: applyFraming chains analyze before React renders the framing result.
+    prepare: (payload) => journalMutationRequest(project.latest(), payload),
     capture: project.capture,
     current: project.matches,
     start: (payload) => {
@@ -57,8 +96,9 @@ export function createProjectWorkerCallbacks(
     },
     result: (response, payload, context) => {
       const operation = String(payload.operation ?? 'opération');
+      if (operation === 'search_reinforcements') setLivePreview(null);
       if (
-        (['save_workshop_profile', 'save_dossier_inputs'].includes(operation) && response.project_snapshot) ||
+        (METADATA_OPS.includes(operation) && response.project_snapshot) ||
         (operation === 'repair_journal' && payload.project_copy !== 'previous' && project.data?.path === response.path)
       ) {
         if (!project.refreshMetadata(response.project_snapshot ?? response, context)) {
@@ -75,6 +115,8 @@ export function createProjectWorkerCallbacks(
         }
       }
       if (
+        // Only a snapshot carries a project; a report may name one, and adopting it would empty the screen.
+        typeof response.project === 'object' &&
         response.project &&
         (operation !== 'repair_journal' ||
           payload.project_copy === 'previous' ||
@@ -95,12 +137,15 @@ export function createProjectWorkerCallbacks(
         if (line.level === 'error') setMessages((current) => [...current, line.text]);
       } else {
         recordDebug('info', `${operation} terminé`);
+        const ending = ENDINGS[operation];
+        if (ending) setMessages((current) => [...current, ending]);
         if (CALCULATION_INVALIDATING_OPS.has(operation)) cancelStaleCalculation?.();
       }
       return true;
     },
     error: (error, payload) => {
       const parsed = parseError(error);
+      if (payload.operation === 'search_reinforcements') setLivePreview(null);
       setManagedCreationInterrupted(
         String(payload.operation) === 'resolve_project_creation_repair' ||
           (['create_motif_draft', 'create_generated_svg_draft', 'duplicate_project'].includes(
@@ -122,19 +167,27 @@ export function createProjectWorkerCallbacks(
       );
       setError(String(error));
     },
-    progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
+    progress: (data) => {
+      // The best screened geometry of a running search: a live preview, never a proposal.
+      if (data.search_preview !== undefined) setLivePreview(data.search_preview);
+      const line = String(data.message ?? data.stage);
+      setProgressLine?.(line);
+      setMessages((messages) => [...messages.slice(-30), line]);
+    },
   };
 }
 
 /** The worker session bound to the open project. */
 export function useProjectWorker(input: Input) {
+  const [progress, setProgress] = useState<CalculationProgress | null>(null);
   const [currentOperation, setCurrentOperation] = useState('');
+  const [progressLine, setProgressLine] = useState('');
   const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
-  const [progress, setProgress] = useState({ started: 0, label: 'Préparation' });
   const calculatingRef = useRef(false);
   const cancelCalcRef = useRef<() => Promise<unknown>>(async () => undefined);
   const callbacks = createProjectWorkerCallbacks(input, {
     setCurrentOperation,
+    setProgressLine,
     setManagedCreationInterrupted,
     cancelStaleCalculation: () => {
       if (!calculatingRef.current) return;
@@ -155,14 +208,14 @@ export function useProjectWorker(input: Input) {
       capture: () => ({ ...input.project.capture(), path: input.project.data?.path }),
       current: (context) => context.path === input.project.data?.path,
       start: () => {
-        setProgress({ started: Date.now(), label: 'Préparation' });
+        setProgress(beginCalculation(performance.now(), input.project.data?.project.name));
         input.setError('');
         input.setMessages((messages) => [...messages, 'Calcul mécanique lancé.']);
       },
-      progress: (data) => {
-        callbacks.progress?.(data);
-        if (data.stage === 'calculation' && data.phase)
-          setProgress((previous) => ({ ...previous, label: String(data.message) }));
+      progress: callbacks.progress,
+      activity: (event) => {
+        const now = performance.now();
+        setProgress((current) => current && advanceCalculation(current, event, now));
       },
       result: (value, payload, context) => {
         if (input.project.data?.project.updated_utc > value.project.updated_utc) return false;
@@ -197,10 +250,11 @@ export function useProjectWorker(input: Input) {
   return {
     ...worker,
     perform,
-    calculationProgress: calculation.busy ? progress : undefined,
     calculating: calculation.busy,
+    calculationProgress: calculation.busy ? progress : null,
     cancelCalculation: calculation.cancel,
     currentOperation,
+    progressLine,
     managedCreationInterrupted,
   };
 }

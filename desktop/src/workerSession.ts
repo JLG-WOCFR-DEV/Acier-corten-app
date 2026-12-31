@@ -11,11 +11,14 @@ export type WorkerTransport = {
 export type WorkerCallbacks<Context> = {
   capture: () => Context;
   current: (context: Context) => boolean;
-  busy: (value: boolean) => void;
+  /** `background` marks a write that replaces nothing on screen: the entry in progress goes on. */
+  busy: (value: boolean, background: boolean) => void;
   start: (payload: WorkerData) => void;
   result: (value: WorkerData, payload: WorkerData, context: Context) => boolean;
   error: (error: unknown, payload: WorkerData) => void;
   progress: (value: WorkerData) => void;
+  /** Window-wide activity follows its running request even when another project opens. */
+  activity?: (value: WorkerData) => void;
 };
 
 export function createWorkerSession<Context>(transport: WorkerTransport, callbacks: WorkerCallbacks<Context>) {
@@ -24,6 +27,7 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     sequence = 0;
   let active: { id: number; generation: number; context: Context; cancelling: boolean } | null = null;
   let unsubscribe: (() => void) | null = null;
+  let copying: Promise<void> = Promise.resolve();
   function alive(token = generation) {
     return mounted && token === generation;
   }
@@ -34,7 +38,9 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     transport.mount?.();
     void transport
       .listen((data) => {
-        if (alive(token) && active && callbacks.current(active.context)) callbacks.progress(data);
+        if (!alive(token) || !active) return;
+        callbacks.activity?.(data);
+        if (callbacks.current(active.context)) callbacks.progress(data);
       })
       .then((stop) => {
         if (!alive(token)) stop();
@@ -81,7 +87,7 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     const task = { id: ++sequence, generation, context: callbacks.capture(), cancelling: false };
     active = task;
     const accepts = () => alive(task.generation) && active === task && callbacks.current(task.context);
-    callbacks.busy(true);
+    callbacks.busy(true, background);
     if (!background) callbacks.start(payload);
     try {
       const value = await transport.request(payload);
@@ -96,15 +102,19 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     } finally {
       if (alive(task.generation) && active === task) {
         active = null;
-        callbacks.busy(false);
+        callbacks.busy(false, background);
       }
     }
   }
   const perform = (payload: WorkerData) => run(payload);
   async function background(payload: WorkerData): Promise<WorkerData> {
-    const value = await run(payload, true);
+    const running = run(payload, true);
+    copying = Promise.allSettled([copying, running]).then(() => {});
+    const value = await running;
     if (!value) throw Error('Aucune réponse du worker ; écriture non confirmée.');
     return value;
   }
-  return { mount, dispose, perform, background, cancel, alive };
+  /** Ends with the background writes already sent: what the person asked meanwhile can start. */
+  const settled = () => copying;
+  return { mount, dispose, perform, background, settled, cancel, alive };
 }

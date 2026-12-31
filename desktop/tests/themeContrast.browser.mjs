@@ -2,7 +2,7 @@
  * Run against the app with import('/tests/themeContrast.browser.mjs').
  * Scientific images/canvases and disabled controls require separate checks.
  */
-export function auditTextContrast(root = document.body) {
+export function auditTextContrast(root = document.body, {focus = false} = {}) {
   // Sample final colors, rather than an intermediate theme/hover transition.
   for (const animation of document.getAnimations()) {
     if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
@@ -42,7 +42,15 @@ export function auditTextContrast(root = document.body) {
     return !element.closest('[hidden],.sr-only');
   };
   const failures = [];
-  let checked = 0;
+  // The edge of a field and the focus outline, against what surrounds them: 3:1.
+  const marks = [];
+  let checked = 0, marked = 0;
+  const contrast = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  const mark = (element, color, what) => {
+    const around = background(element.parentElement), ratio = contrast(luminance(over(rgba(color), around)), luminance(around));
+    marked++;
+    if (ratio < 3) marks.push({what, tag: element.tagName, classes: element.className, ratio: Number(ratio.toFixed(2))});
+  };
   const check = (element, text, color) => {
     const style = getComputedStyle(element), bg = background(element);
     let opacity = 1;
@@ -74,6 +82,21 @@ export function auditTextContrast(root = document.body) {
     const placeholder = !element.value && element.placeholder;
     const style = getComputedStyle(element, placeholder ? '::placeholder' : null);
     check(element, element.value || placeholder || 'field', style.color);
+    const edge = getComputedStyle(element);
+    if (parseFloat(edge.borderTopWidth) && !element.closest('.sr-only')) mark(element, edge.borderTopColor, 'edge');
   }
-  return {theme: document.documentElement.className, checked, failures};
+  if (focus) {
+    const before = document.activeElement;
+    for (const element of root.querySelectorAll('button,input,select,summary,textarea,[role=separator]')) {
+      const rect = element.getBoundingClientRect();
+      if (!visible(element) || !rect.width || !rect.height || element.matches(':disabled,[tabindex="-1"]')) continue;
+      element.focus({preventScroll: true});
+      if (document.activeElement !== element) continue;
+      const style = getComputedStyle(element);
+      if (style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2) marks.push({what: 'focus', tag: element.tagName, classes: element.className, ratio: 0});
+      else mark(element, style.outlineColor, 'focus');
+    }
+    before?.focus?.({preventScroll: true});
+  }
+  return {theme: document.documentElement.className, checked, failures, marked, marks};
 }

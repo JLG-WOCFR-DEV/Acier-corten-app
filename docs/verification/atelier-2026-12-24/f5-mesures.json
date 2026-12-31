@@ -1,0 +1,119 @@
+{
+ "tole_mm": [
+  1250,
+  2500
+ ],
+ "lots": [
+  {
+   "lot": "panneau seul",
+   "grille_historique_toles": 1,
+   "placement_mixte_toles": 1,
+   "surface_brute_m2": 3.125,
+   "manquants": [],
+   "distance_minimale_mm": null,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0006,
+   "memoire_Mo": 0.0
+  },
+  {
+   "lot": "panneau et coupon de 200 x 300",
+   "grille_historique_toles": 2,
+   "placement_mixte_toles": 1,
+   "surface_brute_m2": 3.125,
+   "manquants": [],
+   "distance_minimale_mm": 50.0,
+   "distance_demandee_mm": 50.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0009,
+   "memoire_Mo": 0.0
+  },
+  {
+   "lot": "deux types compatibles",
+   "grille_historique_toles": 2,
+   "placement_mixte_toles": 2,
+   "surface_brute_m2": 6.25,
+   "manquants": [],
+   "distance_minimale_mm": 10.0,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0035,
+   "memoire_Mo": 0.01
+  },
+  {
+   "lot": "trois panneaux et coupon complet",
+   "grille_historique_toles": 7,
+   "placement_mixte_toles": 3,
+   "surface_brute_m2": 9.375,
+   "manquants": [],
+   "distance_minimale_mm": 10.0,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0015,
+   "memoire_Mo": 0.01
+  },
+  {
+   "lot": "rotation interdite",
+   "grille_historique_toles": 1,
+   "placement_mixte_toles": null,
+   "surface_brute_m2": null,
+   "manquants": [
+    {
+     "id": "P1",
+     "copy": 1
+    }
+   ],
+   "distance_minimale_mm": null,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0001,
+   "memoire_Mo": 0.0
+  },
+  {
+   "lot": "format trop petit",
+   "grille_historique_toles": null,
+   "placement_mixte_toles": null,
+   "surface_brute_m2": null,
+   "manquants": [
+    {
+     "id": "P1",
+     "copy": 1
+    }
+   ],
+   "distance_minimale_mm": null,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0003,
+   "memoire_Mo": 0.0
+  },
+  {
+   "lot": "marge juste insuffisante",
+   "grille_historique_toles": 1,
+   "placement_mixte_toles": null,
+   "surface_brute_m2": null,
+   "manquants": [
+    {
+     "id": "P1",
+     "copy": 1
+    }
+   ],
+   "distance_minimale_mm": null,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0001,
+   "memoire_Mo": 0.0
+  },
+  {
+   "lot": "vingt panneaux et coupon complet",
+   "grille_historique_toles": 24,
+   "placement_mixte_toles": 20,
+   "surface_brute_m2": 62.5,
+   "manquants": [],
+   "distance_minimale_mm": 10.0,
+   "distance_demandee_mm": 10.0,
+   "defauts_du_controle": [],
+   "duree_s": 0.0134,
+   "memoire_Mo": 0.03
+  }
+ ]
+}

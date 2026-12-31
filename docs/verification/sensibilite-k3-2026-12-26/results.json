@@ -1,0 +1,245 @@
+{
+  "screen_mesh_mm": 8.0,
+  "verify_mesh_mm": 4.0,
+  "bridge_weight": 0.0,
+  "results": [
+    {
+      "scenario": "feuille-fin-local",
+      "svg": "benchmarks/claustras-oxymax/feuille-fin.svg",
+      "sha256": "5a03dedacf4cc53001f0403fac5a63a692343b245c8f1415d57da05ea32cc004",
+      "baseline": {
+        "status": "no_gain",
+        "reason": "Aucun renfort candidat ne réduit la flèche d’au moins 2 % (4,4011 mm au départ).",
+        "solver_calls": 4,
+        "screen_calls": 4,
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            25.0,
+            199.667
+          ],
+          "energy_mJ_mm3": 0.022021,
+          "relative": 1.0
+        }
+      },
+      "sensitivity": {
+        "status": "ok",
+        "solver_calls": 4,
+        "screen_calls": 2,
+        "baseline_verify_mm": 4.489812,
+        "final_verify_mm": 2.220127,
+        "improvement_percent": 50.552,
+        "added_mass_g": 6.747,
+        "steps": [
+          "Épaississement 2 mm autour de (25, 200)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            25.0,
+            199.667
+          ],
+          "energy_mJ_mm3": 0.022021,
+          "relative": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "03-feuillage-local",
+      "svg": "benchmarks/claustras-oxymax/raster/comparatif-hybride/chatgpt-03/feuillage.svg",
+      "sha256": "10606b4ca79a097117dcb32f0766aad7f29be6488785296fd30b877d92f66c05",
+      "baseline": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.187181,
+        "final_verify_mm": 0.141793,
+        "improvement_percent": 24.248,
+        "added_mass_g": 4.627,
+        "steps": [
+          "Pont 12 mm (203, 119) → (189, 113)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            253.328,
+            148.68
+          ],
+          "energy_mJ_mm3": 0.000138,
+          "relative": 1.0
+        }
+      },
+      "sensitivity": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.187181,
+        "final_verify_mm": 0.141793,
+        "improvement_percent": 24.248,
+        "added_mass_g": 4.627,
+        "steps": [
+          "Pont 12 mm (203, 119) → (189, 113)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            253.328,
+            148.68
+          ],
+          "energy_mJ_mm3": 0.000138,
+          "relative": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "03-feuillage-libre",
+      "svg": "benchmarks/claustras-oxymax/raster/comparatif-hybride/chatgpt-03/feuillage.svg",
+      "sha256": "10606b4ca79a097117dcb32f0766aad7f29be6488785296fd30b877d92f66c05",
+      "baseline": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.187181,
+        "final_verify_mm": 0.140684,
+        "improvement_percent": 24.841,
+        "added_mass_g": 18.273,
+        "steps": [
+          "Pont 12 mm (241, 74) → (242, 20)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            253.328,
+            148.68
+          ],
+          "energy_mJ_mm3": 0.000138,
+          "relative": 1.0
+        }
+      },
+      "sensitivity": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.187181,
+        "final_verify_mm": 0.140684,
+        "improvement_percent": 24.841,
+        "added_mass_g": 18.273,
+        "steps": [
+          "Pont 12 mm (241, 74) → (242, 20)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            253.328,
+            148.68
+          ],
+          "energy_mJ_mm3": 0.000138,
+          "relative": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "bambou-libre",
+      "svg": "benchmarks/claustras-oxymax/raster/comparatif-hybride/chatgpt-01/bambou.svg",
+      "sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+      "baseline": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.404156,
+        "final_verify_mm": 0.173251,
+        "improvement_percent": 57.133,
+        "added_mass_g": 15.354,
+        "steps": [
+          "Pont 12 mm (328, 259) → (380, 256)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            182.255,
+            256.78
+          ],
+          "energy_mJ_mm3": 0.000146,
+          "relative": 1.0
+        }
+      },
+      "sensitivity": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.404156,
+        "final_verify_mm": 0.173251,
+        "improvement_percent": 57.133,
+        "added_mass_g": 15.354,
+        "steps": [
+          "Pont 12 mm (328, 259) → (380, 256)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            182.255,
+            256.78
+          ],
+          "energy_mJ_mm3": 0.000146,
+          "relative": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "ramures-libre",
+      "svg": "benchmarks/claustras-oxymax/raster/comparatif-hybride/chatgpt-02/ramures.svg",
+      "sha256": "c734bc55a5310c87438eeccc0d0c0c983b2b11d39b4853b03ee69e59f48593d2",
+      "baseline": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.189651,
+        "final_verify_mm": 0.128008,
+        "improvement_percent": 32.503,
+        "added_mass_g": 5.847,
+        "steps": [
+          "Pont 12 mm (243, 123) → (245, 104)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            215.536,
+            246.901
+          ],
+          "energy_mJ_mm3": 3.7e-05,
+          "relative": 1.0
+        }
+      },
+      "sensitivity": {
+        "status": "ok",
+        "solver_calls": 9,
+        "screen_calls": 7,
+        "baseline_verify_mm": 0.189651,
+        "final_verify_mm": 0.128008,
+        "improvement_percent": 32.503,
+        "added_mass_g": 5.847,
+        "steps": [
+          "Pont 12 mm (243, 123) → (245, 104)"
+        ],
+        "stop_reason": "max_rounds",
+        "sens_source": "calculix_gauss",
+        "top_region": {
+          "position_mm": [
+            215.536,
+            246.901
+          ],
+          "energy_mJ_mm3": 3.7e-05,
+          "relative": 1.0
+        }
+      }
+    }
+  ]
+}

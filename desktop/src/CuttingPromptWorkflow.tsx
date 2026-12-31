@@ -1,15 +1,25 @@
+import { clipboardPngPath } from './services/desktopService';
+import IdeaStep from './cutting/IdeaStep';
+import PromptStep from './cutting/PromptStep';
+import CheckStep from './cutting/CheckStep';
+import type { GenerationTrial } from './cutting/steps';
 import IssueNotice from './IssueNotice';
-import { copyText, readLocalText } from './services/browserFiles';
+import { copyText } from './services/browserFiles';
 import { preferencesStorage } from './services/preferencesStore';
 import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import {
   applyWorkshopProfileToSpec,
+  arbitrationMatches,
+  briefContradictions,
   buildCuttingPrompt,
   checkedInputKey,
+  compatibleOpenAreaBand,
   cuttingSpecIssue,
   initialCuttingSpec,
   imageMaskBrief,
+  type BriefArbitration,
+  type CompositionIntent,
   type CuttingCheck,
   type CuttingSpec,
   type LocalDesign,
@@ -19,34 +29,11 @@ import { errorMessage, operationIssue } from './actionableError';
 import exampleTree from '../../examples/laser-tree-brief.svg?raw';
 import type { WorkshopProfile, WorkshopState } from './workshopForm';
 import { loadCuttingDraft, saveCuttingDraft, clearCuttingDraft } from './cuttingDraft';
-import { CuttingBriefStep } from './CuttingBriefStep';
-import { CuttingGenerationStep } from './CuttingGenerationStep';
-import { CuttingVerificationStep } from './CuttingVerificationStep';
 import './cuttingPrompt.css';
-type CuttingWorkflowProps = {
-  open: boolean;
-  cancel?: () => Promise<unknown>;
-  onClose: () => void;
-  native: boolean;
-  busy: boolean;
-  error: string;
-  settings?: Record<string, any>;
-  path?: string;
-  perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
-  onImportMask?: (mask: ImageMaskImport, source?: string) => Promise<boolean>;
-  onCreate: (
-    svg: string,
-    spec: CuttingSpec,
-    prompt: string,
-    repairDisconnected?: boolean,
-    description?: string,
-    workshop?: WorkshopProfile,
-    generation?: import('./cuttingPrompt').LocalDesign,
-  ) => Promise<boolean>;
-};
+
 const exampleBrief =
   'Un arbre de vie avec un tronc robuste et des branches arrondies, reliés à la bordure. Les feuilles font partie du métal continu, sans îlots détachés.';
-function useCuttingWorkflow({
+export default function CuttingPromptWorkflow({
   open,
   cancel,
   onClose,
@@ -58,7 +45,28 @@ function useCuttingWorkflow({
   perform,
   onCreate,
   onImportMask,
-}: CuttingWorkflowProps) {
+}: {
+  open: boolean;
+  cancel?: () => Promise<unknown>;
+  onClose: () => void;
+  native: boolean;
+  busy: boolean;
+  error: string;
+  settings?: Record<string, any>;
+  path?: string;
+  perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
+  onImportMask?: (mask: ImageMaskImport, path?: string) => Promise<boolean>;
+  onCreate: (
+    svg: string,
+    spec: CuttingSpec,
+    prompt: string,
+    repairDisconnected?: boolean,
+    description?: string,
+    workshop?: WorkshopProfile,
+    generation?: import('./cuttingPrompt').LocalDesign,
+    arbitration?: BriefArbitration,
+  ) => Promise<boolean>;
+}) {
   const dialog = useRef<HTMLDialogElement>(null),
     initialized = useRef(false);
   const [spec, setSpec] = useState(() => initialCuttingSpec()),
@@ -67,9 +75,9 @@ function useCuttingWorkflow({
     [profile, setProfile] = useState<WorkshopProfile | null>(null);
   const [result, setResult] = useState<{ key: string; check: CuttingCheck } | null>(null),
     [notice, setNotice] = useState('');
-  const [pastedImage, setPastedImage] = useState<Blob | null>(null);
   const [localAttachments, setLocalAttachments] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pastedImage, setPastedImage] = useState<File | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const stepTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -78,25 +86,15 @@ function useCuttingWorkflow({
   const [mode, setMode] = useState<'parametric' | 'svg'>('parametric');
   const [target, setTarget] = useState(30),
     [tolerance, setTolerance] = useState(5);
+  const [arbitration, setArbitration] = useState<BriefArbitration | undefined>(undefined);
+  const [composition, setComposition] = useState<CompositionIntent>({});
   const [chosen, setChosen] = useState<LocalDesign>();
-  const [generation, setGeneration] = useState<{
-    key: string;
-    candidates: {
-      variant: number;
-      attempt: number;
-      model: string;
-      raw: string;
-      model_output?: string;
-      seconds: number;
-      reason: string;
-      check: CuttingCheck | null;
-    }[];
-    failure: string | null;
-  } | null>(null);
+  const [generation, setGeneration] = useState<GenerationTrial | null>(null);
   const locked = busy || pending;
   useEffect(() => {
     if (!open) {
       dialog.current?.close();
+      setPastedImage(null);
       return;
     }
     if (!initialized.current) {
@@ -108,6 +106,10 @@ function useCuttingWorkflow({
           setBrief(saved.brief);
           setSvg(saved.svg);
           setChosen(saved.generation);
+          if (typeof saved.target === 'number') setTarget(saved.target);
+          if (typeof saved.tolerance === 'number') setTolerance(saved.tolerance);
+          setArbitration(saved.arbitration);
+          setComposition(saved.composition ?? {});
           setStep(saved.svg.trim() ? 3 : 1);
           setResult(null);
           setNotice('Brouillon local restauré. Relancez le contrôle du SVG.');
@@ -126,8 +128,13 @@ function useCuttingWorkflow({
     };
   }, [open]);
   const issue = cuttingSpecIssue(spec) || (!brief.trim() ? 'Décrivez le motif souhaité.' : '');
-  const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile);
-  const mask = imageMaskBrief(brief, spec, target, tolerance, profile);
+  const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile, composition);
+  const mask = imageMaskBrief(brief, spec, target, tolerance, profile, composition);
+  const contradictions = briefContradictions(spec, target, tolerance, profile);
+  const compatibleBand = compatibleOpenAreaBand(spec, target, tolerance, profile);
+  const activeArbitration =
+    arbitration && arbitrationMatches(arbitration, spec, target, tolerance, profile) ? arbitration : undefined;
+  const arbitrationStale = Boolean(arbitration && !activeArbitration);
   const trialKey = JSON.stringify([prompt, spec, target, tolerance, profile, mode]);
   const trial = generation?.key === trialKey ? generation : null;
   const origin = chosen?.candidates[chosen.selected];
@@ -136,16 +143,60 @@ function useCuttingWorkflow({
     ? prompt + '\nGénération locale · ' + origin.model + '. Variante ' + origin.variant + ', essai ' + origin.attempt
     : prompt;
   const current = result?.key === checkedInputKey(svg, spec) ? result.check : null;
-  function editSpec(key: keyof CuttingSpec, value: string | number) {
-    setSpec((s) => ({
-      ...s,
-      ...(['material', 'supplier', 'width_mm', 'height_mm', 'thickness_mm', 'process'].includes(key)
-        ? { stock_reference: undefined }
-        : {}),
-      [key]: value,
-    }));
+  function paste(event: React.ClipboardEvent) {
+    if (locked) return;
+    const files = Array.from(event.clipboardData.files);
+    const png = files.find((file) => file.type === 'image/png');
+    if (png) {
+      event.preventDefault();
+      if (!native || png.size > 8 * 1024 * 1024) {
+        setNotice(native ? 'Image trop grande (8 Mio maximum).' : 'L’import PNG nécessite l’application installée.');
+        return;
+      }
+      setPastedImage(png);
+      setStep(2);
+      setNotice('');
+      return;
+    }
+    const value =
+      event.clipboardData.getData('text/plain').trim() || event.clipboardData.getData('image/svg+xml').trim();
+    if (!/^(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(value)) return;
+    event.preventDefault();
+    if (value.length > 300000) {
+      setNotice('SVG trop long (300 000 caractères maximum).');
+      return;
+    }
+    setSvg(value);
+    setChosen(undefined);
+    setPastedImage(null);
     setResult(null);
+    setStep(3);
     setNotice('');
+  }
+  async function importMask(file?: File) {
+    if (!onImportMask || locked || !mask.layout || issue) return;
+    setPending(true);
+    try {
+      const options = {
+        spec: { ...spec, border_mm: mask.layout.border },
+        ...(localAttachments ? { local_attachments: true } : {}),
+        prompt: mask.prompt,
+        description: brief,
+        target,
+        tolerance,
+        ...(profile ? { workshop: profile } : {}),
+        ...(activeArbitration ? { arbitration: activeArbitration } : {}),
+      };
+      const created = file ? await onImportMask(options, await clipboardPngPath(file)) : await onImportMask(options);
+      if (created) {
+        setPastedImage(null);
+        onClose();
+      }
+    } catch (e) {
+      setNotice(errorMessage(e));
+    } finally {
+      setPending(false);
+    }
   }
   async function copy(text: string) {
     try {
@@ -174,7 +225,16 @@ function useCuttingWorkflow({
   }
   function saveDraft() {
     try {
-      saveCuttingDraft(preferencesStorage, { spec, brief, svg, generation: archive });
+      saveCuttingDraft(preferencesStorage, {
+        spec,
+        brief,
+        svg,
+        generation: archive,
+        target,
+        tolerance,
+        arbitration: activeArbitration,
+        composition,
+      });
       setNotice('Brouillon enregistré.');
     } catch {
       setNotice('Enregistrement local impossible. Copiez vos saisies pour les conserver.');
@@ -184,10 +244,11 @@ function useCuttingWorkflow({
     try {
       clearCuttingDraft(preferencesStorage);
       setSpec(initialCuttingSpec(settings));
-      setPastedImage(null);
       setBrief(exampleBrief);
       setSvg('');
       setChosen(undefined);
+      setArbitration(undefined);
+      setComposition({});
       setStep(1);
       setProfile(null);
       setResult(null);
@@ -205,6 +266,7 @@ function useCuttingWorkflow({
         setBrief(response.description || 'Décrivez la prochaine modification de ce motif.');
         setSvg(response.svg);
         setChosen(response.generation as LocalDesign | undefined);
+        setArbitration(response.arbitration as BriefArbitration | undefined);
         setStep(3);
         setProfile(null);
         setResult(null);
@@ -242,155 +304,61 @@ function useCuttingWorkflow({
         : 'Aucun seuil chiffré ou procédé exploitable dans ce profil.',
     );
   }
-  return {
-    native,
-    path,
-    spec,
-    setSpec,
-    brief,
-    setBrief,
-    profile,
-    setResult,
-    setNotice,
-    step,
-    setStep,
-    stepTitle,
-    target,
-    locked,
-    issue,
-    prompt,
-    current,
-    editSpec,
-    check,
-    loadProfile,
-    applyProfileThresholds,
-    open,
-    cancel,
-    onClose,
-    perform,
-    onImportMask,
-    svg,
-    setSvg,
-    pastedImage,
-    setPastedImage,
-    localAttachments,
-    setLocalAttachments,
-    pending,
-    setPending,
-    mode,
-    setMode,
-    setTarget,
-    tolerance,
-    setTolerance,
-    setChosen,
-    setGeneration,
-    mask,
-    trialKey,
-    trial,
-    copy,
-    error,
-    onCreate,
-    result,
-    chosen,
-    origin,
-    archive,
-    designPrompt,
-    dialog,
-    notice,
-    saveDraft,
-    clearDraft,
-    resumeProject,
-  };
-}
-export type CuttingWorkflowModel = ReturnType<typeof useCuttingWorkflow>;
-export default function CuttingPromptWorkflow(props: CuttingWorkflowProps) {
-  const model = useCuttingWorkflow(props);
-  const {
-    onClose,
-    native,
-    error,
-    path,
-    onImportMask,
-    dialog,
-    setSpec,
-    setBrief,
-    setSvg,
-    setResult,
-    notice,
-    setNotice,
-    setPastedImage,
-    setPending,
-    step,
-    setStep,
-    setChosen,
-    locked,
-    issue,
-    saveDraft,
-    clearDraft,
-    resumeProject,
-  } = model;
+  async function generate() {
+    setPending(true);
+    try {
+      const data = await perform({
+        operation: 'generate_local_svg',
+        mode,
+        prompt,
+        spec,
+        target,
+        tolerance,
+        ...(profile ? { workshop: profile } : {}),
+      });
+      if (data) setGeneration({ key: trialKey, candidates: data.candidates, failure: data.failure });
+    } finally {
+      setPending(false);
+    }
+  }
+  function choose(index: number) {
+    const row = trial?.candidates[index];
+    if (!trial || !row?.check) return;
+    setChosen({
+      selected: index,
+      target,
+      tolerance,
+      prompt,
+      candidates: trial.candidates.map(({ variant, attempt, model, raw, model_output, seconds }) => ({
+        variant,
+        attempt,
+        model,
+        raw,
+        model_output,
+        seconds,
+      })),
+    });
+    setSvg(row.raw);
+    setResult({ key: checkedInputKey(row.raw, spec), check: row.check });
+    setStep(3);
+  }
+  async function create(repair: boolean) {
+    setPending(true);
+    try {
+      if (await onCreate(svg, spec, designPrompt, repair, brief, profile ?? undefined, archive, activeArbitration))
+        onClose();
+    } finally {
+      setPending(false);
+    }
+  }
+  const stepProps = { stepTitle, locked, native, issue, setStep };
   return (
     <dialog
+      onPaste={paste}
       ref={dialog}
       className="cutting-dialog"
       aria-labelledby="cutting-title"
       data-prompt-step={step}
-      onPaste={async (event) => {
-        if (locked) return;
-        const file = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/'));
-        const plain = event.clipboardData.getData('text/plain');
-        const markup = event.clipboardData.getData('image/svg+xml') || plain;
-        if (file?.type === 'image/svg+xml' || /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(markup)) {
-          event.preventDefault();
-          if ((file && file.size > 300_000) || markup.length > 300_000) {
-            setNotice('Le SVG dépasse la limite de 300 000 caractères.');
-            return;
-          }
-          setPending(true);
-          try {
-            setSvg(file?.type === 'image/svg+xml' ? await readLocalText(file) : markup);
-            setChosen(undefined);
-            setResult(null);
-            setStep(3);
-            setNotice('SVG collé. Vérifiez le dessin.');
-          } catch {
-            setNotice('Lecture du SVG impossible.');
-          } finally {
-            setPending(false);
-          }
-        } else if (file && native && onImportMask) {
-          event.preventDefault();
-          setPending(true);
-          try {
-            if (file.size > 32 * 1024 * 1024) throw Error('Image supérieure à 32 Mio.');
-            let png: Blob = file;
-            if (file.type !== 'image/png') {
-              const image = await createImageBitmap(file);
-              try {
-                if (image.width * image.height > 32_000_000) throw Error('Image supérieure à 32 mégapixels.');
-                const surface = document.createElement('canvas');
-                surface.width = image.width;
-                surface.height = image.height;
-                const ctx = surface.getContext('2d');
-                if (!ctx) throw Error('Conversion PNG indisponible.');
-                ctx.drawImage(image, 0, 0);
-                png = await new Promise<Blob>((resolve, reject) =>
-                  surface.toBlob((b) => (b ? resolve(b) : reject(Error('Conversion PNG impossible.'))), 'image/png'),
-                );
-              } finally {
-                image.close();
-              }
-            }
-            setPastedImage(png);
-            setStep(2);
-            setNotice('Image collée. Importez le PNG avec ce brief.');
-          } catch (e) {
-            setNotice(errorMessage(e));
-          } finally {
-            setPending(false);
-          }
-        }
-      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!locked) onClose();
@@ -403,6 +371,20 @@ export default function CuttingPromptWorkflow(props: CuttingWorkflowProps) {
         </div>
         <IconButton label="Fermer" icon="close" disabled={locked} onClick={onClose} />
       </header>
+      <p className="helper">Ctrl+V colle un SVG ou un masque PNG dans cet assistant.</p>
+      {pastedImage && (
+        <div>
+          <p>Masque PNG collé · {Math.ceil(pastedImage.size / 1024)} Kio</p>
+          <p className="helper">Le cadre et les réserves du gabarit seront imposés à l’import.</p>
+          {(issue || mask.issue) && <p role="alert">{issue || mask.issue}</p>}
+          <button disabled={locked || !!issue || !!mask.issue} onClick={() => void importMask(pastedImage)}>
+            Créer avec le PNG collé
+          </button>
+          <button disabled={locked} onClick={() => setPastedImage(null)}>
+            Retirer le PNG collé
+          </button>
+        </div>
+      )}
       <nav className="cutting-steps" aria-label="Étapes de création du motif">
         {(
           [
@@ -421,9 +403,82 @@ export default function CuttingPromptWorkflow(props: CuttingWorkflowProps) {
           </button>
         ))}
       </nav>
-      {step === 1 && <CuttingBriefStep model={model} />}
-      {step === 2 && <CuttingGenerationStep model={model} />}
-      {step === 3 && <CuttingVerificationStep model={model} />}
+      {step === 1 && (
+        <IdeaStep
+          key={String(open)}
+          {...stepProps}
+          brief={brief}
+          setBrief={(v) => {
+            setBrief(v);
+            setNotice('');
+          }}
+          composition={composition}
+          setComposition={setComposition}
+          spec={spec}
+          setSpec={(v) => {
+            setSpec(v);
+            setResult(null);
+            setNotice('');
+          }}
+          hasProject={!!path}
+          profile={profile}
+          loadProfile={loadProfile}
+          applyProfileThresholds={applyProfileThresholds}
+        />
+      )}
+      {step === 2 && (
+        <PromptStep
+          {...stepProps}
+          prompt={prompt}
+          copy={copy}
+          target={target}
+          tolerance={tolerance}
+          setTarget={setTarget}
+          setTolerance={setTolerance}
+          mask={mask}
+          contradictions={contradictions}
+          compatibleBand={compatibleBand}
+          profile={profile}
+          activeArbitration={activeArbitration}
+          arbitrationStale={arbitrationStale}
+          onArbitrate={setArbitration}
+          spec={spec}
+          canImport={!!onImportMask}
+          importMask={importMask}
+          localAttachments={localAttachments}
+          setLocalAttachments={setLocalAttachments}
+          mode={mode}
+          setMode={setMode}
+          generate={generate}
+          pending={pending}
+          cancel={cancel && (() => cancel().catch((e) => setNotice(errorMessage(e))))}
+          trial={trial}
+          choose={choose}
+        />
+      )}
+      {step === 3 && (
+        <CheckStep
+          {...stepProps}
+          svg={svg}
+          setSvg={(v) => {
+            setSvg(v);
+            setNotice('');
+          }}
+          origin={origin}
+          clearOrigin={() => {
+            setChosen(undefined);
+            setNotice('Origine du dessin réinitialisée.');
+          }}
+          check={check}
+          pending={pending}
+          stale={!!result}
+          current={current}
+          copy={copy}
+          prompt={prompt}
+          create={create}
+          error={error}
+        />
+      )}
       {error && <IssueNotice alert issue={operationIssue(error)} />}
       <details className="cutting-draft-actions">
         <summary>Brouillon et exemples</summary>

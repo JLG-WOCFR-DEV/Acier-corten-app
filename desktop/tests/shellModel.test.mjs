@@ -34,6 +34,26 @@ test('an unsaved copy makes recording the primary action in every workbench mode
     assert.match(command(value, 'analyze').reason, /Enregistrez/);
   }
 });
+test('the recovery copy of the entry leaves the status on the entry', () => {
+  assert.equal(shell({ unsaved: true, busy: true }).footerStatus.text, 'Action en cours…');
+  const copying = shell({ unsaved: true, busy: true, saving: true });
+  assert.equal(copying.footerStatus.text, 'Saisie à enregistrer');
+  assert.equal(command(copying, 'analyze').enabled, false);
+});
+test('the recovery copy never greys the button that saves the entry', () => {
+  for (const mode of ['geometry', 'results', 'variants']) {
+    const copying = shell({ mode, unsaved: true, busy: true, saving: true });
+    for (const save of [copying.primary, command(copying, 'save-config')])
+      assert.deepEqual([save.id, save.enabled, save.reason], ['save-config', true, '']);
+    const running = shell({ mode, unsaved: true, busy: true });
+    for (const save of [running.primary, command(running, 'save-config')]) {
+      assert.equal(save.enabled, false);
+      assert.match(save.reason, /en cours/);
+    }
+  }
+  // Without an entry, the primary action is another one: it waits for the worker.
+  assert.equal(shell({ busy: true, saving: true, journeyStep: 'cutting' }).primary.enabled, false);
+});
 test('read only, busy and missing solver states keep precise disabled reasons', () => {
   assert.match(command(shell({ native: false }), 'calculate').reason, /lecture seule/);
   assert.match(command(shell({ busy: true }), 'calculate').reason, /en cours/);
@@ -61,10 +81,15 @@ test('cutting advances to the dossier and dossier export requires every panel an
   data.panels[2].dxf_roundtrip.passed = false;
   assert.match(shell({ data, journeyStep: 'dossier' }).primary.reason, /tous les panneaux/);
   data.panels[2].dxf_roundtrip.passed = true;
-  assert.match(
-    shell({ data, journeyStep: 'dossier', quantityDraft: { path: data.path, dirty: true } }).primary.reason,
-    /quantité/,
-  );
+  const waiting = (invalid, path = data.path) =>
+    shell({ data, journeyStep: 'dossier', quantityDraft: { path, dirty: true, invalid } });
+  assert.equal(waiting(false).primary.reason, 'Enregistrez les quantités.');
+  assert.equal(waiting(false).footerStatus.text, 'Quantités à enregistrer');
+  assert.equal(waiting(true).primary.reason, 'Corrigez la quantité.');
+  assert.equal(waiting(true).footerStatus.text, 'Quantité à corriger');
+  // The entry of another project never speaks for this one.
+  data.dossier_inputs = { quantity_state: 'missing' };
+  assert.equal(waiting(true, '/other').primary.reason, 'Enregistrez les quantités.');
 });
 test('the palette reaches every Tools menu entry with the same label and conditions', () => {
   const value = shell({});

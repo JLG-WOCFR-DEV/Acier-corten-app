@@ -1,5 +1,14 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import './localProjects.css';
+import { readingLabel } from './imageReading';
+import { useNear } from './NearImage';
+import { motifCatalog, motifImage } from './motifLibrary';
+import { familyLabel, projectMotif, projectTraits } from './motifLibraryQuery';
+import { projectDamage } from './projectDamage';
+import { isNativeDesktop } from './services/desktopService';
+import { createNativeWorkerTransport } from './services/nativeWorker';
+import { createProjectDrawingReader } from './services/projectDrawings';
+import type { WorkerData, WorkerTransport } from './workerSession';
 // Shown only once two projects are selected: kept out of the main bundle.
 const ProjectResultsComparison = lazy(() => import('./ProjectResultsComparison'));
 
@@ -14,6 +23,8 @@ export type Draft = {
     source_name: string;
     source_sha256: string;
     origin_name?: string | null;
+    catalog_id?: string | null;
+    open_area_percent?: number | null;
     revision: string | null;
     dirty: boolean;
     settings: Fields;
@@ -57,6 +68,7 @@ const fields: [string, (s: NonNullable<Draft['summary']>) => unknown][] = [
   ['Tolérance géométrique (mm)', (s) => s.settings.tolerance_mm],
   ['Alerte pont (mm)', (s) => s.settings.ligament_alert_mm],
   ['Alerte trou (mm)', (s) => s.settings.hole_alert_mm],
+  ['Lecture de l’image', (s) => readingLabel(s.raster.reading)],
   ['Seuil image', (s) => s.raster.threshold],
   ['Image inversée', (s) => s.raster.invert],
 ];
@@ -70,14 +82,72 @@ function display(value: unknown): string {
   if (Array.isArray(value)) return value.map(display).join(' ; ');
   return String(value);
 }
+const percent = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+/** The panels as they were last cut, side by side. Black is metal, like the collection. */
+function ProjectPicture({
+  row,
+  drawing,
+  onNear,
+}: {
+  row: Draft;
+  drawing: WorkerData | null | undefined;
+  onNear: () => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const near = useNear(box);
+  const images: string[] = useMemo(
+    () => (drawing?.panels ?? []).map((svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)),
+    [drawing],
+  );
+  const analysed = !!row.summary?.revision;
+  const motif = analysed ? null : projectMotif(row, motifCatalog.entries);
+  useEffect(() => {
+    if (near && analysed && drawing === undefined) onNear();
+  }, [near, analysed, drawing]);
+  const text = !row.summary
+    ? 'Dessin inconnu'
+    : motif
+      ? 'Motif d’origine, à analyser'
+      : !analysed
+        ? 'Dessin à analyser'
+        : drawing === undefined
+          ? 'Lecture…'
+          : !images.length
+            ? 'Aperçu indisponible'
+            : drawing?.current
+              ? ''
+              : 'Avant les derniers réglages';
+  return (
+    <div ref={box} className="project-picture">
+      <span className="project-panels">
+        {motif && near ? (
+          <img src={motifImage(motif)} alt={'Découpe : ' + row.name} />
+        ) : (
+          images.map((url, i) => (
+            <img key={i} src={url} alt={'Découpe : ' + row.name + (images.length > 1 ? `, panneau ${i + 1}` : '')} />
+          ))
+        )}
+      </span>
+      {text && <small>{text}</small>}
+    </div>
+  );
+}
 export default function LocalProjects({
   drafts,
+  shown = drafts,
+  drawingTransport,
+  focusRequest = 0,
   busy,
   onOpen,
   onRefresh,
   perform,
 }: {
   drafts: Draft[];
+  /** Those the search keeps, in its order. */
+  shown?: Draft[];
+  drawingTransport?: WorkerTransport;
+  /** « Projets » in the shell asks for the keyboard to land here. */
+  focusRequest?: number;
   busy: boolean;
   onOpen: (path: string) => void;
   onRefresh?: () => void;
@@ -85,6 +155,32 @@ export default function LocalProjects({
 }) {
   const [selected, setSelected] = useState<string[]>([]),
     [onlyDifferences, setOnlyDifferences] = useState(true);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusRequest) heading.current?.focus();
+  }, [focusRequest]);
+  // Kept by revision: a project analysed again shows its new drawing.
+  const [drawings, setDrawings] = useState<Record<string, WorkerData | null>>({});
+  const drawingKey = (row: Draft) =>
+    JSON.stringify([row.path, row.summary?.revision, row.summary?.dirty, row.summary?.updated_utc]);
+  const reader = useRef<ReturnType<typeof createProjectDrawingReader> | null>(null);
+  const readable = !!drawingTransport || isNativeDesktop();
+  const asked = useRef(new Map<string, string>());
+  useEffect(
+    () => () => {
+      reader.current?.dispose();
+      reader.current = null;
+    },
+    [],
+  );
+  function readDrawing(row: Draft) {
+    asked.current.set(row.path, drawingKey(row));
+    reader.current ??= createProjectDrawingReader(drawingTransport ?? createNativeWorkerTransport(), (path, value) => {
+      const key = asked.current.get(path);
+      if (key) setDrawings((current) => ({ ...current, [key]: value }));
+    });
+    reader.current.request(row.path);
+  }
   const chosen = drafts.filter((row) => selected.includes(row.path) && row.summary && row.state === 'ready');
   function toggle(path: string) {
     setSelected(
@@ -96,8 +192,8 @@ export default function LocalProjects({
   return (
     <section className="library-drafts" aria-labelledby="local-projects-title">
       <div className="local-projects-heading">
-        <h2 id="local-projects-title" tabIndex={-1}>
-          Vos projets et variantes
+        <h2 ref={heading} id="local-projects-title" tabIndex={-1}>
+          Mes projets et variantes
         </h2>
         {onRefresh && (
           <button disabled={busy} onClick={onRefresh}>
@@ -110,71 +206,86 @@ export default function LocalProjects({
         <p>Vos copies apparaîtront ici automatiquement.</p>
       ) : (
         <ul>
-          {drafts.map((row) => (
-            <li key={row.path}>
-              <div>
-                <strong>{row.name}</strong>
-                <small>
-                  {row.state === 'recoverable'
-                    ? 'Création interrompue · copie récupérable'
-                    : row.state === 'incomplete'
-                      ? 'Création incomplète · fichiers conservés'
-                      : 'Copie enregistrée localement'}
-                </small>
-                {row.summary && (
-                  <>
-                    <p className="local-project-properties">
-                      {display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}
-                      <br />
-                      {display(row.summary.settings.panels)} panneau(x) · {display(row.summary.settings.panel_width_mm)}{' '}
-                      × {display(row.summary.settings.panel_height_mm)} mm
-                    </p>
-                    {row.summary.origin_name && <small>Variante de {row.summary.origin_name}</small>}
-                  </>
-                )}
-                {row.error && <p>{row.error}</p>}
-                <details>
-                  <summary>Source et emplacement</summary>
+          {shown.map((row) => {
+            const damage = row.state === 'incomplete' ? projectDamage(row.error ?? '') : null;
+            return (
+              <li key={row.path}>
+                <ProjectPicture
+                  key={drawingKey(row)}
+                  row={row}
+                  drawing={readable ? drawings[drawingKey(row)] : null}
+                  onNear={() => readDrawing(row)}
+                />
+                <div>
+                  <strong>{row.name}</strong>
+                  <small>
+                    {row.state === 'recoverable'
+                      ? 'Création interrompue · copie récupérable'
+                      : (damage?.state ?? 'Copie enregistrée localement')}
+                  </small>
                   {row.summary && (
                     <>
-                      <p>
-                        Source importée : {row.summary.source_name}
+                      <p className="local-project-properties">
+                        {familyLabel(projectTraits(row, motifCatalog.entries).family)} ·{' '}
+                        {typeof row.summary.open_area_percent === 'number'
+                          ? `ajour ${percent.format(row.summary.open_area_percent)} %`
+                          : 'ajour inconnu'}
                         <br />
-                        Révision : {row.summary.revision ?? 'Non analysée'}
+                        {display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}
                         <br />
-                        {row.summary.dirty ? 'Analyse à refaire.' : 'Analyse enregistrée ; consulter ses contrôles.'}
+                        {display(row.summary.settings.panels)}{' '}
+                        {Number(row.summary.settings.panels) > 1 ? 'panneaux' : 'panneau'} ·{' '}
+                        {display(row.summary.settings.panel_width_mm)} × {display(row.summary.settings.panel_height_mm)}{' '}
+                        mm
                       </p>
-                      <p>État enregistré : {row.summary.updated_utc ?? 'Date non renseignée'}</p>
+                      {row.summary.origin_name && <small>Variante de {row.summary.origin_name}</small>}
                     </>
                   )}
-                  <code>{row.path}</code>
-                </details>
-              </div>
-              <div className="local-project-actions">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={chosen.some((item) => item.path === row.path)}
-                    disabled={
-                      busy ||
-                      row.state !== 'ready' ||
-                      !row.summary ||
-                      (chosen.length === 2 && !chosen.some((item) => item.path === row.path))
-                    }
-                    onChange={() => toggle(row.path)}
-                  />
-                  Comparer {row.name}
-                </label>
-                <button
-                  disabled={busy || row.state === 'incomplete'}
-                  onClick={() => onOpen(row.path)}
-                  aria-label={'Reprendre ' + row.name}
-                >
-                  Reprendre
-                </button>
-              </div>
-            </li>
-          ))}
+                  {damage && <p>{damage.next}</p>}
+                  <details>
+                    <summary>Source et emplacement</summary>
+                    {row.summary && (
+                      <>
+                        <p>
+                          Source importée : {row.summary.source_name}
+                          <br />
+                          Révision : {row.summary.revision ?? 'Non analysée'}
+                          <br />
+                          {row.summary.dirty ? 'Analyse à refaire.' : 'Analyse enregistrée ; consulter ses contrôles.'}
+                        </p>
+                        <p>État enregistré : {row.summary.updated_utc ?? 'Date non renseignée'}</p>
+                      </>
+                    )}
+                    <code>{row.path}</code>
+                    {row.error && <p>Cause : {row.error}</p>}
+                  </details>
+                </div>
+                <div className="local-project-actions">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chosen.some((item) => item.path === row.path)}
+                      disabled={
+                        busy ||
+                        row.state !== 'ready' ||
+                        !row.summary ||
+                        (chosen.length === 2 && !chosen.some((item) => item.path === row.path))
+                      }
+                      onChange={() => toggle(row.path)}
+                    />
+                    Comparer {row.name}
+                  </label>
+                  <button
+                    disabled={busy}
+                    onClick={() => onOpen(row.path)}
+                    aria-label={(damage?.action ?? 'Reprendre') + ' ' + row.name}
+                  >
+                    {damage?.action ?? 'Reprendre'}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
       <p role="status">{chosen.length} / 2 projets sélectionnés</p>

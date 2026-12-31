@@ -35,7 +35,8 @@ from .verdict import CODES
 MAX_SIDE_PX = 2000
 MAX_FALLBACK_RUNS = 50_000
 FALLBACK_INSET_PX = 0.01
-FALLBACK_SIMPLIFY_PX = 0.85
+# A whole pixel: below it, every slanted edge keeps the pixel steps and the laser would follow each of them.
+FALLBACK_SIMPLIFY_PX = 1.0
 MIN_INK, MAX_INK = 0.02, 0.98
 # Constats qui décident de la forme découpée ; les autres (rigidité, planéité, stock) sont rapportés.
 GEOMETRY_CODES = (CODES["cutting"] | {"PROTECTED_ZONE_CUT"}) - {"BRIEF_SETTINGS_CHANGED"}
@@ -50,6 +51,10 @@ SMALL_OPENINGS = {"CUTOUT_NECK", "CUTOUT_TIP", "SMALL_CUTOUT"}
 EXTRA_RETOUCH_FRACTION = 0.025
 
 
+# Aire en deçà de laquelle un métal détaché n'est qu'un reste de tracé, en pixels de l'image.
+SPECK_PIXELS = 12
+
+
 def _otsu(gray):
     counts = np.bincount(gray.ravel(), minlength=256).astype(float)
     total = counts.sum()
@@ -62,7 +67,24 @@ def _otsu(gray):
     return int(np.argmax(between))
 
 
-def binarize(source, target, threshold=None, black_is_metal=True):
+def threshold_for_metal_share(gray, target_share, *, black_is_metal=True, mask=None, prefer=128):
+    """Integer threshold in [8..247] whose metal fraction best matches ``target_share`` (Flux-inspired)."""
+    sample = gray[mask] if mask is not None and np.any(mask) else gray.ravel()
+    total = float(sample.size)
+    if total <= 0.0:
+        return int(prefer)
+    counts = np.bincount(sample, minlength=256).astype(float)
+    cdf = np.cumsum(counts) / total
+    levels = np.arange(8, 248)
+    shares = cdf[levels] if black_is_metal else 1.0 - cdf[levels]
+    errors = np.abs(shares - float(target_share))
+    best_err = float(errors.min())
+    # Break exact/near ties by staying closest to ``prefer`` (e.g. Otsu on clean 0/255 binary images).
+    tied = levels[errors <= best_err + 1e-9]
+    return int(tied[int(np.argmin(np.abs(tied - int(prefer))))])
+
+
+def binarize(source, target, threshold=None, black_is_metal=True, *, target_share=None, reference_mask=None):
     """Image noir et blanc prête à vectoriser ; renvoie (largeur px, hauteur px, seuil, part de métal)."""
     try:
         with Image.open(source) as image:
@@ -78,7 +100,26 @@ def binarize(source, target, threshold=None, black_is_metal=True):
         ratio = MAX_SIDE_PX / max(gray.size)
         gray = gray.resize((max(1, round(gray.width * ratio)), max(1, round(gray.height * ratio))), Image.LANCZOS)
     pixels = np.asarray(gray)
-    level = _otsu(pixels) if threshold is None else int(threshold)
+    if threshold is not None:
+        level = int(threshold)
+    else:
+        level = _otsu(pixels)
+        if target_share is not None and 0.0 < float(target_share) < 1.0:
+            ref = None
+            if callable(reference_mask):
+                ref = reference_mask(pixels.shape[0], pixels.shape[1])
+            elif reference_mask is not None and reference_mask.shape == pixels.shape:
+                ref = reference_mask
+            sample = pixels[ref] if ref is not None and np.any(ref) else pixels.ravel()
+            otsu_share = float((sample <= level).mean() if black_is_metal else (sample > level).mean())
+            # Never mask an inverted-polarity image: only calibrate when Otsu agrees on polarity within 25 pts.
+            if abs(otsu_share - float(target_share)) <= 0.25:
+                calibrated = threshold_for_metal_share(
+                    pixels, float(target_share), black_is_metal=black_is_metal, mask=ref, prefer=level
+                )
+                cal_share = float((sample <= calibrated).mean() if black_is_metal else (sample > calibrated).mean())
+                if abs(cal_share - float(target_share)) < abs(otsu_share - float(target_share)) - 1e-6:
+                    level = calibrated
     metal = pixels <= level if black_is_metal else pixels > level
     share = float(metal.mean())
     if not MIN_INK <= share <= MAX_INK:
@@ -92,6 +133,7 @@ def binarize(source, target, threshold=None, black_is_metal=True):
 
 
 def vectorize_mask(mask_png, workdir):
+    """Trace the mask, cleaned as little as needed; follow its pixels only when no cleaned mask can be traced."""
     from .raster import vectorize
     from .svg import read_svg, write_svg
 
@@ -99,7 +141,7 @@ def vectorize_mask(mask_png, workdir):
         width, height = image.size
     target = Path(workdir) / "trace.svg"
     try:
-        vectorize(mask_png, target, 128, True)
+        traced = vectorize(mask_png, target, 128, True, repair=True)
     except InputError as error:
         if error.code != "vectorization_output":
             raise
@@ -127,7 +169,10 @@ def vectorize_mask(mask_png, workdir):
             ),
         }
     else:
-        provenance = {"method": "vtracer"}
+        provenance = {
+            "method": "vtracer",
+            **({"mask_repair": traced["mask_repair"]} if "mask_repair" in traced else {}),
+        }
     return read_svg(target, width, height, 0.001), width, height, provenance
 
 
@@ -192,6 +237,20 @@ def widen_stems(geometry, minimum, margin, long_bridge=None):
         if grown:
             geometry = _clean(unary_union([geometry, *grown]))
     return geometry, count
+
+
+def without_specks(geometry, scale, required=None):
+    """Retire le métal flottant de moins de douze pixels : un reste de tracé, qui tomberait à la découpe.
+
+    Un pont ne peut pas s'y ancrer ; le garder laisserait un îlot impossible à relier. Le métal
+    demandé par le brief (`required`) reste, quelle que soit sa taille."""
+    parts = polygons(geometry)
+    if len(parts) < 2:
+        return geometry, 0
+    main = max(parts, key=lambda p: p.area)
+    kept = [p for p in parts if p is main or p.area >= SPECK_PIXELS * scale**2
+            or required is not None and p.intersects(required)]
+    return (geometry, 0) if len(kept) == len(parts) else (unary_union(kept), len(parts) - len(kept))
 
 
 def connect(geometry, frame, minimum, long_bridge, dust_area, margin):
@@ -457,13 +516,13 @@ def _targeted_refinement(shape, check, panel, rules, spec, workshop):
 
 def local_attachments(raw, spec, workshop=None):
     """Add the requested frame, links to floating metal and reinforcement at measured necks only."""
-    from .cutting_workflow import validate_spec, check_svg
+    from .cutting_workflow import validate_spec, check_svg, metal_frame, required_metal
 
     rules = analysis_rules(validate_spec(spec), workshop=workshop, brief=spec)
     w, h = spec["width_mm"], spec["height_mm"]
     panel = box(0, 0, w, h)
     border = spec["border_mm"]
-    frame = panel.difference(box(border, border, w - border, h - border))
+    frame = metal_frame(w, h, border)
     baseline = _clean(raw.intersection(panel).union(frame))
     width = rules["bridges"]["threshold_mm"]
     # Ignore sub-pixel debris, but retain free leaf tips and narrow white passages.
@@ -481,16 +540,62 @@ def local_attachments(raw, spec, workshop=None):
         # Reinforce only the two banks of this neck. Avoid merging an adjacent leaf.
         if len(polygons(shape.intersection(patch))) == 1:
             patches.append(patch)
-    shape = _clean(unary_union([shape, *patches]).intersection(panel))
+    shape = _clean(unary_union([shape, *patches]).intersection(panel)).union(required_metal(spec))
     svg = _write(shape, spec)
     check = check_svg(svg, spec, workshop)
     codes = _codes(check)
     report = dict(before_codes=_codes(check_svg(_write(raw, spec), spec, workshop)), rounds=[],
                   accepted=not codes, remaining_codes=codes, bridges_added=links,
                   islands_removed=removed, stems_widened=len(patches),
+                  frame_added_mm2=round(frame.difference(raw).area, 2),
                   changed_area_percent=round(100 * shape.symmetric_difference(baseline).area / max(baseline.area, 1e-9), 2),
                   max_deviation_mm=round(shape.boundary.hausdorff_distance(baseline.boundary), 2))
     return shape, svg, check, report
+
+
+def repair_summary(report):
+    """What a repair changed, short enough to keep in the brief and to tell the user."""
+    if report.get("photo_review_required"):
+        return {"status": "photo_review_required", "before_codes": report.get("before_codes", [])}
+    keys = ("frame_added_mm2", "before_codes", "remaining_codes", "bridges_added", "islands_removed", "stems_widened",
+            "changed_area_percent", "max_deviation_mm")
+    return {"status": "applied", **{key: report[key] for key in keys if key in report}}
+
+
+def describe_repair(summary):
+    """Phrase lue par l'utilisateur après l'import d'un masque retouché."""
+    if summary["status"] != "applied":
+        return ("Raccords locaux non appliqués : la résolution de l'image ne permet pas de juger ses détails fins. "
+                "Le dessin est importé tel quel, à vérifier.")
+    count = lambda n, one, many: f"{n} {one if n == 1 else many}"  # noqa: E731
+    parts = [count(summary.get("bridges_added", 0), "pont ajouté", "ponts ajoutés"),
+             count(summary.get("stems_widened", 0), "col renforcé", "cols renforcés")]
+    if summary.get("islands_removed"):
+        parts.append(count(summary["islands_removed"], "poussière retirée", "poussières retirées"))
+    changed = f"{summary.get('changed_area_percent', 0):g}".replace(".", ",")
+    deviation = f"{summary.get('max_deviation_mm', 0):g}".replace(".", ",")
+    remaining = summary.get("remaining_codes") or []
+    frame_area = summary.get("frame_added_mm2")
+    frame_label = "cadre pris en compte"
+    if frame_area is not None:
+        frame_label = (f"cadre complété (+{frame_area:g} mm²)".replace(".", ",") if frame_area else "cadre déjà présent")
+    return (f"Raccords locaux appliqués : {frame_label}, {', '.join(parts)} ; {changed} % du métal modifié après prise en compte du cadre, "
+            f"écart maximal {deviation} mm. "
+            + ("Aucun constat de découpe restant." if not remaining
+               else "Constats de découpe restants à traiter : " + ", ".join(remaining) + "."))
+
+
+def describe_specks(count):
+    """Phrase lue après l'import, quand des restes de tracé ont été retirés."""
+    return ("1 poussière de métal flottante retirée (moins de 12 pixels)." if count == 1
+            else f"{count} poussières de métal flottantes retirées (moins de 12 pixels chacune).")
+
+
+def describe_mask_repair(repair, scale):
+    """Phrase lue après l'import, quand le masque a été nettoyé pour être tracé."""
+    detail = f"{repair['detail_px'] * scale:.2g}".replace(".", ",")
+    return (f"Image nettoyée avant le tracé : les détails de moins de {detail} mm ont pu disparaître ou se boucher. "
+            "Comparez les contours à l'image.")
 
 
 def _unchanged(raw, svg, check, report):

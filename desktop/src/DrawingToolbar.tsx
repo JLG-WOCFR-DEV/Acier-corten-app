@@ -4,6 +4,7 @@ import type { DrawingTool, DrawingViewport } from './drawingTools';
 import type { CuttingReadiness } from './cuttingReadiness';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuGroup,
@@ -25,6 +26,14 @@ export type DrawingActions = {
   onInspect?: () => void;
   inspectReason?: string;
 };
+export type LayerChoice = {
+  id: string;
+  label: string;
+  checked: boolean;
+  /** Why there is nothing to show. */
+  reason?: string;
+  toggle: (checked: boolean) => void;
+};
 export default function DrawingToolbar({
   tool,
   viewport,
@@ -32,6 +41,7 @@ export default function DrawingToolbar({
   onZoom,
   onFrame,
   actions,
+  layers,
 }: {
   tool: DrawingTool;
   viewport: DrawingViewport;
@@ -39,6 +49,7 @@ export default function DrawingToolbar({
   onZoom: (factor: number) => void;
   onFrame: () => void;
   actions: DrawingActions;
+  layers?: LayerChoice[];
 }) {
   const [focus, setFocus] = useState('select');
   const entries: {
@@ -138,32 +149,64 @@ export default function DrawingToolbar({
       <span className="drawing-zoom" aria-label="Agrandissement du dessin">
         {Math.round(viewport.zoom * 100)} %
       </span>
-      <DropdownMenu>
-        <DropdownMenuTrigger data-drawing-tool="export" tabIndex={focus === 'export' ? 0 : -1} className="ml-auto">
-          <ActionIcon name="download" />
-          Exporter
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-max max-w-md">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Panneau affiché</DropdownMenuLabel>
-            {!actions.exportState.canExport && <p className="drawing-export-reason">{actions.exportState.next}</p>}
-            <DropdownMenuItem disabled={!actions.exportState.canExport} onClick={() => void actions.exportPanel('dxf')}>
-              DXF · découpe
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={!actions.exportState.canExport} onClick={() => void actions.exportPanel('svg')}>
-              SVG · découpe
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={!actions.exportState.canExport}
-              onClick={() => void actions.exportPanel('step')}
-            >
-              STEP · solide 3D pour assemblage
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={actions.onDossier}>Préparer un dossier ZIP…</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="drawing-menus">
+        {layers && (
+          <DropdownMenu>
+            <DropdownMenuTrigger data-drawing-tool="layers" tabIndex={focus === 'layers' ? 0 : -1} title="Calques">
+              <ActionIcon name="layers" />
+              <span>Calques</span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-max max-w-md">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>À l’écran seulement</DropdownMenuLabel>
+                {layers.map((layer) => (
+                  <DropdownMenuCheckboxItem
+                    key={layer.id}
+                    data-layer-choice={layer.id}
+                    checked={layer.checked && !layer.reason}
+                    disabled={!!layer.reason}
+                    onCheckedChange={layer.toggle}
+                  >
+                    {layer.reason ? `${layer.label} · ${layer.reason}` : layer.label}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger data-drawing-tool="export" tabIndex={focus === 'export' ? 0 : -1} title="Exporter">
+            <ActionIcon name="download" />
+            <span>Exporter</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-max max-w-md">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Panneau affiché</DropdownMenuLabel>
+              {!actions.exportState.canExport && <p className="drawing-export-reason">{actions.exportState.next}</p>}
+              <DropdownMenuItem
+                disabled={!actions.exportState.canExport}
+                onClick={() => void actions.exportPanel('dxf')}
+              >
+                DXF · découpe
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!actions.exportState.canExport}
+                onClick={() => void actions.exportPanel('svg')}
+              >
+                SVG · découpe
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!actions.exportState.canExport}
+                onClick={() => void actions.exportPanel('step')}
+              >
+                STEP · solide 3D pour assemblage
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={actions.onDossier}>Préparer un dossier ZIP…</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,124 @@
+{
+  "panneau": "03-feuillage",
+  "cas": "manutention à plat, bords simplement appuyés, poids propre, 3 mm, CalculiX",
+  "maille_mm": 3,
+  "fleche_dessin_mm": 0.18733,
+  "fleche_visee_mm": 0.1573136,
+  "libre": {
+    "longueur_max_pont_mm": null,
+    "solutions": [
+      {
+        "roles": [
+          "min_deflection"
+        ],
+        "descriptions": [
+          "Pont 12 mm (240, 74) → (243, 20)"
+        ],
+        "deflection_mm": 0.1408055,
+        "improvement_percent": 24.837389802732535,
+        "added_mass_g": 18.317,
+        "visible_length_mm": 54.256,
+        "added_cut_mm": 54.866,
+        "findings": [],
+        "excluded": [],
+        "beaten_by": [
+          "solution-2"
+        ],
+        "status": "calculated"
+      },
+      {
+        "roles": [
+          "short_link"
+        ],
+        "descriptions": [
+          "Pont 12 mm (204, 116) → (190, 110)"
+        ],
+        "deflection_mm": 0.1419055,
+        "improvement_percent": 24.250204847478706,
+        "added_mass_g": 4.759,
+        "visible_length_mm": 15.24,
+        "added_cut_mm": 0.141,
+        "findings": [],
+        "excluded": [],
+        "beaten_by": [],
+        "status": "calculated"
+      },
+      {
+        "roles": [
+          "min_mass"
+        ],
+        "descriptions": [
+          "Congés R 6 mm autour de (189, 154)"
+        ],
+        "deflection_mm": 0.1561541,
+        "improvement_percent": 16.64423798072432,
+        "added_mass_g": 2.831,
+        "visible_length_mm": 0,
+        "added_cut_mm": -30.888,
+        "findings": [],
+        "excluded": [],
+        "beaten_by": [],
+        "status": "calculated"
+      }
+    ]
+  },
+  "limite-50": {
+    "longueur_max_pont_mm": 50.0,
+    "solutions": [
+      {
+        "roles": [
+          "min_deflection",
+          "short_link"
+        ],
+        "descriptions": [
+          "Pont 12 mm (204, 116) → (190, 110)"
+        ],
+        "deflection_mm": 0.1419055,
+        "improvement_percent": 24.250204847478706,
+        "added_mass_g": 4.759,
+        "visible_length_mm": 15.24,
+        "added_cut_mm": 0.141,
+        "findings": [],
+        "excluded": [],
+        "beaten_by": [],
+        "status": "calculated"
+      },
+      {
+        "roles": [
+          "min_mass"
+        ],
+        "descriptions": [
+          "Congés R 6 mm autour de (189, 154)"
+        ],
+        "deflection_mm": 0.1561541,
+        "improvement_percent": 16.64423798072432,
+        "added_mass_g": 2.831,
+        "visible_length_mm": 0,
+        "added_cut_mm": -30.888,
+        "findings": [],
+        "excluded": [],
+        "beaten_by": [],
+        "status": "calculated"
+      }
+    ]
+  },
+  "coupon_dresse": {
+    "mailles_mm": [
+      12,
+      6,
+      3
+    ],
+    "fleche_mm": 0.06136,
+    "ecart_final_pourcent": 0.57,
+    "pic_contrainte_MPa": [
+      5.9,
+      8.04,
+      10.69
+    ]
+  },
+  "grand_900x1800": {
+    "700_Mo": "arrêté au premier maillage",
+    "1100_Mo": "24 mm terminé (0,001004 mm), 12 mm arrêté",
+    "lecture": "Non confirmé"
+  }
+}

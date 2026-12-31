@@ -1,6 +1,8 @@
 from dataclasses import dataclass, asdict
 from math import isfinite
 
+IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
+
 
 class InputError(ValueError):
     """Entrée non prise en charge ou ambiguë : jamais réparée silencieusement."""

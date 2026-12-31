@@ -1,0 +1,46 @@
+.validity-report {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.validity-report h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.validity-report dl {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.validity-report dl > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.4fr) 1fr;
+  gap: 4px 12px;
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid var(--border);
+}
+
+.validity-report dd {
+  text-align: start;
+}
+
+.validity-report dd small,
+.validity-report .validity-state {
+  display: block;
+}
+
+.validity-report div[data-state='confirmed'] {
+  border-color: var(--primary);
+}
+
+.validity-report div[data-state='not_converged'] {
+  border-color: var(--destructive);
+}
+
+.validity-report div[data-state='not_converged'] .validity-state {
+  color: var(--destructive);
+}

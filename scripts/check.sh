@@ -8,7 +8,7 @@ python="${ACIER_CORTEN_BASE_PYTHON:-$project_dir/.venv/bin/python}"
 cd "$project_dir"
 
 echo "== Python: fast suite"
-"$python" -m pytest -q -m 'not mesh and not docker and not campaign' --durations=15
+ACIER_CORTEN_BASE_PYTHON="$python" bash scripts/test-python.sh
 
 echo "== Python: Ruff"
 ACIER_CORTEN_BASE_PYTHON="$python" bash scripts/lint-python.sh

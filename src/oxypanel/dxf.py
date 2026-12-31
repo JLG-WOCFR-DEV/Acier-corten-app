@@ -1,8 +1,6 @@
 import math
-import ezdxf
 import numpy as np
 import shapely
-from scipy.spatial import cKDTree
 from shapely import affinity, make_valid
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
@@ -51,41 +49,48 @@ def _polyline_points(entity, sagitta):
     return points
 
 
+def entity_ring(entity, tolerance_mm):
+    """The closed ring one cutting entity describes, or a refusal of what a cutting file must not hold."""
+    kind = entity.dxftype()
+    if kind not in ("LWPOLYLINE","CIRCLE"):
+        raise InputError(f"DXF : entité {kind} non prise en charge. Convertir en polylignes fermées ou cercles.")
+    if tuple(entity.dxf.get("extrusion",(0,0,1))) != (0,0,1):
+        raise InputError("DXF : normale hors du plan XY non prise en charge.")
+    if kind == "LWPOLYLINE":
+        if not entity.closed:
+            raise InputError("DXF : contour ouvert.")
+        if entity.has_width or abs(entity.dxf.elevation) > 1e-9:
+            raise InputError("DXF : épaisseur graphique ou élévation non nulle.")
+    elif abs(entity.dxf.center.z) > 1e-9:
+        raise InputError("DXF : cercle hors du plan XY.")
+    # A quarter of the tolerance leaves margin for comparing a reread arc
+    # with the polygon it was fitted to.
+    points = (_circle_points if kind == "CIRCLE" else _polyline_points)(entity,tolerance_mm/4)
+    if not all(math.isfinite(x) and math.isfinite(y) for x,y in points):
+        raise InputError("DXF : coordonnée non finie.")
+    if points and points[-1] != points[0]:
+        points.append(points[0])
+    return points
+
+
+def region(rings):
+    return rings_to_region(rings,"evenodd")
+
+
 def read_dxf(path, height_mm, tolerance_mm=0.15, *, return_arcs=False):
     """Metal region of a DXF, y downward. With return_arcs, also the entity counts of `dxf_arcs`, without a second read."""
+    import ezdxf
     doc = ezdxf.readfile(path)
     if doc.units != 4:
         raise InputError("DXF : unités millimètres explicites requises ($INSUNITS=4).")
     audit = doc.audit()
     if audit.errors or audit.fixes:
         raise InputError("DXF : anomalies ou réparations détectées par l'audit ; vérifier dans la CAO.")
-    rings = []
-    for entity in doc.modelspace():
-        kind = entity.dxftype()
-        if kind not in ("LWPOLYLINE","CIRCLE"):
-            raise InputError(f"DXF : entité {kind} non prise en charge. Convertir en polylignes fermées ou cercles.")
-        if tuple(entity.dxf.get("extrusion",(0,0,1))) != (0,0,1):
-            raise InputError("DXF : normale hors du plan XY non prise en charge.")
-        if kind == "LWPOLYLINE":
-            if not entity.closed:
-                raise InputError("DXF : contour ouvert.")
-            if entity.has_width or abs(entity.dxf.elevation) > 1e-9:
-                raise InputError("DXF : épaisseur graphique ou élévation non nulle.")
-        elif abs(entity.dxf.center.z) > 1e-9:
-            raise InputError("DXF : cercle hors du plan XY.")
-        # A quarter of the tolerance leaves margin for comparing a reread arc
-        # with the polygon it was fitted to.
-        points = (_circle_points if kind == "CIRCLE" else _polyline_points)(entity,tolerance_mm/4)
-        if not all(math.isfinite(x) and math.isfinite(y) for x,y in points):
-            raise InputError("DXF : coordonnée non finie.")
-        if points and points[-1] != points[0]:
-            points.append(points[0])
-        rings.append(points)
+    rings = [entity_ring(entity, tolerance_mm) for entity in doc.modelspace()]
     if not rings:
         raise InputError("DXF sans contour de découpe.")
-    geometry = rings_to_region(rings,"evenodd")
-    region = affinity.affine_transform(geometry,[1,0,0,-1,0,height_mm])
-    return (region, _entity_counts(doc.modelspace())) if return_arcs else region
+    shape = affinity.affine_transform(region(rings),[1,0,0,-1,0,height_mm])
+    return (shape, entity_counts(doc.modelspace())) if return_arcs else shape
 
 
 def _circle(a, b, c):
@@ -296,6 +301,7 @@ def write_dxf(path, geometry, height_mm, arc_tolerance_mm=None):
     polyline bulges, never further than that tolerance from the geometry; the
     machine then follows true arcs instead of hundreds of short segments.
     """
+    import ezdxf
     doc = ezdxf.new("R2010")
     doc.units = 4
     doc.layers.new(INNER_LAYER, dxfattribs={"color": 1})
@@ -329,10 +335,11 @@ def write_dxf(path, geometry, height_mm, arc_tolerance_mm=None):
 
 def dxf_arcs(path):
     """Counts the reviewer can check: native circles, arc segments and plain segments."""
-    return _entity_counts(ezdxf.readfile(path).modelspace())
+    import ezdxf
+    return entity_counts(ezdxf.readfile(path).modelspace())
 
 
-def _entity_counts(space):
+def entity_counts(space):
     circles = len(space.query("CIRCLE"))
     arcs = segments = 0
     for entity in space.query("LWPOLYLINE"):
@@ -390,6 +397,8 @@ def _farthest(chain, target, slack, reached=0.0):
     quick bound from the sides around the nearest corners; the exact distance is then sought on the worst ones only,
     cut in two until nothing can exceed what was reached.
     """
+    # Loads scipy: on use only, every command starts a process and most of them compare nothing.
+    from scipy.spatial import cKDTree
     starts, ends = chain.points[chain.index], chain.points[chain.index + 1]
     corners = cKDTree(np.c_[target.points[target.index].real, target.points[target.index].imag])
     upper = np.full(len(starts), np.inf)
@@ -461,6 +470,11 @@ def _paired_difference(before, after):
     if len(set(pairs.tolist())) != len(after):
         return None
     return float(shapely.area(shapely.symmetric_difference(shapely.polygons(before), shapely.polygons(after[pairs]))).sum())
+
+
+def boundary_deviation(original, reread, tolerance_mm):
+    """Distance between the boundaries of two shapes, along their segments and both ways, never understated."""
+    return _deviation(_rings(original), _rings(reread), tolerance_mm)
 
 
 def compare(original, reread, tolerance_mm):

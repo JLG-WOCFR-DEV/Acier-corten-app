@@ -72,11 +72,21 @@ Dans **Résultats & historique**, choisir **3D · masse & contraintes**, puis un
 
 Le panneau **Matériau et limite élastique** accepte une limite en MPa, sa source et sa plage d’épaisseurs. Les contrôles distinguent dépassement de cette limite, flèche élevée et répétitions nécessitant une étude de fatigue. La carte 3D peut afficher le rapport contrainte/limite. **Un pli permanent et une durée de vie en fatigue ne sont pas calculés.** [Conventions, essai 3 mm / 1 mm et limites](../mechanics/LIMITES_ELASTIQUES.md).
 
-Les corrections se trouvent dans **Corrections locales réversibles** : saisir les positions et dimensions, prévisualiser, examiner la différence, puis appliquer. Annuler/rétablir conserve les sources. Une correction ou une modification de paramètres signale les résultats antérieurs comme obsolètes pour la configuration courante.
+Les corrections se trouvent dans **Corrections locales réversibles** : saisir les positions et dimensions, prévisualiser, examiner la différence, puis appliquer. Annuler/rétablir conserve les sources. Une correction ou une modification de paramètres signale les résultats antérieurs comme obsolètes pour la configuration courante. Un projet créé avec un brief et un masque PNG propose aussi « Retracer depuis l’image d’origine » : le contour est refait avec le tracé actuel, et les corrections faites depuis l’import quittent le dessin. « Annuler » les rend.
 
 Les projets conservent source copiée, réglages, révisions, calculs et empreintes dans leur propre dossier. Les exports sont des dossiers de revue avec DXF séparés, aperçu d'ensemble, matière expérimentale, épaisseur, quantités, rapports et manifeste. Les règles atelier restent à renseigner et confirmer.
 
 Ouvrir `index.html` dans le dossier exporté pour consulter le plan coté, les pièces et les rapports associés. Conserver le dossier complet lors d’un déplacement. La commande `acier-corten review-inspect --package /chemin/du/dossier` contrôle ses fichiers et la concordance entre géométrie, pièces et calculs sans dépendre du projet d’origine.
+
+### Photos du coupon
+
+Dans « Dossier atelier », ouvrez un coupon enregistré, puis « Photos du coupon ». Joignez un fichier JPEG, PNG ou WebP, avec sa date, le photographe et la personne qui autorise. Les photos restent dans le dossier du projet. Elles n’entrent dans aucun dossier d’atelier, mais une sauvegarde complète ou une copie du projet les contient. « Retirer » supprime la copie du projet et garde la trace de l’ajout. [Contrôles et limites](../verification/photos-coupon-2026-12-25/README.md).
+
+### Origine des seuils
+
+Sous le verdict, ouvrez « Origine des seuils ». Chaque seuil appliqué y porte sa valeur et sa source : profil atelier, brief, matière, site et pose, réglages du projet, capacité publiée par Oxymax ou repère provisoire de l’application. Seule une règle du profil atelier peut être « confirmée », et seulement pour la nuance, l’épaisseur et le procédé pour lesquels elle a été donnée.
+
+Quand une saisie a remplacé une règle confirmée par le même atelier, la liste montre les deux valeurs. **Revenir à la règle de l’atelier** reprend la règle entière, avec sa source, sa date et sa portée, puis refait l’analyse. **Annuler ce retour** remet l’autre valeur et refait l’analyse. L’annulation reste proposée jusqu’à la prochaine modification du profil.
 
 ### Sauvegarde complète du projet
 

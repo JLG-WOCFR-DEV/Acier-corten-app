@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {createWorkerSession} from '../src/workerSession.ts';
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return {promise,resolve,reject};};
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture(){
+function fixture(activity){
  let context=0,cancels=0,unsubscribes=0;
  const requests=[],subscriptions=[],busy=[],results=[],errors=[],progress=[],started=[];
  const session=createWorkerSession({
   request:payload=>{const pending=deferred();requests.push({payload,...pending});return pending.promise;},
   cancel:async()=>{cancels++;},
   listen:receive=>{const pending=deferred();subscriptions.push({receive,...pending});return pending.promise;},
- },{capture:()=>context,current:c=>c===context,busy:v=>busy.push(v),start:p=>started.push(p),result:v=>{results.push(v);return true;},error:e=>errors.push(e),progress:v=>progress.push(v)});
+ },{activity,capture:()=>context,current:c=>c===context,busy:(v,background)=>busy.push(background?[v,'background']:v),start:p=>started.push(p),result:v=>{results.push(v);return true;},error:e=>errors.push(e),progress:v=>progress.push(v)});
  return {session,requests,subscriptions,busy,results,errors,progress,started,changeContext:()=>context++,counts:()=>({cancels,unsubscribes}),stop:()=>unsubscribes++};
 }
 test('late subscription is removed even if it resolves after unmount',async()=>{
@@ -55,8 +55,36 @@ test('remount ignores the previous request without clearing the new busy state',
 test('background persistence shares the lock and retains its own error handling',async()=>{
  const f=fixture();f.session.mount();const save=f.session.background({operation:'save_settings_draft'});
  assert.equal(await f.session.perform({operation:'analyze'}),undefined);assert.equal(f.started.length,0);
- f.requests[0].reject(Error('disk refused'));await assert.rejects(save,/disk refused/);assert.equal(f.errors.length,0);assert.deepEqual(f.busy,[true,false]);f.session.dispose();
+ f.requests[0].reject(Error('disk refused'));await assert.rejects(save,/disk refused/);assert.equal(f.errors.length,0);
+ // The mark is what keeps the field being typed in alive during its recovery copy.
+ assert.deepEqual(f.busy,[[true,'background'],[false,'background']]);f.session.dispose();
+});
+test('a request that waits for the background write is sent right after it, even when it fails',async()=>{
+ for(const fails of [false,true]){
+  const f=fixture();f.session.mount();await f.session.settled();
+  const copy=f.session.background({operation:'save_settings_draft'}).catch(()=>{});
+  const save=f.session.settled().then(()=>f.session.perform({operation:'configure'}));
+  await tick();assert.equal(f.requests.length,1);
+  if(fails)f.requests[0].reject(Error('disk refused'));else f.requests[0].resolve({saved:true});
+  await copy;await tick();assert.deepEqual(f.requests.map(r=>r.payload.operation),['save_settings_draft','configure']);
+  f.requests[1].resolve({project:{}});assert.deepEqual(await save,{project:{}});f.session.dispose();
+ }
 });
 test('a subscription failure is structured for the caller and never unhandled',async()=>{
  const f=fixture();f.session.mount();f.subscriptions[0].reject(Error('listen failed'));await tick();assert.equal(f.errors.length,1);f.session.dispose();
+});
+
+test('window progress follows an ongoing calculation after the selected project changes', async () => {
+  const stages = [], f = fixture(event => stages.push(event.stage));
+  f.session.mount();
+  const running = f.session.perform({operation: 'calculate'});
+  f.changeContext();
+  f.subscriptions[0].receive({stage:'solver'});
+  assert.deepEqual(stages, ['solver']);
+  assert.deepEqual(f.progress, []);
+  f.requests[0].resolve({path:'A'});
+  await running;
+  f.subscriptions[0].receive({stage:'fields'});
+  assert.deepEqual(stages, ['solver']);
+  f.session.dispose();
 });

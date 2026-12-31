@@ -1,4 +1,4 @@
-import { useState, type SetStateAction } from 'react';
+import { useRef, useState, type SetStateAction } from 'react';
 import { openDialog as open, saveDialog, documentsDir } from '../services/desktopService';
 import { loadDemoProject } from '../services/demoResources';
 import { preferencesStorage } from '../services/preferencesStore';
@@ -10,13 +10,16 @@ import type { CuttingSpec, ImageMaskImport } from '../cuttingPrompt';
 import type { JourneyStep } from '../journeyContract';
 import type { Draft } from '../views/LibraryView';
 import type { FramingOptions, FrameDimensions } from '../importFraming';
+import type { Corners } from '../straighten';
 import type { parseError } from '../actionableError';
+import type { ReadonlyZone } from '../protectedZones';
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
+import { copyOf, editingKey } from '../settingsRecoveryModel';
 import { outcomeView } from '../cancellationDisplay';
 import { cuttingReadiness } from '../cuttingReadiness';
 import { isProportionRefusal, restoredDraft, restoredProportions, type ProportionNotice } from '../configurationForm';
-import type { CorrectionPoints, Data, Setter } from '../workbench/types';
+import type { CorrectionPoints, Data, Setter, VariantDialog } from '../workbench/types';
 
 export type ProjectActionDeps = {
   native: boolean;
@@ -26,6 +29,8 @@ export type ProjectActionDeps = {
   unsaved: boolean;
   unconfirmedProject: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
+  /** Ends with the recovery copy being written, if any. */
+  settled: () => Promise<unknown>;
   beginSelection: () => ProjectContext;
   selectionMatches: (context: ProjectContext) => boolean;
   adopt: (value: Data, context?: ProjectContext) => boolean;
@@ -41,14 +46,18 @@ export type ProjectActionDeps = {
   correction: string;
   points: CorrectionPoints;
   contourTolerance: number;
+  /** Protected zones of the open project and panel: a one-click repair must leave them intact. */
+  protectedZones: readonly ReadonlyZone[];
   proposal: Data | null;
   livePreview: Data | null;
-  quantityDraft: { path: string; dirty: boolean } | null;
+  quantityDraft: { path: string; dirty: boolean; invalid?: boolean } | null;
   proportions: ProportionNotice | null;
   parsedIssue: ReturnType<typeof parseError> | null;
   // Setters the actions drive.
   setConfig: (value: SetStateAction<Data | null>) => void;
   setUnsaved: (value: boolean) => void;
+  /** The person gave up the entry: its recovery copy has no reason to come back. */
+  onAbandon: () => void;
   setError: Setter<string>;
   setMessages: Setter<string[]>;
   setRecoveryPath: Setter<string>;
@@ -63,11 +72,13 @@ export type ProjectActionDeps = {
   setFinding: (value: SetStateAction<Data | null>) => void;
   setCorrectionsOpen: Setter<boolean>;
   setMotifsOpen: Setter<boolean>;
+  showProjectsSection: () => void;
   setFramingOpen: Setter<boolean>;
   setImportPreviewOpen: Setter<boolean>;
-  setVariantDialog: Setter<boolean>;
+  setVariantDialog: Setter<VariantDialog>;
 };
 
+type PendingImport = { mask?: ImageMaskImport; source: string };
 type ActionState = {
   projectsFolder: string;
   setProjectsFolder: Setter<string>;
@@ -77,6 +88,7 @@ type ActionState = {
   setPreparations: Setter<CreationPreparation[]>;
   unreadableCreations: UnreadableCreation[];
   setUnreadableCreations: Setter<UnreadableCreation[]>;
+  pendingImport?: { current: PendingImport | null };
 };
 const actionServices = { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage };
 
@@ -102,6 +114,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     livePreview,
     quantityDraft,
@@ -109,6 +122,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     parsedIssue,
     setConfig,
     setUnsaved,
+    onAbandon,
     setError,
     setMessages,
     setRecoveryPath,
@@ -123,6 +137,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setFinding,
     setCorrectionsOpen,
     setMotifsOpen,
+    showProjectsSection,
     setFramingOpen,
     setImportPreviewOpen,
     setVariantDialog,
@@ -136,9 +151,17 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setPreparations,
     unreadableCreations,
     setUnreadableCreations,
+    pendingImport = { current: null },
   } = state;
   const { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage } = services;
   const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
+  // Imports are saved in the projects folder: the library lists it too. Without a Documents folder the
+  // managed library is listed alone; the import itself explains the missing folder.
+  async function libraryRequest() {
+    let folder: string | null = projectsFolder;
+    if (!folder) folder = await defaultProjectsFolder().catch(() => null);
+    return libraryOpenRequest(folder);
+  }
   function adoptLibrary(library: Data) {
     setDrafts(library.drafts);
     setPreparations(library.pending_creations ?? []);
@@ -149,24 +172,26 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     if (block) setError(block);
     return !block;
   }
-  async function create(mask?: ImageMaskImport, suppliedSource?: string) {
+  async function create(mask?: ImageMaskImport, suppliedPath?: string, explicitFolder?: string) {
     if (!requireSaved()) return false;
     const source =
-      suppliedSource ??
+      suppliedPath ??
       (await open({
         multiple: false,
         filters: mask
           ? [{ name: 'Masque PNG', extensions: ['png'] }]
-          : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
+          : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg', 'webp'] }],
       }));
     if (typeof source !== 'string') return false;
     let parent: string;
     try {
-      parent = projectsFolder || (await defaultProjectsFolder());
+      parent = explicitFolder || projectsFolder || (await defaultProjectsFolder());
     } catch (e) {
+      pendingImport.current = { mask, source };
       setError(String(e));
       return false;
     }
+    pendingImport.current = null;
     const response = await perform({
       operation: 'new_project',
       source,
@@ -181,11 +206,16 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     }
     return true;
   }
-  async function chooseProjectsFolder() {
+  async function chooseProjectsFolder(retryPending = false) {
     const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
     if (typeof folder !== 'string') return;
     setProjectsFolder(folder);
     saveProjectsFolder(preferencesStorage, folder);
+    if (retryPending && pendingImport.current) {
+      const pending = pendingImport.current;
+      setError('');
+      await create(pending.mask, pending.source, folder);
+    }
   }
   function resetProjectsFolder() {
     setProjectsFolder('');
@@ -194,7 +224,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
   async function showLibrary() {
     setMotifsOpen(true);
     if (native) {
-      const response = await perform(libraryOpenRequest());
+      const response = await perform(await libraryRequest());
       if (response) adoptLibrary(response);
     }
   }
@@ -203,8 +233,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       setMotifsOpen(false);
       return;
     }
+    showProjectsSection();
     void showLibrary();
-    requestAnimationFrame(() => document.getElementById('local-projects-title')?.focus());
   }
   async function startMotif(id: string, options: MotifOptions) {
     if (!requireSaved()) return;
@@ -240,6 +270,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     description = '',
     workshop?: import('../workshopForm').WorkshopProfile,
     generation?: import('../cuttingPrompt').LocalDesign,
+    arbitration?: import('../cuttingPrompt').BriefArbitration,
   ) {
     if (!requireSaved()) return false;
     setView('2d');
@@ -252,6 +283,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       repair_disconnected: repairDisconnected,
       ...(workshop ? { workshop } : {}),
       ...(generation ? { generation } : {}),
+      ...(arbitration ? { arbitration } : {}),
     });
     if (!response) return false;
     goStep(repairDisconnected ? 'cutting' : 'motif');
@@ -274,12 +306,14 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
   }
   async function save() {
     if (!data || !config) return;
+    const draft = copyOf(preferencesStorage.getItem(editingKey(data.path)), config);
     return perform({
       operation: 'configure',
       path: data.path,
       settings: config.settings,
       mechanical: config.mechanical,
       raster: config.raster,
+      ...(draft ? { draft } : {}),
     });
   }
   function abandon() {
@@ -287,6 +321,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     const restored = restoredDraft(data.project);
     setConfig(restored.values);
     setUnsaved(restored.unsaved);
+    onAbandon();
     setError('');
   }
   function restoreProportions() {
@@ -337,6 +372,24 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       expected_updated_utc: base.updated_utc,
       expected_source_sha256: base.source_sha256,
       options,
+      dimensions,
+    });
+    if (!response) return false;
+    setFramingOpen(false);
+    await perform({ operation: 'analyze', path: base.path });
+    return true;
+  }
+  async function straightenPhoto(
+    base: { path: string; updated_utc: string; source_sha256: string },
+    corners: Corners,
+    dimensions: FrameDimensions,
+  ) {
+    const response = await perform({
+      operation: 'straighten_photo',
+      path: base.path,
+      expected_updated_utc: base.updated_utc,
+      expected_source_sha256: base.source_sha256,
+      corners,
       dimensions,
     });
     if (!response) return false;
@@ -458,6 +511,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       center,
       expected_revision: data.project.active_revision,
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     const p = response.parameters;
@@ -488,10 +542,12 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       width_mm,
       expected_revision: data.project.active_revision,
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     setCorrection('bridge_group');
-    setPoints((current) => ({ ...current, width: response.parameters.bridges[0].width_mm }));
+    const { bridges, specks } = response.parameters;
+    if (bridges.length) setPoints((current) => ({ ...current, width: bridges[0].width_mm }));
     setLivePreview(null);
     setFinding(null);
     setProposal(response);
@@ -499,7 +555,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setCorrectionsOpen(true);
     goStep('cutting');
     setMessages([
-      `${response.parameters.bridges.length} pont(s) préparé(s). Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
+      `${bridges.length} pont(s) préparé(s)${specks ? `, ${specks.count} miette(s) détachée(s) à retirer` : ''}. Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
     ]);
   }
   async function prepareThicken(findingItem: Data) {
@@ -531,6 +587,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       correction: 'thicken',
       parameters: { center, radius_mm: radius, amount_mm: amount },
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     setLivePreview(null);
@@ -544,9 +601,45 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       `Épaississement local préparé (+${amount} mm sur rayon ${radius} mm). Examinez le métal ajouté et retiré avant d’appliquer.`,
     ]);
   }
-  async function previewCorrection() {
+  async function prepareRepair(findingItem: Data) {
     if (!data || !requireSaved()) return;
-    if (correction === 'bridge_group') {
+    const position = findingItem?.position_mm;
+    const response = await perform({
+      operation: 'repair_finding',
+      path: data.path,
+      panel,
+      code: findingItem.code,
+      ...(Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
+        ? { position_mm: [Number(position[0]), Number(position[1])] }
+        : {}),
+      // Recette of 20 December 2026: without them, the repair bridged a protected leaf (50.48 mm² changed).
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
+    });
+    if (!response) return;
+    const report = response.finding_repair;
+    setLivePreview(null);
+    setFinding(findingItem);
+    setProposal(response);
+    setShowProposal(true);
+    // The repair is decided in the proposal bar: no correction tool describes it.
+    setCorrectionsOpen(false);
+    setView('2d');
+    goStep('cutting');
+    setMessages([
+      `${report.chosen} préparé : ${report.lifted ? 'le constat est levé' : 'le constat est réduit sans être levé'}, sans nouveau constat de découpe. Flèche non recalculée ; examinez le métal ajouté avant d’appliquer.`,
+    ]);
+  }
+  /** Trace the kept image again; the corrections made since then leave the drawing, which the bar says. */
+  async function prepareRetrace() {
+    if (!requireSaved()) return;
+    setCorrection('retrace');
+    setCorrectionsOpen(true);
+    goStep('cutting');
+    await previewCorrection('retrace');
+  }
+  async function previewCorrection(tool = correction) {
+    if (!data || !requireSaved()) return;
+    if (tool === 'bridge_group') {
       await prepareBridges(points.width);
       return;
     }
@@ -554,18 +647,21 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       operation: 'propose_correction',
       path: data.path,
       panel,
-      correction,
+      correction: tool,
       parameters:
-        correction === 'simplify_contours'
-          ? { tolerance_mm: contourTolerance }
-          : {
-              start: [points.x, points.y],
-              end: [points.x2, points.y2],
-              center: [points.x, points.y],
-              width_mm: points.width,
-              radius_mm: points.radius,
-              amount_mm: points.amount,
-            },
+        tool === 'retrace'
+          ? {}
+          : tool === 'simplify_contours'
+            ? { tolerance_mm: contourTolerance }
+            : {
+                start: [points.x, points.y],
+                end: [points.x2, points.y2],
+                center: [points.x, points.y],
+                width_mm: points.width,
+                radius_mm: points.radius,
+                amount_mm: points.amount,
+              },
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (value) {
       setProposal(value);
@@ -591,22 +687,51 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       setError(String(e));
     }
   }
-  async function duplicateProject(name: string) {
+  function adaptFormat(window: 'format' | 'series' = 'format') {
+    if (!data || !native || busy || !requireSaved()) return;
+    setError('');
+    setVariantDialog(window);
+  }
+  async function duplicateProject(name: string, adaptation?: Data) {
     if (!data || busy || !requireSaved()) return;
     const response = await perform({
       operation: 'duplicate_project',
       path: data.path,
       expected_updated_utc: data.project.updated_utc,
       name,
+      ...(adaptation ? { adaptation } : {}),
     });
     if (response) {
       setVariantDialog(false);
       goStep('motif');
       setRunChoice('');
       setMessages([
-        'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
+        adaptation
+          ? 'Copie adaptée créée et analysée dans la bibliothèque locale. Le projet d’origine est inchangé.'
+          : 'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
       ]);
     }
+  }
+  /** A kept composition becomes a project of its own; the open one keeps its drawing. */
+  async function createFromComposition(entry: { id: string; title: string }) {
+    if (!native || busy || !requireSaved()) return;
+    let parent: string;
+    try {
+      parent = projectsFolder || (await defaultProjectsFolder());
+    } catch (e) {
+      setError(String(e));
+      return;
+    }
+    const response = await perform({
+      operation: 'create_project_from_composition',
+      entry_id: entry.id,
+      destination: newProjectPath(parent, `${entry.title}.svg`),
+      title: entry.title,
+    });
+    if (!response) return;
+    goStep('motif');
+    setRunChoice('');
+    setMessages([`Projet créé et analysé depuis « ${entry.title} ». Le projet précédent est inchangé.`]);
   }
   async function restoreProject() {
     if (!requireSaved()) return;
@@ -640,6 +765,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     preparations,
     unreadableCreations,
     adoptLibrary,
+    libraryRequest,
     requireSaved,
     create,
     chooseProjectsFolder,
@@ -656,8 +782,10 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     restoreProportions,
     inspectImport,
     frameImport,
+    adaptFormat,
     analyze,
     applyFraming,
+    straightenPhoto,
     calculate,
     exportReview,
     exportPanel,
@@ -665,20 +793,34 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     prepareBridge,
     prepareBridges,
     prepareThicken,
+    prepareRepair,
+    prepareRetrace,
     previewCorrection,
     backupProject,
     duplicateProject,
+    createFromComposition,
     restoreProject,
   };
 }
 
 /** Project actions and the library lists they refresh. */
+/** Saving asked while the entry is being copied: it follows the copy, with what the entry holds by then. */
+export async function saveOnceCopied(settled: () => Promise<unknown>, entry: () => SaveEntry) {
+  const { path } = entry();
+  await settled();
+  const now = entry();
+  // Abandoned or left meanwhile: nothing to save any more.
+  if (now.unsaved && now.path === path) return now.save();
+}
+type SaveEntry = { path?: string; unsaved: boolean; save: () => Promise<Data | undefined> };
+
 export function useProjectActions(deps: ProjectActionDeps) {
   const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
   const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
-  return createProjectActions(deps, {
+  const pendingImport = useRef<PendingImport | null>(null);
+  const actions = createProjectActions(deps, {
     projectsFolder,
     setProjectsFolder,
     drafts,
@@ -687,7 +829,11 @@ export function useProjectActions(deps: ProjectActionDeps) {
     setPreparations,
     unreadableCreations,
     setUnreadableCreations,
+    pendingImport,
   });
+  const entry = useRef<SaveEntry>(null!);
+  entry.current = { path: deps.data?.path, unsaved: deps.unsaved, save: actions.save };
+  return { ...actions, save: () => saveOnceCopied(deps.settled, () => entry.current) };
 }
 
 export type ProjectActions = ReturnType<typeof useProjectActions>;

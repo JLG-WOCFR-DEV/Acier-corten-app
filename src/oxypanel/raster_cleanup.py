@@ -5,6 +5,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from .geometry import polygons
+from .image_reading import validate as validate_reading
 from .model import InputError
 
 LIMITS = {"dust_area_mm2": 100, "smoothing_mm": 0.15, "simplify_mm": 0.15}
@@ -12,10 +13,11 @@ AREA_FRACTION = 0.001
 
 
 def validate(options):
-    if (not isinstance(options, dict) or set(options) - {"threshold", "invert", *LIMITS}
+    if (not isinstance(options, dict) or set(options) - {"threshold", "invert", "reading", *LIMITS}
             or type(options.get("threshold")) is not int or not 1 <= options["threshold"] <= 254
             or type(options.get("invert")) is not bool):
         raise InputError("Réglages image invalides", code="schema")
+    validate_reading(options.get("reading", "light"))
     for key, maximum in LIMITS.items():
         value = options.get(key, 0)
         if (isinstance(value, bool) or not isinstance(value, (int, float))
@@ -91,9 +93,9 @@ def clean(geometry, options, settings):
             result = changed
         stages.append({"operation": operation, "before": metrics(previous), "after": metrics(result),
                        "boundary_deviation_mm": (previous.boundary.hausdorff_distance(result.boundary)
-                                                 if not previous.is_empty else 0),
+                                                 if result is not previous else 0),
                        "difference_area_mm2": previous.symmetric_difference(result).area})
-    total_deviation = reference.boundary.hausdorff_distance(result.boundary) if not reference.is_empty else 0
+    total_deviation = reference.boundary.hausdorff_distance(result.boundary) if result is not reference else 0
     if total_deviation > settings.tolerance_mm + 1e-8:
         raise InputError("Le nettoyage dépasse la tolérance du dessin. Réduisez le réglage.",
                          code="raster_cleanup_deviation")

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {materialPresets,materialFamilies,familyPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures,presetForGrade,projectAppearance,presetCaption,materialPreset,zincDulling} from '../src/materialAppearance.ts';
+import {readdirSync,readFileSync} from 'node:fs';
+import {dataTexture,releasePixels} from '../src/view3d/procedural.ts';
 import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM} from '../src/view3d/presentation.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
@@ -13,8 +15,8 @@ test('appearance preferences never contain physical project settings',()=>{
  for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:4,preset:'corten',followProject:true,grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:3,preset:'corten',grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:2,preset:'corten',grain:'vertical',scene:'studio',exposure:'10y'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
  assert.equal(JSON.parse(serializeAppearance({...defaultAppearance,exposure:'3m'})).schema_version,3);
  assert.match(appearanceCaption({...defaultAppearance,preset:'inox-brushed'}),/grain vertical · chants coupe laser azote/);
- assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Corten · 3 mois d’exposition · chants coupe laser oxygène/);
- assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Corten · livraison, calamine/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Aspect indicatif · Corten · 3 mois d’exposition · chants coupe laser oxygène/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Aspect indicatif · Corten · livraison, calamine/);
  assert.match(appearanceCaption({...defaultAppearance,preset:'paint-anthracite'}),/chants revêtus/);
 });
 test('version 1 Corten finishes migrate to the nearest exposure stage',()=>{
@@ -42,10 +44,10 @@ test('every material offers its finishes and only the project grade proposes one
 });
 test('captions name the material and the finish; zinc exposes like Corten',()=>{
  assert.equal(presetCaption(materialPreset('anodised-bronze')),'Aluminium AG3 / AG4 · Anodisé bronze');
- assert.match(appearanceCaption({...defaultAppearance,preset:'paint-9010-fine'}),/^Thermolaquage · RAL 9010 blanc pur · fine texture · chants revêtus/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'inox-2b'}),/^Inox 304L \/ 316L · 2B laminé à froid · chants coupe laser azote/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'delivery'}),/^Acier galvanisé · neuf/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'3m'}),/^Acier galvanisé · 3 mois d’exposition/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'paint-9010-fine'}),/^Aspect indicatif · Thermolaquage · RAL 9010 blanc pur · fine texture · chants revêtus/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'inox-2b'}),/^Aspect indicatif · Inox 304L \/ 316L · 2B laminé à froid · chants coupe laser azote/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'delivery'}),/^Aspect indicatif · Acier galvanisé · neuf/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'3m'}),/^Aspect indicatif · Acier galvanisé · 3 mois d’exposition/);
  assert.equal(zincDulling('delivery'),0);
  const dulling=cortenExposures.map(s=>zincDulling(s.id));
  assert.deepEqual(dulling,[...dulling].sort((a,b)=>a-b));assert.equal(dulling.at(-1),1);
@@ -104,8 +106,8 @@ test('procedural maps are deterministic, periodic, and show directional brushing
 });
 test('presentation is separate from the physical panel and all resources are released',()=>{
  const scene=new THREE.Scene();
- for(const [garden,w,h] of [[false,200,300],[true,200,300],[true,600,900]]){
-  const presentation=createPresentation(scene,w,h,3,garden);
+ for(const [setting,w,h] of [['studio',200,300],['raking',200,300],['garden',200,300],['garden',600,900]]){
+  const presentation=createPresentation(scene,w,h,3,setting);
   assert.equal(presentation.group.userData.role,'presentation');assert.ok(scene.children.includes(presentation.group));
   let released=0,resources=0;presentation.group.traverse(mesh=>{if(mesh instanceof THREE.Mesh){resources+=2;mesh.geometry.addEventListener('dispose',()=>released++);mesh.material.addEventListener('dispose',()=>released++);}});
   presentation.dispose();assert.equal(released,resources);assert.equal(scene.children.length,0);
@@ -162,15 +164,21 @@ test('result walls receive cut coordinates so their striation maps resolve',()=>
  built.faces.dispose();built.walls.dispose();
 });
 
-test('the garden puts a 1.75 m figure and two posts beside a panel, none beside a small part',()=>{
- const scene=new THREE.Scene(),references=(w,h)=>{const p=createPresentation(scene,w,h,3,true),found=[];p.group.traverse(m=>{if(m.userData.role==='scale-reference')found.push(m)});return {p,found};};
- const small=references(80,80);assert.equal(small.found.length,0);assert.equal(scaleReferenceBounds(80,80,3),null);small.p.dispose();
- const {p,found}=references(600,900);assert.equal(found.length,2+6);
- p.group.updateMatrixWorld(true);const box=new THREE.Box3();found.forEach(m=>box.expandByObject(m));
- assert.ok(Math.abs(box.min.y-(-450-0.1))<1,'standing on the ground');
- assert.ok(Math.abs(box.max.y-(-450-0.1+HUMAN_HEIGHT_MM))<1,'1.75 m tall');
- const framed=scaleReferenceBounds(600,900,3);assert.ok(framed.min[0]<=box.min.x&&framed.max[1]>=box.max.y-1&&framed.min[2]<=box.min.z);
- p.dispose();
+test('the garden puts a 1.75 m person and two posts beside a panel, and a small part on a plinth',async t=>{
+ // No photographed place, person or concrete here: the plain ones take their place.
+ t.mock.method(console,'warn',()=>{});
+ const shown=async(w,h)=>{
+  const scene=new THREE.Scene(),p=createPresentation(scene,w,h,3,'garden');await new Promise(done=>setTimeout(done,20));p.group.updateMatrixWorld(true);
+  const box=role=>{const all=p.group.children.filter(m=>m.userData.role===role),b=new THREE.Box3();all.forEach(m=>b.expandByObject(m));return {count:all.length,...b};};
+  const found={post:box('support'),person:box('target'),plinth:box('plinth'),ground:box('ground')};p.dispose();assert.equal(scene.children.length,0);return found;
+ };
+ const small=await shown(80,80);assert.deepEqual([small.post.count,small.person.count,small.plinth.count],[0,0,1]);assert.equal(scaleReferenceBounds(80,80,3),null);
+ assert.ok(Math.abs(small.plinth.max.y-(-40-0.1))<.01,'the part stands on the plinth');
+ assert.ok(Math.abs(small.plinth.min.y-small.ground.max.y)<.01&&Math.abs(small.plinth.max.y-small.plinth.min.y-1000)<.01,'which stands 1 m above the ground');
+ const panel=await shown(600,900);assert.deepEqual([panel.post.count,panel.person.count,panel.plinth.count],[2,1,0]);
+ assert.ok(Math.abs(panel.person.min.y-(-450-0.1))<1,'standing on the ground');
+ assert.ok(Math.abs(panel.person.max.y-(-450-0.1+HUMAN_HEIGHT_MM))<1,'1.75 m tall');
+ const framed=scaleReferenceBounds(600,900,3);assert.ok(framed.min[0]<=panel.person.min.x&&framed.max[0]>=panel.post.max.x&&framed.max[1]>=panel.person.max.y-1&&framed.min[2]<=panel.person.min.z);
 });
 
 test('the camera frames the garden references with a margin, and the plate alone elsewhere',()=>{
@@ -235,11 +243,55 @@ test('presentation in light graphics mode keeps compact shadow maps',()=>{
  const sun=new THREE.DirectionalLight('#ffffff',2);
  sun.shadow.mapSize.set(512,512);
  scene.add(sun);
- const p=createPresentation(scene,600,900,3,false,undefined,undefined,'leger');
+ const p=createPresentation(scene,600,900,3,'studio',undefined,undefined,undefined,'leger');
  assert.equal(sun.shadow.mapSize.x,512);
  p.dispose();
- const pStd=createPresentation(scene,600,900,3,false,undefined,undefined,'standard');
+ const pStd=createPresentation(scene,600,900,3,'studio',undefined,undefined,undefined,'standard');
  assert.equal(sun.shadow.mapSize.x,2048);
  pStd.dispose();
  sun.dispose();
+});
+test('changing the tile rewrites the coordinates in the buffers already on the graphics card',()=>{
+ const geometry=new THREE.PlaneGeometry(100,100);physicalUVs(geometry,50);
+ const uv=geometry.getAttribute('uv'),tangent=geometry.getAttribute('tangent'),version=uv.version;
+ physicalUVs(geometry,25);
+ // A replaced attribute would keep its GPU buffer until the view closes.
+ assert.equal(geometry.getAttribute('uv'),uv);assert.equal(geometry.getAttribute('tangent'),tangent);assert.ok(uv.version>version);
+ assert.equal(Math.abs(uv.getX(1)-uv.getX(0)),4);geometry.dispose();
+});
+test('released pixels leave the page at once and the texture keeps its size',()=>{
+ const bytes=new Uint8Array(16*16*4),map=dataTexture(bytes,16);releasePixels(map);
+ assert.equal(map.image.data,null);assert.equal(map.image.width,16);assert.equal(bytes.byteLength,typeof ArrayBuffer.prototype.transfer==='function'?0:1024);
+ releasePixels(map);map.dispose();
+});
+test('every finish of a view shares one redraw callback, so none retains the previous one',()=>{
+ const source=readFileSync(new URL('../src/view3d/sceneController.ts',import.meta.url),'utf8');
+ assert.equal(source.match(/const redraw = /g).length,1);
+ assert.doesNotMatch(source,/\(\) => state\??\.render\??\.?\(\),/);
+});
+test('the grain keeps its size in millimetres whatever the format',()=>{
+ const uvAt=(w,h)=>{const g=physicalUVs(new THREE.PlaneGeometry(w,h),240),uv=g.getAttribute('uv'),span=[Math.abs(uv.getX(1)-uv.getX(0)),Math.abs(uv.getY(2)-uv.getY(0))];g.dispose();return span;};
+ for(const [w,h] of [[200,300],[900,1800],[1500,3000]]){const [u,v]=uvAt(w,h);assert.ok(Math.abs(u*240-w)<1e-3&&Math.abs(v*240-h)<1e-3);}
+});
+test('the visual arris is shading only: placed by the thickness, off without it, no vertex moved',()=>{
+ const set=createMetalMaterials(defaultAppearance,new THREE.Plane(),1,16);
+ assert.equal(set.arris.value,0,'views that give no thickness draw none');
+ set.arris.value=1.5;
+ const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <common>\n#include <normal_fragment_maps>'};
+ set.edge.onBeforeCompile(shader);
+ assert.equal(shader.uniforms.halfThickness,set.arris);
+ assert.equal(shader.vertexShader,'#include <begin_vertex>');
+ assert.match(shader.fragmentShader,/halfThickness \* 0\.3/);set.dispose();
+});
+test('the raking key lights the front face at a low angle and is undone with its set',()=>{
+ const scene=new THREE.Scene(),key=new THREE.DirectionalLight('#ffffff',2.2);scene.add(key);
+ const set=createPresentation(scene,600,900,3,'raking'),angle=Math.asin(key.userData.direction.z)*180/Math.PI;
+ assert.ok(angle>5&&angle<20,String(angle));assert.ok(key.intensity>2.2);
+ set.dispose();assert.equal(key.intensity,2.2);
+});
+test('the appearance and the sun stay in the 3D view: no service, project or export reads them',()=>{
+ const root=new URL('../src/',import.meta.url),readers=[];
+ for(const name of readdirSync(root,{recursive:true}).map(String).filter(name=>/\.tsx?$/.test(name)))
+  if(/from '[^']*(materialAppearance|view3d\/sun|\.\/sun)(\.ts)?'/.test(readFileSync(new URL(name,root),'utf8')))readers.push(name);
+ assert.deepEqual(readers.filter(name=>!name.startsWith('view3d/')).sort(),['Plate3D.tsx','WorkshopBending.tsx','metalRendering.ts']);
 });

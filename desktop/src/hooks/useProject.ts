@@ -47,6 +47,8 @@ export function useProject() {
     [commit],
   );
   const capture = useCallback(() => projectContext(current.current), []);
+  // The adopted snapshot before React renders it: a request chained after a mutation needs its journal context.
+  const latest = useCallback(() => current.current.data, []);
   const refreshMetadata = useCallback(
     (value: WorkerData, context: ProjectContext, preserveSelection = false) => {
       if (!mounted.current) return false;
@@ -65,5 +67,5 @@ export function useProject() {
     commit({ ...current.current, selection: current.current.selection + 1 });
     return projectContext(current.current);
   }, [commit]);
-  return { ...state, setConfig, setUnsaved, adopt, refreshMetadata, capture, matches, beginSelection };
+  return { ...state, setConfig, setUnsaved, adopt, refreshMetadata, capture, latest, matches, beginSelection };
 }

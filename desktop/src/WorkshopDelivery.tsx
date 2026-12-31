@@ -3,8 +3,10 @@ import type { Schema } from 'effect';
 import { ActionIcon } from './ActionIcon';
 import { copyText } from './services/browserFiles';
 import { saveDialog, type SaveOptions } from './services/desktopService';
+import SupplierResponse from './SupplierResponse';
 import type { Data } from './workbench/types';
 import './workshopDelivery.css';
+import { LiveNotice } from './LiveNotice';
 
 export default function WorkshopDelivery({
   data,
@@ -202,6 +204,45 @@ export default function WorkshopDelivery({
         flow.adopt,
       );
     });
+  const replies: Data[] = (data.supplier_responses?.entries ?? []).filter(
+    (r: Data) => r.transmission_id === delivery?.declaration?.id,
+  );
+  const recordReply = async (fields: Data) => {
+    let saved = false;
+    await action(async (flow) => {
+      const declaration = delivery?.declaration;
+      if (!declaration) return;
+      await mutation(
+        flow.base,
+        {
+          operation: 'record_supplier_response',
+          transmission_id: declaration.id,
+          expected_archive_sha256: declaration.archive_sha256,
+          ...fields,
+        },
+        flow.adopt,
+      );
+      saved = true;
+    });
+    return saved;
+  };
+  const applyRules = (responseId: string, confirmedBy: string) =>
+    action(async (flow) => {
+      const profile = await perform({ operation: 'load_workshop_profile', path: flow.base.path });
+      flow.verify();
+      if (!profile?.etag) throw Error('Profil atelier illisible. Actualisez le dossier.');
+      const result = await perform({
+        operation: 'apply_supplier_rules',
+        path: flow.base.path,
+        expected_context: flow.base.journal_context_sha256,
+        response_id: responseId,
+        expected_profile_sha256: profile.etag,
+        confirmed_by: confirmedBy,
+      });
+      if (!result?.project_snapshot) throw Error('Report non confirmé. Actualisez le dossier.');
+      flow.adopt(result.project_snapshot);
+      setNotice('Règles reportées au profil atelier. Relancez l’analyse.');
+    });
   return (
     <section className="workshop-delivery" aria-labelledby="delivery-title">
       <div className="delivery-heading">
@@ -230,7 +271,13 @@ export default function WorkshopDelivery({
             Copier le résumé
           </button>
           {delivery?.declaration ? (
-            <p>Transmission déclarée à {delivery.declaration.recipient}. Réception et accord atelier à confirmer.</p>
+            <>
+              <p>
+                Transmission déclarée à {delivery.declaration.recipient}.
+                {replies.length === 0 && ' Réception et accord atelier à confirmer.'}
+              </p>
+              <SupplierResponse replies={replies} locked={locked} record={recordReply} apply={applyRules} />
+            </>
           ) : job.state === 'published' ? (
             <form
               onSubmit={(e) => {
@@ -289,7 +336,7 @@ export default function WorkshopDelivery({
         </details>
       )}
       {issue && <p role="alert">{issue}</p>}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
     </section>
   );
 }

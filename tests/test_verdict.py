@@ -104,7 +104,7 @@ def test_a_confirmed_profile_drops_the_qualifier_on_the_cutting_line():
     rows = lines(analyze(PLATE, settings, rules)["verdict"])
     assert rows["cutting"]["source"] == "confirmed"
     assert rows["cutting"]["status_label"] == "Découpable"
-    assert "procédé laser_fibre" in rows["cutting"]["detail"]
+    assert "procédé laser fibre" in rows["cutting"]["detail"]
 
 
 def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
@@ -117,7 +117,7 @@ def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
     assert solid["status_label"] == "Découpable" + verdict.QUALIFIER
     assert solid["source_text"] == verdict.SOURCE_TEXTS["default"]
     assert "(profil atelier confirmé), ponts de plus de 100 mm ≥" in solid["detail"]
-    assert solid["detail"].endswith("mm (provisoire) ; procédé laser_fibre.")
+    assert solid["detail"].endswith("mm (provisoire) ; procédé laser fibre.")
     analysis = analyze(_two_slots(10), DEMO, rules)
     [finding] = [f for f in analysis["findings"] if f["code"] == "LONG_BRIDGE"]
     assert finding["evidence"]["rule_status"] == "provisional"

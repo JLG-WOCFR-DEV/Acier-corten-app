@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { validateCatalog, legacyEntries } from '../src/motifCatalog.ts';
+import { validateCatalog } from '../src/motifCatalog.ts';
 
 const root = new URL('../../src/oxypanel/data/motifs/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('catalog.json', root), 'utf8'));
@@ -19,14 +19,19 @@ test('frontend reads the packaged catalog and verifies sources and thumbnails', 
       assert.equal(createHash('sha256').update(bytes).digest('hex'), entry[hash]);
     }
   }
-  assert.deepEqual(
-    legacyEntries(value, 'preset').map((x) => x.id),
-    ['solid', 'rounds', 'botanical', 'island', 'bridge', 'slots', 'dense', 'triptych', 'raster'],
-  );
-  assert.deepEqual(
-    legacyEntries(value, 'trial').map((x) => x.id),
-    ['sparse', 'leaves', 'fronds', 'tight', 'close', 'island'],
-  );
+  const legacy = (kind) => value.entries.filter((x) => x.legacy?.kind === kind).map((x) => x.legacy.id);
+  assert.deepEqual(legacy('preset'), [
+    'solid',
+    'rounds',
+    'botanical',
+    'island',
+    'bridge',
+    'slots',
+    'dense',
+    'triptych',
+    'raster',
+  ]);
+  assert.deepEqual(legacy('trial'), ['sparse', 'leaves', 'fronds', 'tight', 'close', 'island']);
   // A decorative motif is never rejected; beyond 50 % open, the OPEN_AREA warning puts it under review.
   for (const x of value.entries.filter((x) => x.category === 'decorative')) {
     assert.notEqual(x.expectedGeometry, 'rejected', x.id);

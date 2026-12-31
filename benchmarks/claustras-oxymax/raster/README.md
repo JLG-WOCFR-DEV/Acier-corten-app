@@ -1,7 +1,7 @@
 # Images ChatGPT à mettre en conformité laser
 
 Déposez ici les PNG créés dans ChatGPT (un fichier par essai, nommé d'après le brief : `feuillage-1.png`, `bambou-2.png`…).
-Ces images ne sont pas versionnées par défaut ; ne commitez que celles que vous voulez garder comme référence.
+Les sous-dossiers d’essais restent locaux (`.gitignore` de ce dossier) : seuls les rapports, comparaisons et prompts cités ci-dessous sont versionnés, ajoutés avec `git add -f`. Les PNG d’origine ne le sont pas.
 
 ## Prompt à donner à ChatGPT
 
@@ -35,6 +35,18 @@ PYTHONPATH=src .venv/bin/python -m oxypanel.conformance image.png sortie.svg --w
 - `vectorization` indique le tracé employé. Si VTracer produit un dessin refusé, le banc reconstruit les contours des pixels noirs du masque et relit le SVG obtenu. Le rapport donne alors le motif du refus initial et l’écart entre le masque et ce tracé de secours, avant les corrections laser.
 
 Les seuils sont ceux du brief de l'application (pont 8 mm, ouverture 3 mm, bordure 20 mm), provisoires tant qu'Oxymax ne les a pas confirmés.
+
+## Recherche automatique de renforts · 16 décembre 2026
+
+L’application cherche des ponts, des congés et des épaississements locaux à partir du point le plus mobile. Elle crible les candidats avec CalculiX et vérifie la géométrie retenue sur des mailles de 3 et 2 mm. Sur le bambou, un seul pont vers le cadre fait passer la flèche de 0,404 à 0,173 mm, mieux que la nervure manuelle (0,279 mm). Sur 02-ramures, un pont placé à l’endroit du premier raccord manuel suffit à passer sous la limite comparative : 0,190 → 0,128 mm. Une seconde phase corrige ensuite les quatre avertissements de découpe du dessin : col étroit, érosion, densité de coupe et ajour. Le SVG final passe le contrôle sans constat, à 0,127 mm. En visant 0,0955 mm, la valeur de la variante manuelle, trois ponts et quatre corrections atteignent 0,101 mm, également sans constat. [Méthode, résultats et limites](recherche-renforts-2026-12-16/README.md) Sur les six dessins en échec du comparatif hybride, la recherche en fait accepter cinq, contre un pour ChatGPT Image et trois pour ComfyUI : elle ferme désormais les cols d’ouverture par un pont. Seul 03-bambou reste refusé, pour sa densité de coupe. Elle fonctionne aussi sur un panneau de 900 × 1 800 mm du catalogue, avec des mailles adaptées à la mémoire du calcul.
+
+## Réinsertion vectorielle des retouches IA · 15 décembre 2026
+
+Les retouches ChatGPT et ComfyUI du 25 novembre ont été rejouées sans nouvelle génération, en réinsérant les contours vectoriels d’origine hors du masque au lieu de recomposer les pixels. Après correction du contact au bord du masque des ramures, les 22 SVG sont lisibles. La médiane du changement hors masque par tour passe de 0,579 % à 0,033 % du panneau. Les reprises acceptées passent de 4 à 3 sur 12. Le banc contrôle aussi la dérive cumulée depuis l’original. [Méthode, résultats et limites](reinsertion-vectorielle-2026-12-15/bilan.md)
+
+## Gabarit et retouche ciblée du bambou · 2 décembre 2026
+
+Sur une paire de tirages avec le même prompt, le gabarit réduit de 60 % le métal manquant dans le cadre. Les deux variantes restent refusées. Les deux essais de retouche aggravent le manque de métal dans la réserve visée, y compris avec une consigne cotée. Le banc isole aussi l’effet du passage par le PNG de retouche à 533 px. [Méthode, résultats et fichiers](bambou-gabarit-2026-12-02/README.md)
 
 ## Essai sur cinq PNG ChatGPT du 25 novembre 2026
 

@@ -18,5 +18,11 @@ export async function exerciseWorkbenchLifecycle(){
  f.requests[2].resolve({path:'A',project:{settings:{thickness_mm:4}},runs:[]});await pause();check('edit during response remains in real hook',input().value==='7');check('edit remains unsaved',text('draft-state')==='non enregistrée');
  document.getElementById('toggle-session').click();await pause();resolveListeners();await pause();check('all resolved subscriptions removed on close',f.listeners.every(l=>l.stopped));
  document.getElementById('toggle-session').click();await pause();resolveListeners();await pause();
+ // A command disabled while it runs loses the focus: a refusal hands it back, unless the person moved on.
+ for(const moved of [false,true]){
+  button('Corriger').focus();button('Corriger').click();await pause();check(`command disabled while it runs${moved?' again':''}`,button('Corriger').disabled);
+  if(moved)input().focus();f.requests.at(-1).reject(Error('refus'));await pause();
+  check(moved?'focus moved meanwhile stays':'focus back on the command after a refusal',document.activeElement===(moved?input():button('Corriger')));
+ }
  return {passed:checks.length,checks,native:false,scope:'real useWorker/useProject in React StrictMode with deferred transport'};
 }

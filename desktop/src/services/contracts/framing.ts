@@ -1,5 +1,5 @@
 import { Schema } from 'effect';
-import { finite, natural, nonnegative, nullable, positive, record, sha256, panel } from './primitives.ts';
+import { finite, integer, natural, nonnegative, nullable, positive, record, sha256, panel } from './primitives.ts';
 import { MIN_PLACE_ZOOM } from '../../importFraming.ts';
 
 const fraction = nonnegative.check(Schema.isLessThanOrEqualTo(1));
@@ -24,6 +24,16 @@ export const FrameDimensions = Schema.Struct({
   panel_height_mm: positive,
   panels: panel,
   gap_mm: nonnegative,
+});
+const corner = Schema.Tuple([fraction, fraction]);
+/** Corners of the panel on the photograph: top left, top right, bottom right, bottom left (`straighten.py`). */
+export const StraightenCorners = Schema.Tuple([corner, corner, corner, corner]);
+export const Straightening = record({
+  schema_version: Schema.Literal(1),
+  photo_sha256: sha256,
+  corners: StraightenCorners,
+  size_px: Schema.Tuple([integer, integer]),
+  density: positive.check(Schema.isLessThanOrEqualTo(1)),
 });
 const fields = { schema_version: Schema.Literal(1), source_sha256: sha256, options: FramingOptions };
 export const ImportFraming = record(fields);

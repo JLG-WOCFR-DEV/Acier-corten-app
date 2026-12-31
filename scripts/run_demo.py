@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(out, mesh):
-    out = Path(out); out.mkdir(parents=True,exist_ok=True)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError("Le dossier de sortie doit être vide.")
     rows = []
@@ -49,6 +50,7 @@ def run(out, mesh):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--out",required=True); p.add_argument("--mesh",action="store_true")
+    p.add_argument("--out", required=True)
+    p.add_argument("--mesh", action="store_true")
     a = p.parse_args()
     raise SystemExit(run(a.out,a.mesh))

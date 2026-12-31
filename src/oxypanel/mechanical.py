@@ -1,5 +1,4 @@
 """Mechanical CLI workflow: immutable evidence, explicit states, no solver fallback."""
-from contextvars import ContextVar
 from dataclasses import replace
 from datetime import datetime, timezone
 import html
@@ -118,18 +117,7 @@ def make_mesh(case, source, out):
     raise MechanicalFailure(mesh_quality_failure(attempts))
 
 
-# Route phase events to the active worker without coupling command-line runs to IPC.
-
-phase_listener = ContextVar("phase_listener", default=None)
-
-
-def _phase(name, message):
-    listener = phase_listener.get()
-    if listener:
-        listener({"stage": "calculation", "phase": name, "message": message})
-
-
-def run_case(case_path, solver, out, *, override=None):
+def run_case(case_path, solver, out, *, override=None, progress=None):
     if solver not in IMAGES:
         raise InputError('Solveur inconnu')
     case, source = MechanicalCase.load(case_path)
@@ -152,12 +140,13 @@ def run_case(case_path, solver, out, *, override=None):
     if cached is not None:
         folder, files, mesh_path, prior, same = cached
         if same:
+            if progress:
+                progress({'stage':'reuse', 'message':'Vérification du calcul enregistré'})
             try:
                 copy_verified(folder, files, out, files)
             except (OSError, ValueError):
                 cached = None
             else:
-                _phase("reuse", "Réutilisation du calcul vérifié")
                 elapsed = time.perf_counter()-started
                 record = {**prior, "reused_utc":record["created_utc"], "reused_run_sha256":files["run.json"],
                           "reused_from":str(folder.relative_to(folder.parents[2])), "original_timings":prior.get("original_timings",prior["timings"]),
@@ -181,7 +170,8 @@ def run_case(case_path, solver, out, *, override=None):
         record['execution_status']='running'
         write_json(out/'run.json',record)
         mark = time.perf_counter()
-        _phase("mesh", "Maillage")
+        if progress:
+            progress({'stage':'mesh', 'message':'Maillage du panneau'})
         if cached:
             mesh_dir = out / mesh_path.parent
             names = [n for n in files if n.startswith("mesh-attempt-") or n == "mesh-attempts.json"]
@@ -211,7 +201,8 @@ def run_case(case_path, solver, out, *, override=None):
         record['theoretical_load']={'force_N':theoretical_force.tolist(),'moment_Nmm':theoretical_moment.tolist(),'origin_mm':[0,0,0],
                                     'pressure_convention':'traction uniforme sur le métal restant ; aucun coefficient automatique d’ajourage'}
         record['timings']['prepare_seconds']=time.perf_counter()-mark
-        _phase("solver", "Solveur")
+        if progress:
+            progress({'stage':'solver', 'message':'Exécution du solveur'})
         run=execute(out/'decks',solver,case.resources)
         record['solver_execution']=run
         record['execution_status']=run['execution_status']
@@ -221,8 +212,9 @@ def run_case(case_path, solver, out, *, override=None):
             if run.get('failure_diagnostic'):
                 record['failure_diagnostic']=prefixed(run['failure_diagnostic'], f'decks/{solver}')
         else:
+            if progress:
+                progress({'stage':'fields', 'message':'Extraction des champs de déplacement et de contrainte'})
             mark=time.perf_counter()
-            _phase("fields", "Champs")
             summary,fields=normalize(case,mesh,out/'decks',solver)
             write_json(out/'fields.json',fields)
             samples=sample_fields(mesh,fields,sample_positions(case,geometry,meshed))
@@ -253,7 +245,7 @@ def run_case(case_path, solver, out, *, override=None):
     return record
 
 
-def run_study(case_path, solver, out, *, emit=None):
+def run_study(case_path, solver, out, *, emit=None, progress=None):
     case,source=MechanicalCase.load(case_path)
     case.validate_solver(solver)
     geometry=read_geometry(case,source)
@@ -265,13 +257,17 @@ def run_study(case_path, solver, out, *, emit=None):
     previous=None
     try:
         for level in range(case.mesh.max_levels):
-            if emit:
-                emit({'stage':'study-level','level':level+1,'levels_authorized':case.mesh.max_levels,'message':f'niveau {level+1}'})
+            if progress or emit:
+                level_event = {'stage':'study-level','level':level+1,'levels_authorized':case.mesh.max_levels,'message':f'niveau {level+1}'}
+                if emit:
+                    emit(level_event)
+                if progress:
+                    progress(level_event)
             size=case.mesh.size_mm/2**level
             current=replace(case,mesh=replace(case.mesh,size_mm=size,local_size_mm=case.mesh.local_size_mm/2**level if case.mesh.local_size_mm else None))
             directory=f'level-{level+1}'
             write_json(out/'study.json',study)
-            run=run_case(case_path,solver,out/directory,override=current)
+            run=run_case(case_path,solver,out/directory,override=current, **({"progress": progress} if progress else {}))
             entry={k:run[k] for k in ('execution_status','numerical_status','input_sha256')}
             entry.update(directory=directory,mesh_size_mm=size)
             for key in ("reused_run_sha256", "reused_mesh_sha256"):

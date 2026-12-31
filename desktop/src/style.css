@@ -12,6 +12,21 @@
 body {
   margin: 0;
 }
+/* WebKitGTK paints the fading scrollbars of the page over an open dialog: a grey line crossed it. Only the
+   front dialog keeps its own. A transparent colour would leave their outline. Only WebKit knows hanging
+   punctuation: elsewhere the defect is absent, and removing classic scrollbars would shift the page. */
+@supports (hanging-punctuation: first) {
+  * {
+    scrollbar-width: var(--scrollbars-behind-dialog, auto);
+  }
+  :root:has(:is(dialog[open], [data-slot='dialog-content'], [data-slot='sheet-content'])),
+  dialog:has(dialog[open]) {
+    --scrollbars-behind-dialog: none;
+  }
+  :is(dialog[open]:not(:has(dialog[open])), [data-slot='dialog-content'], [data-slot='sheet-content']) {
+    --scrollbars-behind-dialog: auto;
+  }
+}
 /* One control scale for native buttons, fields and selects; heights live in tokens.css. The shadcn Button
    and Input keep their own variants, sized to the same values: h-control, h-control-sm, px-3, px-2, gap-1.5,
    rounded-lg, text-sm and text-xs. */
@@ -129,8 +144,8 @@ button.primary:hover:not(:disabled) {
   font-size: 1.692308rem;
   font-weight: 400;
   letter-spacing: -2px;
-  width: 44px;
-  height: 44px;
+  width: 3.3846rem;
+  height: 3.3846rem;
   background: var(--action);
   color: var(--on-action);
   border-radius: 2px;
@@ -148,6 +163,10 @@ button.primary:hover:not(:disabled) {
   font-size: 1.230769rem;
   font-weight: 570;
   flex: 1;
+}
+.project-title h1 {
+  margin: 0;
+  font: inherit;
 }
 .project-title small {
   font-size: 0.846154rem;
@@ -310,22 +329,12 @@ h2 {
   background: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 0.6px, transparent 0.6px);
   background-size: 14px 14px;
 }
-.canvas-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .eyebrow {
   font-size: 0.615385rem;
   letter-spacing: 1.5px;
   color: var(--text-secondary);
   display: block;
   margin-bottom: 10px;
-}
-.canvas-toolbar h2 {
-  font-size: 1.461538rem;
-  font-weight: 500;
 }
 .badge {
   display: inline-block;
@@ -400,7 +409,7 @@ h2 {
 .support-outline {
   stroke: var(--drawing-support);
 }
-.finding-spot {
+.overlay:not(.plan-layers) > .finding-spot {
   fill: var(--drawing-finding-fill);
   stroke: var(--drawing-finding);
 }
@@ -427,6 +436,7 @@ h2 {
   min-width: 150px;
 }
 .dimension {
+  white-space: nowrap;
   position: absolute;
   font-size: 0.692308rem;
   letter-spacing: 0.6px;
@@ -532,8 +542,9 @@ h2 {
   border-color: var(--border);
 }
 .finding > span {
-  font-size: 0.615385rem;
-  letter-spacing: 0.8px;
+  /* Was 0.615rem (8 px at the 13 px root): the finding title was too small to read (recette 2.4). */
+  font-size: 0.846154rem;
+  letter-spacing: 0.4px;
   color: var(--warning-text);
 }
 .finding p {
@@ -549,49 +560,25 @@ h2 {
   border-color: var(--border);
   background: var(--accent);
 }
-.verdict-lines {
-  list-style: none;
-  margin: 17px 0;
-  padding: 0;
+.verdict-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.verdict-lines > li {
-  border-bottom: 1px solid var(--border);
+.verdict-pills {
+  margin: 8px 0;
 }
-/* Columns: disclosure chevron (global summary::before), icon, criterion, count; status below. */
-.verdict-lines > li > details > summary {
-  display: grid;
-  grid-template-columns: auto 1.2em minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 2px 6px;
-  padding: 10px 0;
-  cursor: pointer;
+.verdict-pills button {
+  min-height: var(--control-height-sm);
+  padding: 2px 8px;
+  font-size: var(--control-font-sm);
 }
-.verdict-lines > li > details > summary::before {
-  grid-column: 1;
-  grid-row: 1;
-  margin-right: 0;
+.verdict-pills button {
+  border-radius: 1em;
 }
-.verdict-icon {
-  grid-column: 2;
-  grid-row: 1;
-}
-.verdict-lines > li > details > summary strong {
-  grid-column: 3;
-  grid-row: 1;
-  font-size: 0.846154rem;
-}
-.verdict-status {
-  grid-column: 3 / 5;
-  grid-row: 2;
-  font-size: 0.769231rem;
-  color: var(--text-secondary);
-}
-.verdict-count {
-  grid-column: 4;
-  grid-row: 1;
-  white-space: nowrap;
-  font-size: 0.692308rem;
-  color: var(--text-secondary);
+.verdict-pills button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--text-secondary);
 }
 .verdict-icon.warning {
   color: var(--warning-text);
@@ -599,10 +586,8 @@ h2 {
 .verdict-icon.danger {
   color: var(--danger-text);
 }
-.verdict-lines > li > details > p {
-  font-size: 0.769231rem;
-  line-height: 1.6;
-  margin: 0 0 8px 2.4em;
+.verdict-detail {
+  margin: 10px 0;
 }
 .quiet-state {
   padding: 35px 10px;
@@ -707,6 +692,9 @@ h2 {
 .capabilities p {
   font-size: 0.769231rem;
   color: var(--text-secondary);
+}
+.window-notices {
+  flex-shrink: 0;
 }
 .preview-banner {
   padding: 8px 28px;
@@ -914,7 +902,7 @@ dd {
 .variant-layout {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(18.5rem, 26rem) minmax(0, 1fr);
   gap: 22px;
   padding: 22px;
   background: var(--surface);
@@ -1035,7 +1023,14 @@ dd {
   transform-origin: center center;
   overflow: visible;
 }
-.correction-handles line,
+.correction-handles .bridge-footprint {
+  stroke: var(--drawing-support);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.correction-handles [data-snapped] {
+  fill: var(--drawing-support);
+}
 .correction-handles .zone {
   fill: none;
   stroke: var(--drawing-support);
@@ -1044,7 +1039,10 @@ dd {
 }
 .correction-handles text {
   fill: var(--drawing-foreground);
-  font-size: 0.615385rem;
+  stroke: var(--drawing-background);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
   pointer-events: none;
 }
 .correction-handle {
@@ -1070,16 +1068,6 @@ dd {
   .panel-resize {
     display: none;
   }
-}
-.palette-backdrop {
-  position: fixed;
-  inset: 0;
-  background: #2c282266;
-  z-index: 20;
-  display: grid;
-  align-items: start;
-  justify-content: center;
-  padding-top: 12vh;
 }
 .palette {
   width: min(560px, calc(100vw - 24px));
@@ -1244,86 +1232,7 @@ dd {
     flex-direction: column;
     gap: 18px;
   }
-  .trials ul {
-    grid-template-columns: 1fr;
-  }
 }
-.trials {
-  margin-top: 42px;
-}
-.trials h2,
-.trials h3 {
-  font-size: 1.692308rem;
-  font-weight: 500;
-  margin: 0 0 8px;
-  color: var(--text);
-}
-.trials h3 {
-  font-size: 1.230769rem;
-  margin-top: 8px;
-}
-.trials > p,
-.trials-dialog > p {
-  max-width: 680px;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--text-secondary);
-}
-.trials ul {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.trials li button,
-.palette .trials li button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  text-align: left;
-  padding: 14px;
-  gap: 6px;
-  grid-template-columns: none;
-}
-.trials strong {
-  font-weight: 600;
-}
-.trials span,
-.trials em {
-  font-size: 0.923077rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  font-style: normal;
-}
-.trials em {
-  color: var(--text);
-}
-.trials-dialog {
-  display: flex;
-  flex-direction: column;
-  max-height: min(80vh, 720px);
-  overflow: hidden;
-}
-.trials-dialog h2 {
-  margin: 4px 0 8px;
-  font-size: 1.384615rem;
-}
-.trials-dialog .trials {
-  margin-top: 12px;
-  min-height: 0;
-  overflow: auto;
-}
-.trials-dialog .trials ul {
-  grid-template-columns: 1fr;
-}
-.trials-dialog > button {
-  margin-top: 12px;
-  align-self: flex-start;
-}
-
 input,
 select,
 textarea {

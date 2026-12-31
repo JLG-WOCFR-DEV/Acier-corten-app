@@ -1,0 +1,198 @@
+{
+  "baseline": "contraintes-racine-col-r1.json",
+  "baseline_level": 4,
+  "variants": [
+    {
+      "segments_per_quarter": 24,
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 308.2426085909014
+        },
+        "unloaded": {
+          "peak_MPa": 9.314976049083181E-8
+        }
+      },
+      "panel_peaks": {
+        "loaded": {
+          "peak_MPa": 308.2426085909014,
+          "element": 24953,
+          "gauss_point": 4,
+          "element_center_mm": [
+            20.864986832390432,
+            201.00695042632958
+          ]
+        },
+        "unloaded": {
+          "peak_MPa": 9.314976049083181E-8,
+          "element": 24953,
+          "gauss_point": 4,
+          "element_center_mm": [
+            20.864986832390432,
+            201.00695042632958
+          ]
+        }
+      },
+      "triangles": 27614,
+      "minimum_angle_deg": 7.033829196821078,
+      "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+      "parent_mesh_sha256": "ea86ae2dcad720dda66ff7fa606bbe818f1acc9bbe648070d2f6aec2c33b9d09",
+      "mesh_sha256": "5909de35fc0c41cdd6e470077636f11b8fde81bda8156a43216dc880f025b8dd",
+      "artifacts_sha256": {
+        "flambement/panel.inp": "c7dc57a63b0cd5e632e3e6d03fd5a93fbd08e21435b0b8727e5638156f72cab7",
+        "decharge/panel.inp": "6504522f849451ac5bf4287bd38d8fc9dfeddb7232a4e39d811008739386b1dd",
+        "decharge/calculix/panel.dat": "28cee4c2d9d77e3f06f316da6d171b6b2dabdd86eb1207a64234b72c4a113da6",
+        "decharge/calculix/panel.frd": "4f2a937109120b5204c3333964addeb448f856e66ae54e48f667596b2a950ed5",
+        "decharge/calculix/run.json": "97efc33ff92ec5f08a6891b4f82f28585b271361650f38e17dde8da1fea785cd"
+      },
+      "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "phases": {
+        "loaded": {
+          "peak_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "peak_vector_mm": [
+            -0.09679562,
+            -6.897621,
+            -0.0007933964
+          ],
+          "peak_resultant_mm": 6.8983001878122145,
+          "peak_normal_mm": 0.004701306,
+          "peak_normal_position_mm": [
+            150.36475928006368,
+            400.0,
+            0.0
+          ],
+          "force_residual_N": [
+            2.3031099989770746E-7,
+            2.4558317335277025E-7,
+            1.6809318984601866E-9
+          ],
+          "force_balanced": true
+        },
+        "unloaded": {
+          "peak_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "peak_vector_mm": [
+            2.397685E-12,
+            -2.358772E-9,
+            -1.011985E-11
+          ],
+          "peak_resultant_mm": 2.358794927127278E-9,
+          "peak_normal_mm": -1.019935E-11,
+          "peak_normal_position_mm": [
+            237.763671875,
+            182.83203125,
+            0.0
+          ],
+          "force_residual_N": [
+            4.940659429999798E-13,
+            1.2525081176680082E-12,
+            -2.333500138656826E-13
+          ],
+          "force_balanced": true
+        }
+      }
+    },
+    {
+      "segments_per_quarter": 48,
+      "root_peaks": {
+        "loaded": {
+          "peak_MPa": 297.7214444734529
+        },
+        "unloaded": {
+          "peak_MPa": 8.976366286648666E-8
+        }
+      },
+      "panel_peaks": {
+        "loaded": {
+          "peak_MPa": 297.7214444734529,
+          "element": 24969,
+          "gauss_point": 4,
+          "element_center_mm": [
+            20.83272350855691,
+            201.01232205387896
+          ]
+        },
+        "unloaded": {
+          "peak_MPa": 8.976366286648666E-8,
+          "element": 24969,
+          "gauss_point": 4,
+          "element_center_mm": [
+            20.83272350855691,
+            201.01232205387896
+          ]
+        }
+      },
+      "triangles": 27614,
+      "minimum_angle_deg": 6.991996976433523,
+      "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+      "parent_mesh_sha256": "ea86ae2dcad720dda66ff7fa606bbe818f1acc9bbe648070d2f6aec2c33b9d09",
+      "mesh_sha256": "87725ac9ffd5865081ee35e55301dad47f6ca16a34c94e75c61ff47b4db95ee2",
+      "artifacts_sha256": {
+        "flambement/panel.inp": "3c770a06e542d8f87bbd142b670392d9c11a9d21402079c71d1510f580d8037b",
+        "decharge/panel.inp": "fe5534beee6dd751f244d6e27c5858c868e748a94aa9195fd223a270bce48867",
+        "decharge/calculix/panel.dat": "acf890551d3266fc7ab6a05aef2159a3408b67dd1c1f3bcc99736fc5a7cafd58",
+        "decharge/calculix/panel.frd": "6dff2962d7453ef39637f0acdb4786775cb09a94a3dc12987203b8b164029010",
+        "decharge/calculix/run.json": "3a289fdaed4dd419cb8d8e15d15f44daa73d75fb5abbb74a341a148f7de93e2d"
+      },
+      "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "phases": {
+        "loaded": {
+          "peak_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "peak_vector_mm": [
+            -0.09680138,
+            -6.897821,
+            -0.0007935458
+          ],
+          "peak_resultant_mm": 6.8985002489617875,
+          "peak_normal_mm": 0.004701305,
+          "peak_normal_position_mm": [
+            150.36475928006368,
+            400.0,
+            0.0
+          ],
+          "force_residual_N": [
+            1.2625899990955667E-7,
+            -1.113698324672896E-7,
+            8.077517006911704E-10
+          ],
+          "force_balanced": true
+        },
+        "unloaded": {
+          "peak_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "peak_vector_mm": [
+            2.393545E-12,
+            -2.354777E-9,
+            -1.032779E-11
+          ],
+          "peak_resultant_mm": 2.35480086462379E-9,
+          "peak_normal_mm": -1.038197E-11,
+          "peak_normal_position_mm": [
+            245.1171875,
+            188.203125,
+            0.0
+          ],
+          "force_residual_N": [
+            6.245152440000172E-13,
+            -9.413677058829593E-13,
+            -1.8966867799315757E-13
+          ],
+          "force_balanced": true
+        }
+      }
+    }
+  ]
+}

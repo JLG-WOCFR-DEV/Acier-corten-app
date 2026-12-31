@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  findingCodesText,
   findingMessage,
   findingSummary,
   journeyStatus,
@@ -8,7 +9,7 @@ import {
   operationLabel,
   projectNeedsVerification,
 } from '../src/journeyMessages.ts';
-import { operationIssue, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
+import { operationIssue, unchangedRefusal, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -37,7 +38,8 @@ test('a ready dossier never overrides stale data, a preview, missing panel check
     [{ unsaved: true }, 'Saisie à enregistrer'],
     [{ pendingPreview: true }, 'Aperçu non appliqué'],
     [{ packagePanelsReady: false }, 'Panneaux à vérifier'],
-    [{ packageQuantityReady: false }, 'Quantité à corriger'],
+    [{ packageQuantityReady: false }, 'Quantités à enregistrer'],
+    [{ packageQuantityReady: false, packageQuantityInvalid: true }, 'Quantité à corriger'],
     [{ error: true }, 'Action interrompue'],
   ])
     assert.equal(journeyStatus({ ...ready, ...patch }).text, text);
@@ -55,6 +57,8 @@ test('whole dossier readiness depends on all panels and the quantity, while obse
   const state = { canExport: true, title: 'Fichiers prêts', next: '', tone: 'neutral' };
   assert.equal(dossierReadiness(state, false, true, 0).canExport, false);
   assert.equal(dossierReadiness(state, true, false, 0).canExport, false);
+  assert.equal(dossierReadiness(state, true, false, 0).title, 'Quantités à enregistrer');
+  assert.equal(dossierReadiness(state, true, false, 0, true).title, 'Quantité à corriger');
   assert.match(dossierReadiness(state, true, true, 2).next, /2 observations/);
   const rejected = { ...state, canExport: false, title: 'Découpe à corriger' };
   assert.equal(dossierReadiness(rejected, true, true, 0), rejected);
@@ -66,6 +70,10 @@ test('new, prototype-named and known findings do not leak their code in the prim
     assert.doesNotMatch(Object.values(message).join(' '), new RegExp(code));
   }
   assert.equal(findingMessage('constructor').title, 'Observation à examiner');
+  // Metal that stops before the support is not a bending problem: neither message speaks of it.
+  assert.equal(findingMessage('EDGE_GAP').title, 'Métal absent au bord d’appui');
+  assert.equal(findingMessage('NO_LOAD_PATH').title, 'Panneau non porté');
+  assert.equal(findingMessage('CORNER_PLACEMENT').title, 'Tenue au vent incertaine');
 });
 test('every known service/business code gives an action without echoing raw diagnostic data', () => {
   for (const code of KNOWN_ISSUE_CODES) {
@@ -133,14 +141,58 @@ test('grouped gaps read as one zone with their range, single findings keep their
 });
 
 test('photo warnings distinguish a measured ligament from a nominal bridge threshold', () => {
-  const gap = findingSummary({code: 'CLOSE_CUTS', evidence: {
-    measured_gap_mm: 2.5, measured_metal_px: 1.25, source_mm_per_pixel: 2
-  }});
+  const gap = findingSummary({
+    code: 'CLOSE_CUTS',
+    evidence: {
+      measured_gap_mm: 2.5,
+      measured_metal_px: 1.25,
+      source_mm_per_pixel: 2,
+    },
+  });
   assert.match(gap, /2,5 mm/);
   assert.match(gap, /photo ou le DXF/);
-  const island = findingSummary({code: 'DISCONNECTED_METAL', evidence: {
-    bridge_threshold_px: 1.5, source_mm_per_pixel: 2
-  }});
+  const island = findingSummary({
+    code: 'DISCONNECTED_METAL',
+    evidence: {
+      bridge_threshold_px: 1.5,
+      source_mm_per_pixel: 2,
+    },
+  });
   assert.match(island, /seuil de pont représente 1,5 px/);
-  assert.match(findingSummary({code: 'CUT_DENSITY', evidence: {rule_status: 'provisional'}}), /repère provisoire/);
+  assert.match(findingSummary({ code: 'CUT_DENSITY', evidence: { rule_status: 'provisional' } }), /repère provisoire/);
+});
+
+test('finding codes of a search result read as French titles with their count, never as raw codes', () => {
+  assert.equal(findingCodesText([]), 'aucun');
+  const text = findingCodesText(['CUTOUT_NECK', 'CUTOUT_NECK', 'SMALL_CUTOUT']);
+  assert.equal(text, `${findingMessage('CUTOUT_NECK').title} × 2 · ${findingMessage('SMALL_CUTOUT').title}`);
+  assert.doesNotMatch(text, /[A-Z]{3,}_/);
+});
+
+test('a refusal that wrote nothing is not called an interrupted action in the status bar', () => {
+  const searchRefused = JSON.stringify({
+    code: null,
+    kind: 'worker_error',
+    message: 'Aucun renfort candidat ne réduit la flèche d’au moins 2 %.',
+    operation: 'search_reinforcements',
+  });
+  const repairRefused = JSON.stringify({
+    code: 'finding_repair',
+    kind: 'worker_error',
+    message: 'Aucune correction automatique ne convient pour ce constat (5 essayées).',
+    operation: 'repair_finding',
+  });
+  const conflict = JSON.stringify({
+    code: 'review_journal_conflict',
+    kind: 'worker_error',
+    message: 'Le projet a changé. Rouvrez-le avant de modifier ses données.',
+    operation: 'analyze',
+  });
+  assert.equal(unchangedRefusal(searchRefused), 'Aucune proposition');
+  assert.equal(unchangedRefusal(repairRefused), 'Aucune correction automatique');
+  assert.equal(unchangedRefusal(conflict), null);
+  assert.equal(unchangedRefusal(''), null);
+  const status = journeyStatus({ ...ready, error: true, refusal: unchangedRefusal(searchRefused) });
+  assert.deepEqual(status, { text: 'Aucune proposition · dessin inchangé', tone: 'warning' });
+  assert.equal(journeyStatus({ ...ready, error: true, refusal: null }).text, 'Action interrompue');
 });

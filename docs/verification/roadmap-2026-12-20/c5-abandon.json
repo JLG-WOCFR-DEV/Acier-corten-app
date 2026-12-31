@@ -1,0 +1,103 @@
+{
+  "panneau": "bambou",
+  "code_precedent_c4": {
+    "abandon_criblage": {
+      "duree_s": 96.2,
+      "arret_s": 17.44,
+      "apercus": [],
+      "reponse": "cancelled",
+      "propositions": 0,
+      "calculs": [
+        "reinforcement-search-df1b0f"
+      ],
+      "taille_mo": 1.1
+    },
+    "conteneurs_restants": 0
+  },
+  "c5": {
+    "abandon_criblage": {
+      "duree_s": 77.1,
+      "arret_s": 0.58,
+      "apercus": [],
+      "reponse": "cancelled",
+      "propositions": 0,
+      "calculs": [
+        "reinforcement-search-resume"
+      ],
+      "taille_mo": 4.18
+    },
+    "conteneurs_restants": 0,
+    "reouverture": {
+      "evenement": "result",
+      "duree_s": 0.8,
+      "arret_s": null,
+      "apercus": [],
+      "propositions": 0,
+      "calculs": [
+        "reinforcement-search-resume"
+      ],
+      "taille_mo": 4.18
+    },
+    "abandon_verification": {
+      "duree_s": 63.5,
+      "arret_s": 0.66,
+      "apercus": [
+        {
+          "s": 47.9,
+          "mm": 0.172884
+        }
+      ],
+      "reponse": "cancelled",
+      "propositions": 0,
+      "calculs": [
+        "reinforcement-search-resume"
+      ],
+      "taille_mo": 6.53
+    },
+    "projet_inchange": true,
+    "relance": {
+      "duree_s": 69.2,
+      "arret_s": null,
+      "apercus": [
+        {
+          "s": 7.5,
+          "mm": 0.172884
+        }
+      ],
+      "calculs_repris": 7,
+      "propositions": 1,
+      "calculs": [
+        "reinforcement-search-1a97dd"
+      ],
+      "taille_mo": 2.96
+    },
+    "temoin": {
+      "duree_s": 157.9,
+      "arret_s": null,
+      "apercus": [
+        {
+          "s": 103.7,
+          "mm": 0.172884
+        }
+      ],
+      "calculs_repris": 0,
+      "propositions": 1,
+      "calculs": [
+        "reinforcement-search-d9431c"
+      ],
+      "taille_mo": 2.96
+    },
+    "identiques": {
+      "etapes": true,
+      "classement": true,
+      "contour": true,
+      "fleches": true
+    }
+  },
+  "arrets_repetes": {
+    "arrets": 40,
+    "avec_solveur_en_cours": 38,
+    "pire_delai_s": 0.53,
+    "conteneurs_restants": 0
+  }
+}

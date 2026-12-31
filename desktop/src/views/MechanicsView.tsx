@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useRef, useState, type ComponentProps } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import { runIssue } from '../actionableError';
@@ -14,8 +14,12 @@ import {
 } from '../configurationForm';
 import IssueNotice from '../IssueNotice';
 import Field from '../workbench/Field';
+const LoadCaseCards = lazy(() => import('../LoadCaseCards'));
+const WeightCard = lazy(() => import('../WeightCard'));
+type CaseProps = ComponentProps<typeof LoadCaseCards>;
 type MechanicsParametersProps = {
   mechanics: Data;
+  onWeightPreview?: () => void;
   mechanical: (key: string, value: any) => void;
   nested: (section: string, key: string, value: any) => void;
   panel: number;
@@ -29,12 +33,15 @@ type MechanicsParametersProps = {
   busy: boolean;
   usable: boolean;
   capabilities: MachineDiagnostic | null;
-  onStability?: () => void;
   calculate: (reuse?: boolean) => Promise<void>;
+  weight: ComponentProps<typeof WeightCard> | null;
+  caseCards: Pick<CaseProps, 'site' | 'metrics' | 'runs' | 'onShowRun'>;
+  onSite?: () => void;
 };
 export function MechanicsParameters({
   mechanics,
   mechanical,
+  onWeightPreview,
   nested,
   panel,
   calculSummary,
@@ -47,64 +54,64 @@ export function MechanicsParameters({
   busy,
   usable,
   capabilities,
-  onStability,
   calculate,
+  weight,
+  caseCards,
+  onSite,
 }: MechanicsParametersProps) {
+  const firstPose = useRef<HTMLButtonElement>(null);
   const [reuse, setReuse] = useState(true);
   const preparation = meshPreparation(mechanics.mesh as Data & { size_mm: number });
-  const gravity = mechanics.loads.gravity_m_s2;
-  const upright =
-    mechanics.support === 'clamped_bottom' &&
-    mechanics.loads.pressure_MPa === 0 &&
-    gravity[0] === 0 &&
-    gravity[1] === -9.80665 &&
-    gravity[2] === 0;
-  const source = chosen?.study ? chosen.data?.runs?.at(-1) : chosen?.data;
-  const eligible =
-    usable &&
-    chosen?.current &&
-    source?.execution_status === 'completed' &&
-    source?.numerical_status === 'satisfactory';
   return (
     <>
       <section className="form-group" data-form-group="appuis" aria-labelledby="group-appuis">
         <h2 id="group-appuis">{CONFIGURATION_GROUPS[2]}</h2>
+        {native && (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={
+                onWeightPreview ??
+                (() => {
+                  setSolver('calculix');
+                  firstPose.current?.focus();
+                })
+              }
+            >
+              Aperçu rapide poids propre
+            </button>
+            <p className="helper">
+              {onWeightPreview
+                ? 'Explorez la base précalculée du catalogue. Pour vérifier le projet par éléments finis, utilisez les poses ci-dessous.'
+                : 'Pour ce panneau, le raccourci sélectionne CalculiX. Choisissez une pose ci-dessous, enregistrez puis lancez le calcul par éléments finis.'}
+            </p>
+          </>
+        )}
         <p>
-          Ces poses remplacent la pression, la gravité et les cycles saisis par un chargement statique sous le seul
+          Choisir un cas remplace la pression, la gravité et les cycles saisis par un chargement statique sous le seul
           poids propre.
         </p>
-        <button
-          id="weight-preset-flat"
-          type="button"
-          onClick={() => {
-            mechanical('support', 'simply_supported_perimeter');
-            mechanical('loads', {
-              pressure_MPa: 0,
-              gravity_m_s2: [0, 0, -9.80665],
-              application: 'single_static',
-              cycles: null,
-            });
-          }}
-        >
-          Poids propre · plaque couchée sur son pourtour
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            mechanical('support', 'clamped_bottom');
-            mechanical('loads', {
-              pressure_MPa: 0,
-              gravity_m_s2: [0, -9.80665, 0],
-              application: 'single_static',
-              cycles: null,
-            });
-          }}
-        >
-          Poids propre · plaque dressée sur son bord inférieur
-        </button>
+        <Suspense fallback={<p role="status">Ouverture des situations de pose…</p>}>
+          <LoadCaseCards
+            first={firstPose}
+            mechanics={mechanics as CaseProps['mechanics']}
+            {...caseCards}
+            onSite={onSite}
+            onChoose={(support, loads) => {
+              mechanical('support', support);
+              mechanical('loads', loads);
+            }}
+          />
+        </Suspense>
         {mechanics.loads.pressure_MPa === 0 &&
           mechanics.loads.gravity_m_s2[1] !== 0 &&
-          mechanics.loads.gravity_m_s2[2] === 0 && <p>Calcul linéaire en plan. Stabilité au flambement non évaluée.</p>}
+          mechanics.loads.gravity_m_s2[2] === 0 && (
+            <p>
+              Le calcul statique donne les déplacements dans le plan. Le flambement nécessite une étude de stabilité
+              distincte.
+            </p>
+          )}
         <label className="field">
           <span>Maintien du panneau</span>
           <select value={mechanics.support} onChange={(e) => mechanical('support', e.target.value)}>
@@ -176,6 +183,7 @@ export function MechanicsParameters({
             élastique ; aucune durée de vie n’est déduite du nombre de cycles seul.
           </p>
         </details>
+        <Suspense fallback={null}>{weight && <WeightCard {...weight} />}</Suspense>
       </section>
       <section className="form-group" data-form-group="matiere" aria-labelledby="group-matiere">
         <h2 id="group-matiere">{CONFIGURATION_GROUPS[1]}</h2>
@@ -366,24 +374,6 @@ export function MechanicsParameters({
         >
           Lancer sur le panneau {panel} →
         </button>
-        {native && upright && (
-          <>
-            <button
-              className="full"
-              disabled={busy || !eligible || !onStability || capabilities?.solvers?.calculix?.available === false}
-              onClick={onStability}
-            >
-              Étude de stabilité · modes de flambement
-            </button>
-            <p className="helper">
-              {!eligible
-                ? 'Sélectionnez un calcul linéaire équilibré de ce panneau dans Résultats, ou lancez le calcul courant.'
-                : capabilities?.solvers?.calculix?.available === false
-                  ? 'Le solveur CalculiX est indisponible sur cette machine.'
-                  : 'CalculiX évalue les modes propres sur le maillage du calcul sélectionné.'}
-            </p>
-          </>
-        )}
         {!usable && <p className="helper">Enregistrez puis analysez la configuration courante avant le calcul.</p>}
       </section>
     </>

@@ -1,0 +1,22 @@
+.stability-dialog {
+  width: min(48rem, 90vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.25rem;
+}
+.stability-dialog fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.stability-surface {
+  position: relative;
+  height: min(48vh, 480px);
+}
+.stability-surface canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

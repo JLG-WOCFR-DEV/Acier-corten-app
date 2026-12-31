@@ -1,7 +1,6 @@
-import type { StabilityResult } from '../services/contracts/responses';
 import IssueNotice from '../IssueNotice';
 import { operationIssue } from '../actionableError';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import type { ViewData } from '../plateGeometry';
@@ -9,23 +8,27 @@ import type { Motif } from '../motifCatalog';
 import { Suspense } from 'react';
 import { historyReason } from '../cancellationDisplay';
 import CorrectionOverlay from '../CorrectionOverlay';
-import DrawingCanvas from '../DrawingCanvas';
+import DrawingCanvas, { type PlanView } from '../DrawingCanvas';
+import { DEFAULT_LAYERS, LAYERS_KEY, drawableZones, readLayers, type PlanLayers } from '../planLayers';
+import type { ReadonlyZone } from '../protectedZones';
 import type { DrawingActions } from '../DrawingToolbar';
-import type { FindingSelection } from '../shell/workbenchModel';
+import type { LocateRequest } from '../shell/workbenchModel';
 import { motifImage } from '../motifLibrary';
 import { resultContext } from '../sessionState';
 import ResultDrawing from '../ResultDrawing';
 import View3DBoundary from '../View3DBoundary';
 import { number, runStatus, svgImage } from '../workbench/display';
 import { flatnessRows } from '../flatnessDisplay';
-import { occlusionText } from '../occlusionDisplay';
+import { occlusionText, heightBandRows } from '../occlusionDisplay';
 import '../flatnessDisplay.css';
 import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useKeptScroll, type WorkspaceMemory } from '../workspaceMemory';
+import { situatedProject } from '../situatedProject';
 import { preferencesStorage } from '../services/preferencesStore';
-const ModalPlate3D = lazy(() => import('../view3d/ModalPlate3D'));
 const Plate3D = lazy(() => import('../Plate3D'));
+const PrivacySightlinePanel = lazy(() => import('../PrivacySightlinePanel'));
 const PlatesPreview3D = lazy(() => import('../PlatesPreview3D'));
 const ViewSheet = lazy(() => import('../ViewSheet'));
 const OVERVIEW_KEY = 'oxypanel.platesOverview';
@@ -36,17 +39,20 @@ function readOverview() {
     return true;
   }
 }
+function storedLayers() {
+  try {
+    return readLayers(preferencesStorage.getItem(LAYERS_KEY));
+  } catch {
+    return DEFAULT_LAYERS;
+  }
+}
 type WorkbenchPreviewProps = {
-  paneControls?: ReactNode;
-  stability?: StabilityResult;
+  memory?: WorkspaceMemory;
   mode: string;
-  proposal: Data | null | undefined;
-  showProposal: boolean;
   data: Data;
   unsaved: boolean;
   settings: Data;
   panel: number;
-  setPanel: Setter<number>;
   setFinding: Setter<Data | null>;
   view: string;
   setView: Setter<string>;
@@ -62,14 +68,16 @@ type WorkbenchPreviewProps = {
   selected: Data | null | undefined;
   catalogueSource: Motif | undefined;
   showDifferences: boolean;
+  setShowDifferences: Setter<boolean>;
   differences: Data | null | undefined;
   finding: Data | null | undefined;
-  findingSelection: FindingSelection | null;
+  locateRequest: LocateRequest | null;
   correctionsOpen: boolean;
   drawingActions?: DrawingActions;
   onLeaveCorrection: () => void;
   correction: string;
   points: CorrectionPoints;
+  protectedZones?: readonly ReadonlyZone[];
   native: boolean;
   busy: boolean;
   setLivePreview: Setter<Data | null>;
@@ -80,17 +88,19 @@ type WorkbenchPreviewProps = {
   platesConfig: PlatesConfig | null;
   platesMotif: PlatesMotif;
 };
+/** Under its plan when the window is narrow or the text large, the 3D view the user asked for would open off screen. */
+function detailedViewTop(area: HTMLElement) {
+  const [plan, detail] = [...area.querySelectorAll('.is-detailed > div')].map((node) => node.getBoundingClientRect());
+  return detail && detail.top >= plan.bottom ? area.scrollTop + detail.top - area.getBoundingClientRect().top : 0;
+}
+
 export function WorkbenchPreview({
-  paneControls,
-  stability,
+  memory,
   mode,
-  proposal,
-  showProposal,
   data,
   unsaved,
   settings,
   panel,
-  setPanel,
   setFinding,
   view,
   setView,
@@ -106,14 +116,16 @@ export function WorkbenchPreview({
   selected,
   catalogueSource,
   showDifferences,
+  setShowDifferences,
   differences,
   finding,
-  findingSelection,
+  locateRequest,
   correctionsOpen,
   drawingActions,
   onLeaveCorrection,
   correction,
   points,
+  protectedZones,
   native,
   busy,
   setLivePreview,
@@ -125,8 +137,23 @@ export function WorkbenchPreview({
   platesMotif,
 }: WorkbenchPreviewProps) {
   const [overview, setOverview] = useState(readOverview);
+  const area = useRef<HTMLElement>(null);
+  useKeptScroll(
+    area,
+    JSON.stringify(['drawing', data.path, mode, view, panel]),
+    memory?.scrolls,
+    true,
+    detailedViewTop,
+  );
   const flatness = flatnessRows(selected?.metrics);
   const occlusion = occlusionText(selected?.metrics);
+  const occlusionBands = heightBandRows(selected?.metrics);
+  const [privacyKept] = useState(() => {
+    const kept = memory?.privacy.get(data.path) ?? { open: false };
+    memory?.privacy.set(data.path, kept);
+    return kept;
+  });
+  const [privacyOpen, setPrivacyOpen] = useState(privacyKept.open);
   const showOverview = (visible: boolean) => {
     setOverview(visible);
     try {
@@ -135,6 +162,61 @@ export function WorkbenchPreview({
       // The choice still applies to this session.
     }
   };
+  const [layers, setLayers] = useState(storedLayers);
+  const showLayer = (key: keyof PlanLayers, shown: boolean) => {
+    const next = { ...layers, [key]: shown };
+    setLayers(next);
+    try {
+      preferencesStorage.setItem(LAYERS_KEY, JSON.stringify(next));
+    } catch {
+      // The choice still applies to this session.
+    }
+  };
+  const reserves: Data | undefined = data.solid_reserves;
+  const located = (selected?.findings ?? []).some((row: Data) => row.position_mm);
+  const layer = (id: keyof PlanLayers, label: string, reason = '') => ({
+    id,
+    label,
+    reason,
+    checked: layers[id],
+    toggle: (shown: boolean) => showLayer(id, shown),
+  });
+  const analysed = selected ? '' : 'après l’analyse';
+  const plan: PlanView | undefined =
+    mode === 'geometry'
+      ? {
+          layers,
+          onHideLoupe: () => showLayer('loupe', false),
+          content: {
+            metalSvg: selected?.preview_svg,
+            reserves: reserves ? { border_mm: reserves.border_mm, zones: reserves.zones } : null,
+            protections: protectedZones,
+            change: showDifferences ? differences : null,
+            findings: selected?.findings,
+          },
+          choices: [
+            layer('mono', 'Noir et blanc'),
+            layer('cuts', 'Traits de coupe', analysed),
+            layer(
+              'reserves',
+              'Réserves pleines',
+              reserves && (reserves.border_mm > 0 || drawableZones(reserves.zones).length > 0)
+                ? ''
+                : 'aucune dans le brief',
+            ),
+            layer('protections', 'Zones protégées', drawableZones(protectedZones).length ? '' : 'aucune tracée'),
+            {
+              id: 'changes',
+              label: 'Ajouts et retraits',
+              reason: differences ? '' : 'aucune correction en cours',
+              checked: showDifferences,
+              toggle: setShowDifferences,
+            },
+            layer('risk', 'Risque local', analysed || (located ? '' : 'aucun constat localisé')),
+            layer('loupe', 'Loupe du constat choisi', analysed),
+          ],
+        }
+      : undefined;
   const drawing2D = (
     <DrawingCanvas
       key={JSON.stringify([
@@ -147,29 +229,41 @@ export function WorkbenchPreview({
       width={drawn.panel_width_mm}
       height={drawn.panel_height_mm}
       panel={panel}
-      findings={selected?.findings ?? []}
+      findings={finding?.code === 'LASER_ZONE' ? [...(selected?.findings ?? []), finding] : (selected?.findings ?? [])}
       onFinding={setFinding}
       selectedFinding={finding}
-      locateRequest={findingSelection}
+      locateRequest={locateRequest}
       actions={drawingActions}
-      correctionsActive={correctionsOpen}
+      plan={plan}
+      drawings={memory?.drawings}
+      place={JSON.stringify([data.path, panel, drawn.panel_width_mm, drawn.panel_height_mm])}
+      correctionsActive={correctionsOpen && correction !== 'retrace'}
       onLeaveCorrection={onLeaveCorrection}
       correctionOverlay={(viewport) =>
         mode === 'geometry' &&
         correctionsOpen &&
-        !['simplify_contours', 'bridge_group'].includes(correction) &&
+        ![
+          'simplify_contours',
+          'bridge_group',
+          'reinforce_junction',
+          'ai_retouch',
+          'reinforcement_search',
+          'composition_variants',
+          'retrace',
+        ].includes(correction) &&
         selected ? (
           <CorrectionOverlay
+            baseSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
             viewport={viewport}
             width={drawn.panel_width_mm}
             height={drawn.panel_height_mm}
             panel={panel}
             path={data.path}
             revision={data.project.active_revision ?? ''}
-            outlineSvg={data.panels.find((p: Data) => p.index === panel)?.preview_svg}
             previewIdentity={JSON.stringify([data.project.source, data.project.settings, data.settings_base_sha256])}
             correction={correction}
             points={points}
+            protectedZones={protectedZones}
             bridgeWidth={points.width}
             radius={points.radius}
             amount={points.amount}
@@ -185,6 +279,7 @@ export function WorkbenchPreview({
                 panel,
                 correction,
                 parameters,
+                ...(protectedZones?.length ? { preserved_zones: protectedZones } : {}),
               }).then((value) => {
                 if (value) {
                   setProposal(value);
@@ -199,7 +294,10 @@ export function WorkbenchPreview({
     >
       {selected ? (
         <div className="metal-preview">
-          <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
+          <img
+            src={svgImage(selected.preview_svg, plan && layers.mono ? '#000000' : undefined)}
+            alt={`Métal conservé du panneau ${panel}`}
+          />
         </div>
       ) : catalogueSource ? (
         <div className="metal-preview">
@@ -211,23 +309,6 @@ export function WorkbenchPreview({
           Analyser le motif
           <br />
           pour afficher le métal
-        </div>
-      )}
-      {showDifferences && differences && (
-        <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
-          {[
-            ['added_svg', 'added'],
-            ['removed_svg', 'removed'],
-          ].map(
-            ([key, kind]) =>
-              differences[key] && (
-                <div
-                  key={key}
-                  className={'correction-delta ' + kind}
-                  style={{ '--delta-mask': `url("${svgImage(differences[key])}")` } as CSSProperties}
-                />
-              ),
-          )}
         </div>
       )}
       {mode === 'mechanics' && (
@@ -245,7 +326,7 @@ export function WorkbenchPreview({
           />
         </svg>
       )}
-      {finding?.position_mm && (
+      {!plan && finding?.position_mm && (
         <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
           <circle
             cx={finding.position_mm[0]}
@@ -260,73 +341,7 @@ export function WorkbenchPreview({
     </DrawingCanvas>
   );
   return (
-    <section className="canvas-area">
-      <div className="canvas-toolbar">
-        <div>
-          <span className="eyebrow">
-            {mode === 'results'
-              ? 'EXAMEN DES RÉSULTATS'
-              : mode === 'geometry' && proposal && showProposal
-                ? 'PROPOSITION NON APPLIQUÉE'
-                : 'APERÇU DU MÉTAL'}
-          </span>
-          <h2>{data.project.name}</h2>
-        </div>
-        <span className={'badge ' + (data.project.dirty || unsaved ? 'warning' : 'neutral')}>
-          {unsaved ? 'Réglages non enregistrés' : data.project.dirty ? 'Analyse à refaire' : 'Révision conservée'}
-        </span>
-      </div>
-      <div className="scene-tools">
-        {paneControls}
-        <div className="panel-tabs" role="group" aria-label="Panneau affiché">
-          {Array.from({ length: settings.panels }, (_, i) => (
-            <button
-              className={panel === i + 1 ? 'selected' : ''}
-              aria-pressed={panel === i + 1}
-              key={i}
-              onClick={() => {
-                setPanel(i + 1);
-                setFinding(null);
-              }}
-            >
-              Panneau {String(i + 1).padStart(2, '0')}
-            </button>
-          ))}
-        </div>
-        <div className="view-switch" role="group" aria-label="Type de vue">
-          <button
-            aria-pressed={view === '2d'}
-            className={view === '2d' ? 'selected' : ''}
-            onClick={() => setView('2d')}
-          >
-            Dessin 2D
-          </button>
-          <button
-            aria-pressed={view === '3d'}
-            className={view === '3d' ? 'selected' : ''}
-            onClick={() => setView('3d')}
-          >
-            3D · masse & contraintes
-          </button>
-          <button
-            aria-pressed={view === 'sheet'}
-            className={view === 'sheet' ? 'selected' : ''}
-            onClick={() => setView('sheet')}
-          >
-            Planche cotée
-          </button>
-          {mode === 'results' && stability && (
-            <button
-              aria-pressed={view === 'modal'}
-              className={view === 'modal' ? 'selected' : ''}
-              onClick={() => setView('modal')}
-            >
-              Modes de flambement
-            </button>
-          )}
-        </div>
-      </div>
-
+    <section className="canvas-area" ref={area} aria-label="Tôle">
       {mode === 'results' && latest && (
         <p
           className={'result-context ' + (summary.current ? '' : 'is-old')}
@@ -351,19 +366,19 @@ export function WorkbenchPreview({
         </details>
       )}
       {unfinished ? (
-        <div className="quiet-state" role="status" data-cancellation="f08">
-          <div>
-            Ce calcul n’a pas de résultat complet. Choisissez un calcul terminé dans l’historique.
-            <details>
-              <summary>Détails</summary>
-              <p>{historyReason(latest) || runStatus(latest!)}</p>
-            </details>
+        <>
+          <div className="quiet-state" role="status" data-cancellation="f08">
+            <div>
+              Ce calcul n’a pas de résultat complet : aucune déformée à montrer, seulement le modèle ci-dessous.
+              Choisissez un calcul terminé dans l’historique.
+              <details>
+                <summary>Détails</summary>
+                <p>{historyReason(latest) || runStatus(latest!)}</p>
+              </details>
+            </div>
           </div>
-        </div>
-      ) : view === 'modal' && stability && mode === 'results' ? (
-        <Suspense fallback={<p role="status">Chargement des modes…</p>}>
-          <ModalPlate3D key={stability.run_id} result={stability} />
-        </Suspense>
+          <div className="unfinished-model">{drawing2D}</div>
+        </>
       ) : view === '2d' && mode === 'results' && latest ? (
         visibleScene ? (
           <ResultDrawing data={visibleScene.data} />
@@ -409,6 +424,12 @@ export function WorkbenchPreview({
               <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
                 <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
                   <Plate3D
+                    situated={situatedProject({
+                      path: data.path,
+                      project: data.project,
+                      report: data.report,
+                      privacy_measurement: data.privacy_measurement,
+                    })}
                     initialView={mode === 'results' ? undefined : 'front'}
                     bendingProject={{ snapshot: data, native, busy, unsaved, perform }}
                     key={sceneKey}
@@ -435,9 +456,8 @@ export function WorkbenchPreview({
         </div>
       ) : (
         <>
-          <div className={'drawing-and-overview' + (overview && platesConfig ? ' has-overview' : '')}>
-            <div className="drawing-column" aria-label="Plan 2D avec les découpes">
-              <span className="eyebrow">PLAN 2D · DÉCOUPE</span>
+          <div className={'drawing-and-overview is-plan' + (overview && platesConfig ? ' has-overview' : '')}>
+            <div className="drawing-column" role="group" aria-label="Plan 2D avec les découpes">
               {drawing2D}
             </div>
             {platesConfig &&
@@ -459,12 +479,6 @@ export function WorkbenchPreview({
                 </button>
               ))}
           </div>
-          {showDifferences && differences && (
-            <p className="difference-legend">
-              <span>Bleu : métal ajouté</span>
-              <span>Rouge : métal retiré</span> · calques d’aperçu uniquement
-            </p>
-          )}
           {mode === 'mechanics' && (
             <div className="load-caption">
               <span>▬ Appui idéal en bleu</span>
@@ -499,6 +513,48 @@ export function WorkbenchPreview({
               <strong>{occlusion.summary}</strong>
               <span>{occlusion.detail}</span>
             </p>
+          )}
+          {occlusionBands.length > 0 && (
+            <details
+              className="flatness-indicators"
+              open={privacyOpen}
+              onToggle={(e) => {
+                privacyKept.open = e.currentTarget.open;
+                setPrivacyOpen(e.currentTarget.open);
+              }}
+            >
+              <summary>Intimité par hauteur et ligne de vue voisin</summary>
+              <dl>
+                {occlusionBands.map((band) => (
+                  <div key={band.range}>
+                    <dt>{band.range}</dt>
+                    <dd>
+                      <strong>{band.occluded0} de face</strong>
+                      <span>{band.occluded45} à 45°</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {privacyOpen && (
+                <Suspense fallback={null}>
+                  <PrivacySightlinePanel
+                    key={data.path}
+                    path={data.path}
+                    native={native}
+                    busy={busy}
+                    unsaved={unsaved}
+                    dirty={!!data.project.dirty}
+                    gapMm={settings.panels > 1 ? (settings.gap_mm ?? 0) : 0}
+                    project={data.project}
+                    recorded={data.privacy_measurement}
+                    kept={privacyKept}
+                    panel={panel}
+                    protectedZones={protectedZones}
+                    perform={perform}
+                  />
+                </Suspense>
+              )}
+            </details>
           )}
           {flatness && (
             <details className="flatness-indicators" open={flatness.some((row) => row.alert)}>

@@ -1,0 +1,521 @@
+{
+  "pressure_Pa": 600,
+  "pressure_application": "fixed_positive_mechanical_Z_on_metal",
+  "load_cycle": "ramp_self_weight_and_pressure_then_remove_both",
+  "fillet_radius_mm": 0.75,
+  "assumed_yield_MPa": 355.0,
+  "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "source_run_sha256": "efe005cddf6e566fa3eed71be847e4e2f68f552195c0e4f59d1e63a24040b222",
+  "mesh_tolerance": 0.05,
+  "neck_width_mm": 3.5,
+  "reference_neck_width_mm": 3.0,
+  "cases": [
+    {
+      "level": 3,
+      "triangles": 13484,
+      "nominal_local_size_mm": 0.027380563656681282,
+      "applied_force_N": [
+        0.0,
+        -10.875999120393928,
+        28.25587932585829
+      ],
+      "force_balance_tolerance_N": 0.15138378986406334,
+      "mesh_sha256": "99b2d6423fcb824e54d9e46724c2e83e7d8bfe9bf175f7cba55aea04d6e20d06",
+      "deck_sha256": "280c0c70f999fce36ae36a51e97b1a3b28b87712c7927f42eb6a25f78cae2e6d",
+      "dat_sha256": "a6960477de88ae1742f526070a194436cf899c77d5bc33038b6b82f68d4390bf",
+      "increments_sha256": "57e2900081576855905ece91a9a43e85e802ef2d78b2c3962f1c14bbc9000bc3",
+      "solver_execution_status": "completed",
+      "solver_reason": null,
+      "wall_seconds": 226.52481715699832,
+      "timeout_seconds": 7200,
+      "solver_threads": 2,
+      "progress": {
+        "accepted_loading_fraction": 1.0,
+        "accepted_unloading_fraction": 1.0,
+        "last_accepted_loading_pressure_Pa": 600.0,
+        "loading_cutbacks": 0,
+        "unloading_cutbacks": 0
+      },
+      "gravity_and_wind": {
+        "loaded": {
+          "plastic_root_peak_MPa": 355.00008173315723,
+          "plastic_panel_peak": {
+            "peak_MPa": 355.00008173315723,
+            "element": 12967,
+            "gauss_point": 7,
+            "element_center_mm": [
+              20.35006709973987,
+              198.15505425476385
+            ]
+          },
+          "plastic_peak_displacement_mm": 12.863758739550235,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -0.1450648,
+            -1.600416,
+            12.76299
+          ],
+          "max_peeq": 0.0004233651,
+          "max_peeq_element_center_mm": [
+            20.553254042162948,
+            198.22723661629843
+          ],
+          "active_integration_points": 1025,
+          "affected_element_center_bounds_mm": [
+            20.31647787746029,
+            198.11595465779456,
+            20.726876618497638,
+            201.86380345445673
+          ],
+          "force_residual_N": [
+            -1.1276709994687342e-06,
+            1.2133927107527143e-07,
+            -5.283990564208807e-06
+          ],
+          "peak_normal_mm": 12.76299,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        },
+        "unloaded": {
+          "plastic_root_peak_MPa": 70.06828758224563,
+          "plastic_panel_peak": {
+            "peak_MPa": 70.06828758224563,
+            "element": 6531,
+            "gauss_point": 8,
+            "element_center_mm": [
+              20.553254042162948,
+              198.22723661629843
+            ]
+          },
+          "plastic_peak_displacement_mm": 0.00032435043674037737,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -1.594886e-07,
+            -0.0002174045,
+            0.0002407041
+          ],
+          "max_peeq": 0.0004233651,
+          "max_peeq_element_center_mm": [
+            20.553254042162948,
+            198.22723661629843
+          ],
+          "active_integration_points": 1025,
+          "affected_element_center_bounds_mm": [
+            20.31647787746029,
+            198.11595465779456,
+            20.726876618497638,
+            201.86380345445673
+          ],
+          "force_residual_N": [
+            9.763502839970917e-11,
+            2.3504141574266162e-08,
+            1.3369724866116518e-11
+          ],
+          "peak_normal_mm": 0.0002407041,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        }
+      },
+      "narrow_case_dat_sha256": "3b273d0c82fd4f553d7b729167a68c899acf5ffb6006ab231866e1f0d9c20f25",
+      "narrow_neck": {
+        "loaded": {
+          "plastic_root_peak_MPa": 355.0000901168508,
+          "plastic_panel_peak": {
+            "peak_MPa": 355.0000901168508,
+            "element": 1866,
+            "gauss_point": 7,
+            "element_center_mm": [
+              20.42636121607673,
+              198.4812565137444
+            ]
+          },
+          "plastic_peak_displacement_mm": 13.739845535171472,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -0.1801129,
+            -2.320485,
+            13.54128
+          ],
+          "max_peeq": 0.0009892468,
+          "max_peeq_element_center_mm": [
+            20.585077527214235,
+            198.4847953102565
+          ],
+          "active_integration_points": 2257,
+          "affected_element_center_bounds_mm": [
+            20.254583986703423,
+            198.31778875691282,
+            20.83127272914047,
+            201.6611941490623
+          ],
+          "force_residual_N": [
+            6.396260006074489e-07,
+            5.654518737685521e-07,
+            -3.988030549351151e-06
+          ],
+          "peak_normal_mm": 13.54128,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        },
+        "unloaded": {
+          "plastic_root_peak_MPa": 145.20564384123526,
+          "plastic_panel_peak": {
+            "peak_MPa": 145.20564384123526,
+            "element": 12750,
+            "gauss_point": 7,
+            "element_center_mm": [
+              20.585077527214235,
+              198.4847953102565
+            ]
+          },
+          "plastic_peak_displacement_mm": 0.0026581635368084756,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -5.237959e-07,
+            -0.00190665,
+            0.001852166
+          ],
+          "max_peeq": 0.0009892468,
+          "max_peeq_element_center_mm": [
+            20.585077527214235,
+            198.4847953102565
+          ],
+          "active_integration_points": 2257,
+          "affected_element_center_bounds_mm": [
+            20.254583986703423,
+            198.31778875691282,
+            20.83127272914047,
+            201.6611941490623
+          ],
+          "force_residual_N": [
+            -3.628595790002297e-10,
+            2.36977295203226e-08,
+            -3.287695069724445e-11
+          ],
+          "peak_normal_mm": 0.001852166,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        }
+      },
+      "relative_change_vs_narrow": {
+        "loaded": {
+          "peak_normal_mm": -0.05747536421963065,
+          "plastic_peak_displacement_mm": -0.06376249233505693,
+          "max_peeq": -0.5720328840083183,
+          "plastic_root_peak_MPa": -2.361603222676257e-08
+        },
+        "unloaded": {
+          "peak_normal_mm": -0.8700418321036019,
+          "plastic_peak_displacement_mm": -0.8779795026720557,
+          "max_peeq": -0.5720328840083183,
+          "plastic_root_peak_MPa": -0.5174547921921216
+        }
+      }
+    },
+    {
+      "level": 4,
+      "triangles": 27614,
+      "nominal_local_size_mm": 0.0136902818283455,
+      "applied_force_N": [
+        0.0,
+        -10.87599912039377,
+        28.25587932585844
+      ],
+      "force_balance_tolerance_N": 0.15138378986406376,
+      "mesh_sha256": "d51d3f5289dbd277e5c1645de6049cf9a9c0e7d947ee305184a414cf28adc8d4",
+      "deck_sha256": "cf3346c3de66fb73a8e5f7b265a7ea85ee4807e98a4a27b86050ff2a8562d94c",
+      "dat_sha256": "960f297ad91ca8e492b3f03186524f7049d7e8029a075ac8b12e2be78ffc9f8b",
+      "increments_sha256": "57e2900081576855905ece91a9a43e85e802ef2d78b2c3962f1c14bbc9000bc3",
+      "solver_execution_status": "completed",
+      "solver_reason": null,
+      "wall_seconds": 504.9028621690086,
+      "timeout_seconds": 7200,
+      "solver_threads": 2,
+      "progress": {
+        "accepted_loading_fraction": 1.0,
+        "accepted_unloading_fraction": 1.0,
+        "last_accepted_loading_pressure_Pa": 600.0,
+        "loading_cutbacks": 0,
+        "unloading_cutbacks": 0
+      },
+      "gravity_and_wind": {
+        "loaded": {
+          "plastic_root_peak_MPa": 355.0000914492192,
+          "plastic_panel_peak": {
+            "peak_MPa": 355.0000914492192,
+            "element": 8868,
+            "gauss_point": 8,
+            "element_center_mm": [
+              20.380694386917597,
+              198.17134950359022
+            ]
+          },
+          "plastic_peak_displacement_mm": 12.863769785442992,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -0.1450652,
+            -1.600425,
+            12.763
+          ],
+          "max_peeq": 0.0004322719,
+          "max_peeq_element_center_mm": [
+            20.554566388015644,
+            198.22585376915103
+          ],
+          "active_integration_points": 4089,
+          "affected_element_center_bounds_mm": [
+            20.319951555798607,
+            198.11614181166678,
+            20.73230790252317,
+            201.86360743852424
+          ],
+          "force_residual_N": [
+            -5.156189997121419e-07,
+            -4.4496057149956414e-07,
+            -5.2188904078320775e-06
+          ],
+          "peak_normal_mm": 12.763,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        },
+        "unloaded": {
+          "plastic_root_peak_MPa": 71.64581768642267,
+          "plastic_panel_peak": {
+            "peak_MPa": 71.64581768642267,
+            "element": 25725,
+            "gauss_point": 7,
+            "element_center_mm": [
+              20.57045169967614,
+              198.22974212297353
+            ]
+          },
+          "plastic_peak_displacement_mm": 0.0003265051572983394,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -1.608974e-07,
+            -0.0002188312,
+            0.000242319
+          ],
+          "max_peeq": 0.0004322719,
+          "max_peeq_element_center_mm": [
+            20.554566388015644,
+            198.22585376915103
+          ],
+          "active_integration_points": 4089,
+          "affected_element_center_bounds_mm": [
+            20.319951555798607,
+            198.11614181166678,
+            20.73230790252317,
+            201.86360743852424
+          ],
+          "force_residual_N": [
+            2.5111149078915284e-10,
+            2.3253888612694157e-08,
+            7.651733401373423e-12
+          ],
+          "peak_normal_mm": 0.000242319,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        }
+      },
+      "narrow_case_dat_sha256": "c03e8d7b5d44db829f5c1afb734933442ef03f1cdb7a5040f99398660e3b8d0d",
+      "narrow_neck": {
+        "loaded": {
+          "plastic_root_peak_MPa": 355.0000982820285,
+          "plastic_panel_peak": {
+            "peak_MPa": 355.0000982820285,
+            "element": 25496,
+            "gauss_point": 3,
+            "element_center_mm": [
+              20.340440186796275,
+              201.61497544600448
+            ]
+          },
+          "plastic_peak_displacement_mm": 13.739868465489169,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -0.1801137,
+            -2.320504,
+            13.5413
+          ],
+          "max_peeq": 0.00100544,
+          "max_peeq_element_center_mm": [
+            20.58841632751142,
+            198.48372618347446
+          ],
+          "active_integration_points": 8965,
+          "affected_element_center_bounds_mm": [
+            20.250753242991436,
+            198.31160853695033,
+            20.810954546855353,
+            201.66980081312204
+          ],
+          "force_residual_N": [
+            8.790840004260433e-07,
+            1.050151205106431e-06,
+            -2.0162997849126896e-06
+          ],
+          "peak_normal_mm": 13.5413,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        },
+        "unloaded": {
+          "plastic_root_peak_MPa": 147.0567420606858,
+          "plastic_panel_peak": {
+            "peak_MPa": 147.0567420606858,
+            "element": 25726,
+            "gauss_point": 7,
+            "element_center_mm": [
+              20.576435449217417,
+              198.48108966912818
+            ]
+          },
+          "plastic_peak_displacement_mm": 0.0026726533580078656,
+          "plastic_peak_displacement_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ],
+          "plastic_peak_displacement_vector_mm": [
+            -5.188234e-07,
+            -0.001917062,
+            0.001862243
+          ],
+          "max_peeq": 0.00100544,
+          "max_peeq_element_center_mm": [
+            20.58841632751142,
+            198.48372618347446
+          ],
+          "active_integration_points": 8965,
+          "affected_element_center_bounds_mm": [
+            20.250753242991436,
+            198.31160853695033,
+            20.810954546855353,
+            201.66980081312204
+          ],
+          "force_residual_N": [
+            -1.492841179970974e-10,
+            2.43309300520778e-08,
+            -1.0327307275274047e-10
+          ],
+          "peak_normal_mm": 0.001862243,
+          "peak_normal_position_mm": [
+            260.0,
+            200.0,
+            0.0
+          ]
+        }
+      },
+      "relative_change_vs_narrow": {
+        "loaded": {
+          "peak_normal_mm": -0.05747601781217459,
+          "plastic_peak_displacement_mm": -0.06376325088167324,
+          "max_peeq": -0.5700669358688734,
+          "plastic_root_peak_MPa": -1.9247344746293698e-08
+        },
+        "unloaded": {
+          "peak_normal_mm": -0.8698778838207474,
+          "plastic_peak_displacement_mm": -0.8778348279547525,
+          "max_peeq": -0.5700669358688734,
+          "plastic_root_peak_MPa": -0.5128015439315482
+        }
+      }
+    }
+  ],
+  "convergence": "converged",
+  "mesh_comparisons": [
+    {
+      "coarse_level": 3,
+      "fine_level": 4,
+      "phases": {
+        "loaded": {
+          "peak_normal_mm": {
+            "relative_change": 7.835148475767e-07,
+            "passed": true
+          },
+          "plastic_peak_displacement_mm": {
+            "relative_change": 8.586824034592957e-07,
+            "passed": true
+          },
+          "max_peeq": {
+            "relative_change": 0.0206046240803531,
+            "passed": true
+          },
+          "plastic_root_peak_MPa": {
+            "relative_change": 2.736918163026677e-08,
+            "passed": true
+          }
+        },
+        "unloaded": {
+          "peak_normal_mm": {
+            "relative_change": 0.006664355663402362,
+            "passed": true
+          },
+          "plastic_peak_displacement_mm": {
+            "relative_change": 0.0065993461658958525,
+            "passed": true
+          },
+          "max_peeq": {
+            "relative_change": 0.0206046240803531,
+            "passed": true
+          },
+          "plastic_root_peak_MPa": {
+            "relative_change": 0.022018453485750294,
+            "passed": true
+          }
+        }
+      }
+    }
+  ],
+  "peeq_detection_threshold": 1e-10,
+  "plasticity": "detected"
+}

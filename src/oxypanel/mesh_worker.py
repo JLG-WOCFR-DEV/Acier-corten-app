@@ -21,7 +21,7 @@ import shapely
 from shapely import wkt, affinity
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
-from .mesh_diagnostics import triangle_defects, write_defect_report
+from .mesh_diagnostics import check_triangles, write_defect_report
 from .contour_order import order_contours
 from .contour_detail import simplify_contours
 
@@ -168,36 +168,6 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         print(json.dumps(quality))
     finally:
         gmsh.finalize()
-
-
-def check_triangles(nodes, triangles, geometry):
-    """Vectorized checks preserve the previous coverage and angle thresholds."""
-    if not triangles:
-        raise ValueError('Maillage vide')
-    points = np.array([[nodes[n][:2] for n in tri] for tri in triangles])
-    edges = np.roll(points, -1, axis=1) - points
-    lengths = np.linalg.norm(edges, axis=2)
-    signed_area = (edges[:, 0, 0] * -edges[:, 2, 1] - edges[:, 0, 1] * -edges[:, 2, 0]) / 2
-    with np.errstate(divide='ignore', invalid='ignore'):
-        angles = np.degrees(np.arccos(np.clip((lengths**2 + np.roll(lengths, -1, axis=1)**2 - np.roll(lengths, -2, axis=1)**2) /
-            (2 * lengths * np.roll(lengths, -1, axis=1)), -1, 1)))
-    degenerate = int(np.count_nonzero((signed_area <= 0) | ~np.isfinite(angles).all(axis=1)))
-    minimum = float(np.nanmin(angles)) if np.isfinite(angles).any() else 0.
-    mesh_area = float(np.abs(signed_area).sum())
-    polys = shapely.polygons(points)
-    shapely.prepare(geometry)
-    covered = shapely.covers(geometry, polys)
-    outside = float(shapely.area(shapely.difference(polys[~covered], geometry)).sum())
-    outside_centroids = ~shapely.covers(geometry, shapely.centroid(polys))
-    centroids_outside = int(np.count_nonzero(outside_centroids))
-    shape = np.divide(4 * np.sqrt(3) * np.abs(signed_area), (lengths**2).sum(axis=1), out=np.zeros(len(triangles)), where=(lengths**2).sum(axis=1)>0)
-    relative = abs(mesh_area - geometry.area) / geometry.area
-    return {'mesh_area_mm2': mesh_area, 'geometry_area_mm2': geometry.area, 'relative_area_error': relative,
-        'area_outside_metal_mm2': outside, 'centroids_outside_metal': centroids_outside,
-        'minimum_angle_deg': minimum, 'degenerate_or_inverted': degenerate,
-        'triangle_defects': triangle_defects(points, triangles, angles, signed_area, outside_centroids),
-        'shape_quality_percentiles': dict(zip(('min', 'p05', 'median'), np.quantile(shape, [0, .05, .5]).tolist())),
-        'passed_basic_checks': bool(relative < 1e-7 and outside < max(1e-6, geometry.area*1e-9) and not centroids_outside and not degenerate and minimum > 1)}
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ const data = {
 const findings = [
   { code: 'EMPTY', message: 'Sans position' },
   { code: 'THIN_METAL', position_mm: [w / 2, h / 2] },
-  { code: 'CLOSE_CUTS', position_mm: [150, 140] },
+  { code: 'CLOSE_CUTS', severity: 'error', position_mm: [150, 140] },
   { code: 'OFF', position_mm: [-10, 20] },
 ];
 function Fixture() {

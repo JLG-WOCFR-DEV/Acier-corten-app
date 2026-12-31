@@ -110,8 +110,8 @@
   gap: 8px;
 }
 .app .brand-mark {
-  height: 28px;
-  width: 28px;
+  height: 2.1538rem;
+  width: 2.1538rem;
   font-size: 1rem;
 }
 .app .brand small {
@@ -205,165 +205,6 @@
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: 220px minmax(0, 1fr) 240px;
   }
-  .is-workbench .parameters,
-  .is-workbench .inspection {
-    overflow: auto;
-    min-height: 0;
-    min-width: 0;
-    padding: 18px 16px;
-    grid-column: auto;
-    border: 1px solid var(--border);
-    background: var(--surface-raised);
-    overscroll-behavior: contain;
-  }
-  .is-workbench .canvas-area {
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 12px 16px;
-    gap: 6px;
-    overscroll-behavior: contain;
-  }
-  .is-workbench .canvas-toolbar {
-    flex-shrink: 0;
-    align-items: flex-start;
-  }
-  .is-workbench .canvas-toolbar h2 {
-    font-size: 1.230769rem;
-    margin: 0;
-    line-height: 1.3;
-  }
-  .is-workbench .canvas-toolbar .eyebrow {
-    font-size: 0.769231rem;
-    letter-spacing: 0.06em;
-    margin-bottom: 4px;
-  }
-  .is-workbench .panel-tabs {
-    margin: 0;
-    flex-shrink: 0;
-  }
-  .is-workbench .view-switch {
-    margin: 0;
-    flex-shrink: 0;
-  }
-  .is-workbench .view3d-source {
-    margin: 0;
-    flex-shrink: 0;
-  }
-  .is-workbench .drawing {
-    flex: 1;
-    min-height: 180px;
-    padding: 24px 28px 26px;
-    overflow: hidden;
-  }
-  .is-workbench .plate-frame,
-  .is-workbench .plate {
-    height: 100%;
-    max-height: 100%;
-    max-width: 100%;
-    box-shadow: 6px 8px 16px #3e48351b;
-  }
-  .is-workbench .metrics {
-    margin: 0;
-    padding: 10px 0;
-    flex-shrink: 0;
-  }
-  .is-workbench .metrics strong {
-    font-size: 1.615385rem;
-  }
-  .is-workbench .metrics span {
-    font-size: 0.846154rem;
-    margin-top: 4px;
-  }
-  .is-workbench .view3d {
-    flex: 1;
-    min-height: 300px;
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-  }
-  .is-workbench .view3d > * {
-    flex-shrink: 0;
-  }
-  .is-workbench .view3d .view3d-stage {
-    flex: 1;
-    min-height: 160px;
-    height: auto;
-  }
-  .is-workbench .view3d-stats {
-    padding: 8px;
-    gap: 6px;
-  }
-  .is-workbench .view3d-stats span {
-    margin-bottom: 3px;
-    font-size: 0.846154rem;
-    color: var(--text-secondary);
-  }
-  .is-workbench .view3d-stats strong {
-    font-size: 1.538462rem;
-  }
-  .is-workbench .view3d-controls {
-    padding: 6px 8px;
-    gap: 5px;
-  }
-  .is-workbench .view3d-controls :is(button, select) {
-    min-height: var(--control-height-sm);
-    padding: 0 var(--control-padding-x-sm);
-    font-size: var(--control-font-sm);
-  }
-  .is-workbench .view3d-controls label {
-    color: var(--text-secondary);
-    font-size: 0.846154rem;
-  }
-  .is-workbench .stress-legend {
-    padding: 6px 10px;
-  }
-  .is-workbench .stress-legend > div:first-of-type {
-    height: 9px;
-    margin-top: 5px;
-  }
-  .is-workbench .stress-legend strong {
-    font-size: 0.846154rem;
-  }
-  .is-workbench .legend-values {
-    font-size: 0.846154rem;
-    margin-top: 3px;
-  }
-  .is-workbench .stress-legend details {
-    padding: 4px 0 0;
-    border: 0;
-  }
-  .is-workbench .stress-legend summary {
-    font-size: 0.846154rem;
-  }
-  .is-workbench .view3d-advanced {
-    margin: 0;
-    padding: 6px 10px;
-    border-top: 1px solid var(--border);
-  }
-  .is-workbench .section-heading {
-    font-size: 0.769231rem;
-    letter-spacing: 0.05em;
-    margin-bottom: 18px;
-  }
-  .is-workbench .field {
-    margin: 12px 0;
-  }
-  .is-workbench .divider {
-    margin: 18px 0;
-  }
-  .is-workbench .helper {
-    line-height: 1.6;
-  }
-  .is-workbench .result-main {
-    padding: 18px 0;
-  }
-  .is-workbench .result-main > span {
-    font-size: 0.923077rem;
-    color: var(--text-secondary);
-  }
   .is-workbench .variant-layout {
     min-height: 0;
     overflow: auto;
@@ -379,6 +220,107 @@
     overflow: auto;
   }
 }
+/* The workshop is dense at every window size. */
+.is-workshop .panel-tabs {
+  margin: 0;
+  flex-shrink: 0;
+}
+.is-workshop .view-switch {
+  margin: 0;
+  flex-shrink: 0;
+}
+.is-workshop .view3d-source {
+  margin: 0;
+  flex-shrink: 0;
+}
+.is-workshop .view3d {
+  flex: 1;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.is-workshop .view3d > * {
+  flex-shrink: 0;
+}
+.is-workshop .view3d .view3d-stage {
+  flex: 1;
+  min-height: 160px;
+  height: auto;
+}
+.is-workshop .view3d-stats {
+  padding: 8px;
+  gap: 6px;
+}
+.is-workshop .view3d-stats span {
+  margin-bottom: 3px;
+  font-size: 0.846154rem;
+  color: var(--text-secondary);
+}
+.is-workshop .view3d-stats strong {
+  font-size: 1.538462rem;
+}
+.is-workshop .view3d-controls {
+  padding: 6px 8px;
+  gap: 5px;
+}
+.is-workshop .view3d-controls :is(button, select) {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-sm);
+}
+.is-workshop .view3d-controls label {
+  color: var(--text-secondary);
+  font-size: 0.846154rem;
+}
+.is-workshop .stress-legend {
+  padding: 6px 10px;
+}
+.is-workshop .stress-legend > div:first-of-type {
+  height: 9px;
+  margin-top: 5px;
+}
+.is-workshop .stress-legend strong {
+  font-size: 0.846154rem;
+}
+.is-workshop .legend-values {
+  font-size: 0.846154rem;
+  margin-top: 3px;
+}
+.is-workshop .stress-legend details {
+  padding: 4px 0 0;
+  border: 0;
+}
+.is-workshop .stress-legend summary {
+  font-size: 0.846154rem;
+}
+.is-workshop .view3d-advanced {
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+}
+.is-workshop .section-heading {
+  font-size: 0.769231rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 18px;
+}
+.is-workshop .field {
+  margin: 12px 0;
+}
+.is-workshop .divider {
+  margin: 18px 0;
+}
+.is-workshop .helper {
+  line-height: 1.6;
+}
+.is-workshop .result-main {
+  padding: 18px 0;
+}
+.is-workshop .result-main > span {
+  font-size: 0.923077rem;
+  color: var(--text-secondary);
+}
+
 .model-assessment.compact {
   padding: 7px 10px;
   margin: 0;
@@ -463,12 +405,6 @@
   .app .tabs button {
     font-size: 0.846154rem;
   }
-  .app .canvas-toolbar {
-    flex-wrap: wrap;
-  }
-  .app .canvas-toolbar h2 {
-    font-size: 1.076923rem;
-  }
 }
 @media (max-width: 899px) {
   .app.is-workbench {
@@ -479,21 +415,6 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-  }
-  .app .canvas-area {
-    order: 0;
-    padding: 16px;
-  }
-  .app .parameters {
-    order: 1;
-    border-top: 1px solid var(--border);
-  }
-  .app .inspection {
-    order: 2;
-    border-top: 1px solid var(--border);
-  }
-  .app .panel-resize {
-    display: none;
   }
   .app .topbar {
     height: auto;
@@ -511,9 +432,6 @@
     flex-wrap: wrap;
     gap: 4px 12px;
   }
-  .app .view3d-stage {
-    height: 340px;
-  }
   .app .statusbar {
     flex-wrap: wrap;
   }
@@ -521,49 +439,30 @@
     min-width: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .app button {
-    transition: none;
-  }
-  .app .pulse {
-    animation: none;
-  }
+.is-workshop .mode-results .view3d-stats {
+  display: none;
 }
-.scene-tools {
-  display: flex;
+.is-workshop .view3d-stage {
+  min-height: 200px;
+}
+.is-workshop .view3d-controls > div {
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
-@media (min-width: 900px) and (min-height: 600px) {
-  .is-workbench .mode-results .view3d-stats {
-    display: none;
-  }
-  .is-workbench .scene-tools {
-    flex-shrink: 0;
-  }
-  .is-workbench .view3d-stage {
-    min-height: 200px;
-  }
-  .is-workbench .view3d-controls > div {
-    flex-wrap: wrap;
-  }
-  .is-workbench .parameters .view3d-source {
-    max-width: 100%;
-    margin-bottom: 12px;
-  }
-  .is-workbench .mode-results .view3d {
-    min-height: 0;
-  }
-  .is-workbench .mode-results .view3d-stage {
-    flex: 1 1 auto;
-    min-height: 220px;
-  }
-  .is-workbench .mode-results .stress-legend {
-    padding: 4px 8px;
-  }
+.is-workshop .parameters .view3d-source {
+  max-width: 100%;
+  margin-bottom: 12px;
 }
+.is-workshop .mode-results .view3d {
+  min-height: 0;
+}
+.is-workshop .mode-results .view3d-stage {
+  flex: 1 1 auto;
+  min-height: 220px;
+}
+.is-workshop .mode-results .stress-legend {
+  padding: 4px 8px;
+}
+
 .app summary,
 .app .statusbar > div > span {
   color: var(--text-secondary);
@@ -571,8 +470,7 @@
 .app .model-assessment summary {
   color: inherit;
 }
-.is-workbench .view3d,
-.is-workbench .canvas-area {
+.is-workshop .view3d {
   overflow-x: hidden;
 }
 
@@ -697,6 +595,16 @@
   max-width: 18rem;
   font-variant-numeric: normal;
 }
+/* The decision sheet reuses this table for sentences: they wrap, or the whole dossier tab
+   scrolls sideways below ~1180 px (recette 2.4, 1920 × 1080 screen at 200 %). */
+.app .decision-sheet .variant-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.app .decision-sheet .variant-table td:is(:first-child, :nth-child(2), :last-child) {
+  min-width: 8.5rem;
+}
 .app .variant-table tr.is-a td:first-child {
   box-shadow: inset 3px 0 0 var(--action);
 }
@@ -724,7 +632,7 @@
 .app .variant-layout :is(.field input, .field select, select) {
   background: var(--surface-raised);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--input);
 }
 .app .variant-layout .field small {
   color: var(--text-secondary);
@@ -857,6 +765,11 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+.settings-recovery > div > details {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .settings-recovery > div + div {
   margin-top: 8px;
@@ -995,9 +908,11 @@
   min-width: 0;
   padding: 24px;
   overflow: auto;
+  /* Containing block for the .sr-only labels of the checklist: without it they sit on <body>,
+     lengthen the document and let Space or the wheel scroll the whole window (recette 2.4). */
+  position: relative;
   background: var(--surface-raised);
 }
-.app .dossier-view h1,
 .app .dossier-view h2 {
   margin: 0 0 12px;
 }
@@ -1042,6 +957,95 @@
   line-height: 1.4;
   max-width: 24rem;
 }
+.app .shell-reason-bar {
+  margin: 0;
+  padding: 0.35rem 1rem;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-small);
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.privacy-sightlines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.privacy-sightlines :is(p, .field) {
+  margin: 0;
+}
+.privacy-measured {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  font-size: var(--font-small);
+  line-height: 1.5;
+}
+.privacy-measured[data-privacy-verdict='met'] {
+  border-left-color: var(--success-text);
+}
+.privacy-measured[data-privacy-verdict='missed'] {
+  border-left-color: var(--danger-text);
+}
+.privacy-measured[data-privacy-verdict='review'] {
+  border-left-color: var(--warning-text);
+}
+.privacy-measured table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.privacy-measured caption {
+  text-align: left;
+  color: var(--text-secondary);
+}
+.privacy-measured :is(th, td) {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.privacy-measured tbody th {
+  font-weight: 500;
+}
+.privacy-measured small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: inherit;
+}
+.privacy-situation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.privacy-situation .form-pair {
+  margin-top: 0.6rem;
+}
+.privacy-sightlines .form-pair {
+  align-items: end;
+}
+.privacy-name {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+.privacy-name .field {
+  flex: 1;
+}
+.privacy-limit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem;
+  align-items: end;
+}
 .app .history-toggle {
   width: 100%;
   text-align: left;
@@ -1084,25 +1088,7 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
     grid-template-rows: minmax(0, 1fr);
-  }
-  .app.is-workbench .canvas-area,
-  .app.is-workbench .inspection {
-    grid-column: auto;
-    grid-row: auto;
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-  }
-  .app.is-workbench .panel-resize {
-    display: none;
-  }
-  .app .topbar,
-  .app .shell-nav,
-  .app .preview-banner,
-  .app .statusbar {
-    flex-shrink: 0;
   }
 }
 
@@ -1159,50 +1145,6 @@
 .app .form-pair.action-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
 }
-.app .workspace.has-panel-widths {
-  grid-template-columns: var(--parameters-width) 8px minmax(340px, 1fr) 8px var(--inspection-width);
-}
-.correction-differences,
-.correction-delta {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.correction-delta {
-  mask-image: var(--delta-mask);
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-position: center;
-}
-.correction-delta.added {
-  background: #2563eb;
-}
-.correction-delta.removed {
-  background: #b91c1c;
-}
-.difference-legend {
-  color: var(--foreground);
-  font-size: 0.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0.6rem 1rem;
-}
-.difference-legend span::before {
-  content: '';
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.35em;
-  border: 1px solid var(--foreground);
-}
-.difference-legend span:first-child::before {
-  background: #2563eb;
-}
-.difference-legend span:nth-child(2)::before {
-  background: #b91c1c;
-}
-
 /* HDPI scales typography and controls while keeping drawing/export units unchanged. */
 .app .display-choice {
   display: flex;
@@ -1227,50 +1169,22 @@
   flex-wrap: wrap;
   min-height: 3rem;
 }
-.app.layout-short .workspace {
-  min-height: 0;
-}
-.app.is-workbench.layout-short:not(.layout-stacked) .workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--ui-scale)), calc(280px * var(--ui-scale)));
-  grid-template-rows: minmax(0, 1fr);
-}
-.app.is-workbench.layout-stacked {
+.app.is-workbench.layout-stacked:not(.is-workshop) {
   height: auto;
   min-height: 100dvh;
   overflow: visible;
 }
-.app.is-workbench.layout-stacked .workspace {
+.app.is-workbench.layout-stacked:not(.is-workshop) .workspace {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: visible;
-}
-.app.is-workbench.layout-stacked .canvas-area {
-  order: 0;
-  overflow: visible;
-}
-.app.is-workbench.layout-stacked .parameters {
-  order: 1;
-}
-.app.is-workbench.layout-stacked .inspection {
-  order: 2;
-}
-.app.is-workbench.layout-stacked :is(.parameters, .inspection) {
-  overflow: visible;
-}
-.app.is-workbench.layout-stacked .panel-resize {
-  display: none;
 }
 .app .shell-nav button,
 .app .topbar :is(button, select) {
   white-space: normal;
 }
 
-.app.is-workbench.layout-short:not(.layout-stacked) :is(.canvas-area, .inspection) {
-  grid-column: auto;
-  grid-row: auto;
-}
 .app .dossier-grid {
   max-width: calc(960px * var(--ui-scale));
 }
@@ -1364,6 +1278,10 @@
   gap: 6px;
   min-width: 0;
 }
+/* Its height is there before the scene: the window can be brought to it at once. */
+.is-detailed > .drawing-column {
+  min-height: var(--paired-view-height);
+}
 .drawing-column > .eyebrow {
   margin: 0;
   min-height: var(--control-height-sm);
@@ -1375,11 +1293,30 @@
   height: var(--paired-view-height);
   min-height: var(--paired-view-height);
 }
+.is-detailed .drawing.is-viewport {
+  padding: 0;
+  container-type: size;
+}
+.is-detailed .is-viewport .plate-frame {
+  max-width: calc(100% - 5rem);
+}
 .drawing-column .plate-frame {
   height: auto;
   width: min(100%, calc((var(--paired-view-height) - 4rem) * var(--plate-aspect)));
   aspect-ratio: var(--plate-aspect);
   max-height: 100%;
+}
+/* The drawing under an unfinished run: the frame hugs the sheet, so both dimensions touch it. */
+.unfinished-model .plate-frame {
+  width: min(100% - 5rem, 26rem * var(--plate-aspect));
+  height: auto;
+  aspect-ratio: var(--plate-aspect);
+  max-height: none;
+}
+.unfinished-model .plate {
+  width: 100%;
+  height: auto;
+  max-height: none;
 }
 .drawing-column .plate {
   width: 100%;
@@ -1420,38 +1357,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.modal-plate-canvas {
-  display: block;
-  width: min(100%, 52vh);
-  height: auto;
-  margin-inline: auto;
-}
-
-.app.is-workbench .workspace.folded-panels {
-  grid-template-columns: var(--folded-columns);
-}
-.verdict-filters,
-.pane-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.verdict-filters button,
-.pane-controls button {
-  font-size: var(--font-small);
-  padding: 0.25rem 0.45rem;
-}
-.verdict-filters [aria-pressed='true'],
-.pane-controls [aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--foreground);
-}
-
-.bridge-footprint {
-  stroke: var(--accent);
-  opacity: 0.35;
-  stroke-linecap: round;
-  fill: none;
-  pointer-events: none;
+/* Shown when the window itself stopped: nothing around it is left to give it room. */
+.screen-stopped {
+  max-width: 40rem;
+  margin: 15vh auto 0;
 }
